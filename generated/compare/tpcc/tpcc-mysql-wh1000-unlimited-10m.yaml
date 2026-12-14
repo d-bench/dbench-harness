@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-mysql-wh1000-unlimited-10m
+  databaseId: mysql
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.mysql.wh1000.stress

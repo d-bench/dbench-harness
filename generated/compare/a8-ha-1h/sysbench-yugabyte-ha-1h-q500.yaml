@@ -3,6 +3,7 @@
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: sysbench-yugabyte-ha-1h-q500
+  databaseId: yugabyte
   driver:
     type: sysbench
     propertiesFile: props.postgresql.local

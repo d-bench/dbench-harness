@@ -30,6 +30,16 @@ def default_config_path() -> Path:
     env = os.environ.get("HAB_CGROUP_CONFIG", "").strip()
     if env:
         return Path(env)
+    here = Path(__file__).resolve().parent
+    # Deployed copy lives in /data/fyx/habench/cgroup/ next to the yaml.
+    # parents[2] from that directory is /data/fyx, not the repo root.
+    sibling = here / "resource-profiles.yaml"
+    if sibling.is_file():
+        return sibling
+    for parent in here.parents:
+        candidate = parent / "config" / "resource-profiles.yaml"
+        if candidate.is_file():
+            return candidate
     return repo_root() / "config" / "resource-profiles.yaml"
 
 

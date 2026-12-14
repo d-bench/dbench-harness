@@ -1,0 +1,35 @@
+{
+  "experiment_id": "tsbs-influxdb-scenario-1-write-20261214004137",
+  "data_paths": [
+    "/data/fyx/ssd/influxdb-data"
+  ],
+  "algorithms": [
+    "snappy",
+    "gzip"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 5921,
+      "bytes_after": 480550608,
+      "growth_bytes": 480544687,
+      "disk_read_bytes_total": 4100,
+      "disk_write_bytes_total": 431546396,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/influxdb-data"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 5921,
+  "cluster_bytes_after": 480550608,
+  "growth_bytes": 480544687,
+  "disk_read_bytes_total": 4100,
+  "disk_write_bytes_total": 431546396,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-kaiwudb-stress-64-8h-20261210194705",
+  "data_paths": ["/data/fyx/ssd/kaiwudb"],
+  "disk_device": "sdc",
+  "interval_sec": 30,
+  "started_at_ms": 1796932060351,
+  "stopped_at_ms": 1796960960545,
+  "bytes_before": {"/data/fyx/ssd/kaiwudb":77746795,"_total":77746795},
+  "bytes_after": {"/data/fyx/ssd/kaiwudb":4101110816,"_total":4101110816},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 452017970784
+}

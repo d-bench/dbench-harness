@@ -1,8 +1,12 @@
 # A8 HA consistency 1h — tsbs-iotdb-ha-1h
 # fault_type: node-process · accountingHa · rpoWindow=per-fault
 # matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
+# consistency: lab IoTDB uses IoTConsensus (eventual); RPO missing is expected —
+#   report declares non-strong-write-consistency (see generate_ha_report iotdb note).
+#   Disposition 2026-12-14: declare in report only; do not switch to Ratis for matrix.
 experiment:
   name: tsbs-iotdb-ha-1h
+  databaseId: iotdb
   driver:
     type: tsbs
     propertiesFile: props.iotdb.local
@@ -91,7 +95,8 @@ experiment:
     collectHw: true
     collectHostMetrics: true
     hostSampleIntervalSec: 15
-    onFailed: false
+    # Generate report even when RPO verify fails so consistency disclaimer is archived.
+    onFailed: true
   connectionStrategy: failover
   connectionRetries: 8
   connectionRetryDelayMs: 2000

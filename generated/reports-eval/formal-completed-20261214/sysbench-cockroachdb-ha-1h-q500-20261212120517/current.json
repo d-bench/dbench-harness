@@ -1,0 +1,412 @@
+{
+  "experiment_id": "sysbench-cockroachdb-ha-1h-q500-20261212120517",
+  "name": "sysbench-cockroachdb-ha-1h-q500",
+  "driver_type": "sysbench",
+  "prepare_schema": false,
+  "recreate_schema": true,
+  "phase": "COMPLETED",
+  "steady_tps": 495.9,
+  "fault_inject_ts": 1797080019051,
+  "fault_recover_ts": 1797080019051,
+  "baseline_success_count": 0,
+  "post_success_count": 0,
+  "chaos_enabled": true,
+  "insert_ha_verify": true,
+  "chaos": {
+    "mode": "chaosblade",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": true,
+    "uid": "ssh-inject-1a26a50f7be",
+    "command": "[root@10.110.105.76] ssh-inject: bash /data/fyx/habenchmark/cockroachdb-inject.sh",
+    "inject_message": "chaosblade uid\u003dssh-inject-1a26a50f7be"
+  },
+  "environment": {
+    "connection_strategy": "multi-host",
+    "connections": [
+      {
+        "name": "cluster",
+        "url": "jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode\u003ddisable\u0026loadBalanceHosts\u003dtrue\u0026targetServerType\u003dany\u0026connectTimeout\u003d2\u0026loginTimeout\u003d2\u0026socketTimeout\u003d300",
+        "driver": "org.postgresql.Driver",
+        "user": "habench",
+        "role": "primary"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 900,
+      "recover_command": "",
+      "blade_targets": [
+        {
+          "target_host": "10.110.105.75",
+          "process_name": "cockroach",
+          "sql_port": 26367,
+          "recover_command": "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.76",
+          "process_name": "cockroach",
+          "sql_port": 26368,
+          "recover_command": "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.77",
+          "process_name": "cockroach",
+          "sql_port": 26369,
+          "recover_command": "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        }
+      ]
+    }
+  },
+  "governor": {
+    "enabled": true,
+    "targetTps": 500
+  },
+  "workload": {
+    "driver_type": "sysbench",
+    "properties_file": "props.postgresql.local",
+    "prepare_schema": false,
+    "tables": 4,
+    "table_size": 10000,
+    "threads": 32,
+    "recreate_schema": true,
+    "table_prefix": "sbtest",
+    "init_seed_rows": 40000,
+    "mix": {
+      "point_select": 0,
+      "simple_range": 0,
+      "sum_range": 0,
+      "order_range": 0,
+      "distinct_range": 0,
+      "index_update": 0,
+      "non_index_update": 0,
+      "delete": 0,
+      "insert": 100
+    },
+    "mix_summary": "insert-only",
+    "phases": {
+      "load_duration_sec": 3600,
+      "warming_up_sec": 120,
+      "steady_sec": 0
+    },
+    "jdbc_endpoint_count": 1
+  },
+  "test_kind": "steady",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1797077117438,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1797077117446,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1797077161559,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1797077161559,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797077281590,
+      "message": "timed load steady window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797077281596,
+      "message": "insert HA per-fault RPO (short window at each inject; skip full-run accounting)"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797077299609,
+      "message": "steady TPS baseline\u003d495.9"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797078199619,
+      "message": "cycle 1: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797078200067,
+      "message": "cycle 1: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797078200079,
+      "message": "cycle 1: wait 900s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797078201876,
+      "message": "cycle 1 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-1a26a353611 uid\u003dssh-inject-1a26a353611 host\u003droot@10.110.105.77"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797078201879,
+      "message": "cycle 1: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797078321899,
+      "message": "cycle 1 failover RTO\u003d0ms (no TPS degradation within degradeDetectTimeoutSec)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797078321906,
+      "message": "cycle 1: holding fault 779s more (total 900s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797079100081,
+      "message": "cycle 1: recovering node after fault hold"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797079102666,
+      "message": "cycle 1 node restart duration\u003d2575ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797079118301,
+      "message": "cycle 1 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d457042"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797080018308,
+      "message": "cycle 2: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797080019046,
+      "message": "cycle 2: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797080019048,
+      "message": "cycle 2: wait 900s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797080020927,
+      "message": "cycle 2 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-1a26a50f7be uid\u003dssh-inject-1a26a50f7be host\u003droot@10.110.105.76"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080020930,
+      "message": "cycle 2: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080140940,
+      "message": "cycle 2 failover RTO\u003d0ms (no TPS degradation within degradeDetectTimeoutSec)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080140943,
+      "message": "cycle 2: holding fault 621s more (total 900s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080761585,
+      "message": "cycle 2: recovering node after fault hold (deadline reached)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080765056,
+      "message": "cycle 2 node restart duration\u003d3469ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797080781662,
+      "message": "cycle 2 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d382070"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1797080781666,
+      "message": "chaos cycles complete (2 round(s))"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1797080781669,
+      "message": "per-fault RPO captured per cycle; skip full-run post snapshot"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1797080781672,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1797080781679,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1797077117438,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797077117446,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797077161559,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797077281590,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797078201876,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1797078321899,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1797079102666,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1797080020927,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1797080140940,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1797080765056,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1797080781666,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797080781672,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797080781679,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": 0,
+    "node_restart_ms": 3469,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 839112,
+    "verify_passed": true,
+    "verify_message": "per-fault RPO verify passed (2 cycle(s))",
+    "steady_tps": 495.9,
+    "cycle_rto_ms": [
+      0,
+      0
+    ],
+    "cycle_node_restart_ms": [
+      2575,
+      3469
+    ],
+    "fault_rpo_samples": [
+      {
+        "cycle": 1,
+        "baseline_rows": 553845,
+        "post_rows": 1010887,
+        "accounted_inserts": 457042,
+        "missing_rows": 0,
+        "abs_delta": 0
+      },
+      {
+        "cycle": 2,
+        "baseline_rows": 1461172,
+        "post_rows": 1843242,
+        "accounted_inserts": 382070,
+        "missing_rows": 0,
+        "abs_delta": 0
+      }
+    ],
+    "cycle_rpo_missing": [
+      0,
+      0
+    ],
+    "rpo_window": "per-fault"
+  },
+  "verify": {
+    "passed": true,
+    "message": "per-fault RPO verify passed (2 cycle(s))",
+    "rpo_requests": 0,
+    "diffs": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 553845,
+        "post_rows": 1010887,
+        "delta": 457042
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 1461172,
+        "post_rows": 1843242,
+        "delta": 382070
+      }
+    ],
+    "insert_audits": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 553845,
+        "post_rows": 1010887,
+        "accounted_inserts": 457042,
+        "expected_rows": 1010887,
+        "delta": 0
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 1461172,
+        "post_rows": 1843242,
+        "accounted_inserts": 382070,
+        "expected_rows": 1843242,
+        "delta": 0
+      }
+    ]
+  },
+  "baseline_snapshot": {
+    "sbtest1": 365156,
+    "sbtest2": 365866,
+    "sbtest3": 365774,
+    "sbtest4": 364376
+  },
+  "post_snapshot": {
+    "sbtest1": 460971,
+    "sbtest2": 461411,
+    "sbtest3": 461413,
+    "sbtest4": 459447
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/a8-ha-1h/sysbench-cockroachdb-ha-1h-q500.yaml"
+}

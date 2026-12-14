@@ -1,0 +1,422 @@
+{
+  "experiment_id": "tsbs-tdengine-ha-1h-20261214023059",
+  "name": "tsbs-tdengine-ha-1h",
+  "driver_type": "tsbs",
+  "prepare_schema": false,
+  "recreate_schema": false,
+  "phase": "COMPLETED",
+  "steady_tps": 9938.2,
+  "fault_inject_ts": 1797216535755,
+  "fault_degraded_ts": 1797216537802,
+  "fault_recover_ts": 1797216585806,
+  "baseline_success_count": 0,
+  "post_success_count": 0,
+  "chaos_enabled": true,
+  "insert_ha_verify": true,
+  "chaos": {
+    "mode": "chaosblade",
+    "scenario": "kill-db-process",
+    "target_host": "",
+    "destroyed": true,
+    "uid": "ssh-inject-1a27290d4ec",
+    "command": "[root@10.110.105.77] ssh-inject: bash /data/fyx/habenchmark/tdengine-inject.sh",
+    "inject_message": "chaosblade uid\u003dssh-inject-1a27290d4ec"
+  },
+  "environment": {
+    "connection_strategy": "failover",
+    "connections": [
+      {
+        "name": "db-n1",
+        "url": "jdbc:TAOS-RS://10.110.105.75:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "role": "primary"
+      },
+      {
+        "name": "db-n2",
+        "url": "jdbc:TAOS-RS://10.110.105.76:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "role": "replica"
+      },
+      {
+        "name": "db-n3",
+        "url": "jdbc:TAOS-RS://10.110.105.77:6042/",
+        "driver": "com.taosdata.jdbc.rs.RestfulDriver",
+        "user": "root",
+        "role": "replica"
+      }
+    ],
+    "chaos": {
+      "ssh_user": "root",
+      "ssh_port": 2233,
+      "ssh_identity_file": "",
+      "cycle_interval_sec": 900,
+      "recover_command": "",
+      "blade_targets": [
+        {
+          "target_host": "10.110.105.75",
+          "process_name": "taosd",
+          "sql_port": 6030,
+          "recover_command": "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.76",
+          "process_name": "taosd",
+          "sql_port": 6030,
+          "recover_command": "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        },
+        {
+          "target_host": "10.110.105.77",
+          "process_name": "taosd",
+          "sql_port": 6030,
+          "recover_command": "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        }
+      ]
+    }
+  },
+  "governor": {
+    "enabled": true,
+    "targetTps": 10000
+  },
+  "workload": {
+    "driver_type": "tsbs",
+    "properties_file": "props.tdengine.local",
+    "prepare_schema": false,
+    "tsbs_target": "TDengine",
+    "use_case": "cpu-only",
+    "scale": 100,
+    "workers": 8,
+    "batch_size": 1000,
+    "run_queries": false,
+    "timestamp_start": "2016-01-01T00:00:00Z",
+    "timestamp_end": "2016-01-02T00:00:00Z",
+    "generate_data": true,
+    "phases": {
+      "load_duration_sec": 3600,
+      "warming_up_sec": 120,
+      "steady_sec": 0
+    },
+    "jdbc_endpoint_count": 3
+  },
+  "test_kind": "steady",
+  "timeline": [
+    {
+      "phase": "CREATED",
+      "ts": 1797215459499,
+      "message": "experiment created"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1797215459508,
+      "message": "driver.prepare()"
+    },
+    {
+      "phase": "PREPARING",
+      "ts": 1797215462584,
+      "message": "host metrics collector started on 3 node(s)"
+    },
+    {
+      "phase": "WARMING_UP",
+      "ts": 1797215462584,
+      "message": "starting load + governor"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797215582602,
+      "message": "timed load steady window"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797215582607,
+      "message": "insert HA per-fault RPO (short window at each inject; skip full-run accounting)"
+    },
+    {
+      "phase": "STEADY",
+      "ts": 1797215600620,
+      "message": "steady TPS baseline\u003d9938.2"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797216500629,
+      "message": "cycle 1: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797216535746,
+      "message": "cycle 1: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797216535753,
+      "message": "cycle 1: wait 900s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797216537795,
+      "message": "cycle 1 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-1a272740cc1 uid\u003dssh-inject-1a272740cc1 host\u003droot@10.110.105.76"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797216537798,
+      "message": "cycle 1: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797216585814,
+      "message": "cycle 1 failover RTO\u003d50051ms (TPS recovered to steady band)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797216585823,
+      "message": "cycle 1: holding fault 850s more (total 900s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797217435756,
+      "message": "cycle 1: recovering node after fault hold"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797217437185,
+      "message": "cycle 1 node restart duration\u003d1419ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797217487271,
+      "message": "cycle 1 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d9241000"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797218387278,
+      "message": "cycle 2: insert HA continuous load during fault (no pre-fault quiesce)"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797218422391,
+      "message": "cycle 2: per-fault RPO window opened"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797218422394,
+      "message": "cycle 2: wait 900s, injecting"
+    },
+    {
+      "phase": "FAULT_INJECTING",
+      "ts": 1797218424044,
+      "message": "cycle 2 fault injected scenario\u003dkill-db-process chaosblade uid\u003dssh-inject-1a27290d4ec uid\u003dssh-inject-1a27290d4ec host\u003droot@10.110.105.77"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797218424046,
+      "message": "cycle 2: measuring failover RTO (TPS recovery)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797218472054,
+      "message": "cycle 2 failover RTO\u003d49656ms (TPS recovered to steady band)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797218472057,
+      "message": "cycle 2: holding fault 591s more (total 900s down) before recover"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797219062595,
+      "message": "cycle 2: recovering node after fault hold (deadline reached)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797219063836,
+      "message": "cycle 2 node restart duration\u003d1239ms (recover→live)"
+    },
+    {
+      "phase": "RECOVERING",
+      "ts": 1797219113946,
+      "message": "cycle 2 per-fault RPO missing\u003d0 absDelta\u003d0 accounted\u003d6564000"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1797219113948,
+      "message": "chaos cycles complete (2 round(s))"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1797219113951,
+      "message": "per-fault RPO captured per cycle; skip full-run post snapshot"
+    },
+    {
+      "phase": "STEADY_POST",
+      "ts": 1797219113952,
+      "message": "stopping sustained TSBS load after timed window"
+    },
+    {
+      "phase": "VERIFYING",
+      "ts": 1797219113995,
+      "message": "consistency + RPO/RTO"
+    },
+    {
+      "phase": "COMPLETED",
+      "ts": 1797219114002,
+      "message": "experiment completed"
+    }
+  ],
+  "markers": [
+    {
+      "ts": 1797215459499,
+      "label": "已创建",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797215459508,
+      "label": "准备",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797215462584,
+      "label": "预热",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797215582602,
+      "label": "稳态基线",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797216537795,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1797216537802,
+      "label": "业务跌落",
+      "kind": "degraded"
+    },
+    {
+      "ts": 1797216585814,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1797217437185,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1797218424044,
+      "label": "故障注入",
+      "kind": "inject"
+    },
+    {
+      "ts": 1797218472054,
+      "label": "业务恢复",
+      "kind": "recover"
+    },
+    {
+      "ts": 1797219063836,
+      "label": "节点拉起完成",
+      "kind": "node_restart"
+    },
+    {
+      "ts": 1797219113948,
+      "label": "恢复后稳态",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797219113995,
+      "label": "一致性验证",
+      "kind": "phase"
+    },
+    {
+      "ts": 1797219114002,
+      "label": "完成",
+      "kind": "phase"
+    }
+  ],
+  "report": {
+    "rto_ms": 50051,
+    "node_restart_ms": 1419,
+    "rpo_requests": 0,
+    "rpo_data_rows": 0,
+    "accounted_inserts": 15805000,
+    "verify_passed": true,
+    "verify_message": "per-fault RPO verify passed (2 cycle(s))",
+    "steady_tps": 9938.2,
+    "cycle_rto_ms": [
+      50051,
+      49656
+    ],
+    "cycle_node_restart_ms": [
+      1419,
+      1239
+    ],
+    "fault_rpo_samples": [
+      {
+        "cycle": 1,
+        "baseline_rows": 10323000,
+        "post_rows": 19564000,
+        "accounted_inserts": 9241000,
+        "missing_rows": 0,
+        "abs_delta": 0
+      },
+      {
+        "cycle": 2,
+        "baseline_rows": 28655000,
+        "post_rows": 35219000,
+        "accounted_inserts": 6564000,
+        "missing_rows": 0,
+        "abs_delta": 0
+      }
+    ],
+    "cycle_rpo_missing": [
+      0,
+      0
+    ],
+    "rpo_window": "per-fault"
+  },
+  "verify": {
+    "passed": true,
+    "message": "per-fault RPO verify passed (2 cycle(s))",
+    "rpo_requests": 0,
+    "diffs": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 10323000,
+        "post_rows": 19564000,
+        "delta": 9241000
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 28655000,
+        "post_rows": 35219000,
+        "delta": 6564000
+      }
+    ],
+    "insert_audits": [
+      {
+        "table": "fault-cycle-1",
+        "baseline_rows": 10323000,
+        "post_rows": 19564000,
+        "accounted_inserts": 9241000,
+        "expected_rows": 19564000,
+        "delta": 0
+      },
+      {
+        "table": "fault-cycle-2",
+        "baseline_rows": 28655000,
+        "post_rows": 35219000,
+        "accounted_inserts": 6564000,
+        "expected_rows": 35219000,
+        "delta": 0
+      }
+    ]
+  },
+  "baseline_snapshot": {
+    "benchmark.cpu": 28655000
+  },
+  "post_snapshot": {
+    "benchmark.cpu": 35219000
+  },
+  "source_yaml_path": "/data/fyx/habench/generated/compare/a8-ha-1h/tsbs-tdengine-ha-1h.yaml"
+}

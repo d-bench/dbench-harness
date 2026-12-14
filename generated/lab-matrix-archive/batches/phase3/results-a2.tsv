@@ -1,0 +1,7 @@
+PostgreSQL|tpcc-postgresql-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-postgresql-wh10-stress-1h-20261203093801
+MySQL|tpcc-mysql-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-mysql-wh10-stress-1h-20261203105314
+TiDB|tpcc-tidb-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-tidb-wh10-stress-1h-20261203120832
+KaiwuDB|tpcc-kaiwudb-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-kaiwudb-wh10-stress-1h-20261203132512
+OceanBase|tpcc-oceanbase-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-oceanbase-wh10-stress-1h-20261203144054
+CockroachDB|tpcc-cockroachdb-wh10-stress-1h|OK|rc=0|/data/fyx/habench/generated/reports/tpcc-cockroachdb-wh10-stress-1h-20261203155554
+Yugabyte|tpcc-yugabyte-wh10-stress-1h|FAIL|rc=1|

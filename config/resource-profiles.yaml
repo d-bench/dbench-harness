@@ -32,6 +32,13 @@ profiles:
     memory_max: 32G
     description: 8 CPU cores + 32GiB (lab default / A2·A3·A5 tip)
 
+  # TiDB TPC-C wh100 LoadData OOMs under 32G (tidb-server ~30G + TiKV).
+  # Use for wh100 retests only; keep campaign default at medium-8c32g.
+  medium-8c48g:
+    cpu_max: "8"
+    memory_max: 48G
+    description: 8 CPU cores + 48GiB (TiDB wh100 LoadData retest)
+
   medium-16c32g:
     cpu_max: "16"
     memory_max: 32G

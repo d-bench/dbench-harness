@@ -11,6 +11,7 @@
 #
 experiment:
   name: tpcc-cockroachdb-wh100-stress-1h
+  databaseId: cockroachdb
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.cockroachdb.wh100.stress

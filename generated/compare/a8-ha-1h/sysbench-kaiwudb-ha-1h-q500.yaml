@@ -3,6 +3,7 @@
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: sysbench-kaiwudb-ha-1h-q500
+  databaseId: kaiwudb
   driver:
     type: sysbench
     propertiesFile: props.cluster.local

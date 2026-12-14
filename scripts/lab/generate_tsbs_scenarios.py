@@ -182,6 +182,7 @@ def render(db: str, scenario: int, mode: str, use_case: str = "cpu-only") -> str
         f"# matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py",
         "experiment:",
         f"  name: {name}",
+        f"  databaseId: {db}",
         "  driver:",
         "    type: tsbs",
         f"    propertiesFile: {meta['properties']}",

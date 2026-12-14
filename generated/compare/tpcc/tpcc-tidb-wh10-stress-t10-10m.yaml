@@ -8,6 +8,7 @@
 #
 experiment:
   name: tpcc-tidb-wh10-stress-t10-10m
+  databaseId: tidb
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.tidb.wh10.stress.t10

@@ -295,11 +295,12 @@ public final class KaiwudbLoader implements TsbsLoader {
         execOnce(session.connection(), sql);
         return;
       } catch (SQLException e) {
-        if (!JdbcConnectionErrors.isConnectionError(e)) {
+        if (!JdbcConnectionErrors.isConnectionError(e)
+            && !JdbcConnectionErrors.isRetryableSql(e)) {
           throw e;
         }
         attempts++;
-        log.warn("KaiwudbLoader connection lost on endpoint={}, reconnect attempt {}: {}",
+        log.warn("KaiwudbLoader connection/HA-transient on endpoint={}, reconnect attempt {}: {}",
             session.endpointIndex(), attempts, e.getMessage());
         session.closeConnection();
         try {
@@ -324,12 +325,12 @@ public final class KaiwudbLoader implements TsbsLoader {
     long start = System.nanoTime();
     try (Statement stmt = conn.createStatement()) {
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
     }
@@ -339,14 +340,14 @@ public final class KaiwudbLoader implements TsbsLoader {
     long start = System.nanoTime();
     try {
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
       String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
       if (!msg.contains("already exists")) {
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
         throw e;
       }

@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-kaiwudb-stress-32-30m
+  databaseId: kaiwudb
   driver:
     type: sysbench
     propertiesFile: props.cluster.local

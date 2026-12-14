@@ -138,11 +138,9 @@ public final class TsbsJdbcWritePool implements AutoCloseable {
           try {
             execWithReconnect(session, batch.sql);
           } catch (Exception e) {
-            if (JdbcConnectionErrors.isConnectionError(e) && stop.running()) {
-              // Should be exhausted only if stop flipped; keep trying via reopen loop.
-              log.warn("TSBS JDBC writer giving up batch after connection errors: {}",
-                  shortMsg(e));
-              // Re-queue once so another writer / later reconnect can finish the batch.
+            if (isHaTransientWriteError(e) && stop.running()) {
+              // Stop flipped mid-reconnect, or batch needs another writer after rotate.
+              log.warn("TSBS JDBC writer re-queue after HA-transient error: {}", shortMsg(e));
               queue.offer(batch);
               Thread.sleep(RECONNECT_BACKOFF_MS);
               continue;
@@ -179,11 +177,11 @@ public final class TsbsJdbcWritePool implements AutoCloseable {
         execOnce(session, sql);
         return;
       } catch (SQLException e) {
-        if (!JdbcConnectionErrors.isConnectionError(e)) {
+        if (!isHaTransientWriteError(e)) {
           throw e;
         }
         attempts++;
-        // Ask sibling writers to drop sticky sessions (IoTDB/TD vnode/leader failover).
+        // Ask sibling writers to drop sticky sessions (IoTDB/TD/Kaiwu failover).
         if (attempts == 1) {
           TsbsRuntime.requestReconnect();
         }
@@ -217,16 +215,21 @@ public final class TsbsJdbcWritePool implements AutoCloseable {
           stmt.execute(useDbSql);
         }
         stmt.execute(sql);
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         int rows = stmt.getUpdateCount();
         JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
             JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
       }
     } catch (SQLException e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
     }
+  }
+
+  /** Connection loss or Kaiwu/CRDB-style replica breaker during node-process HA. */
+  private static boolean isHaTransientWriteError(Throwable e) {
+    return JdbcConnectionErrors.isConnectionError(e) || JdbcConnectionErrors.isRetryableSql(e);
   }
 
   private static String shortMsg(Throwable t) {

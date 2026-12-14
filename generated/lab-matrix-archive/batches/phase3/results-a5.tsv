@@ -1,0 +1,7 @@
+PostgreSQL|sysbench-postgresql-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-postgresql-stress-64-1h-20261204005001
+MySQL|sysbench-mysql-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-mysql-stress-64-1h-20261204020332
+TiDB|sysbench-tidb-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-tidb-stress-64-1h-20261204031804
+KaiwuDB|sysbench-kaiwudb-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-kaiwudb-stress-64-1h-20261204043208
+OceanBase|sysbench-oceanbase-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-oceanbase-stress-64-1h-20261204054707
+CockroachDB|sysbench-cockroachdb-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-cockroachdb-stress-64-1h-20261204070038
+Yugabyte|sysbench-yugabyte-stress-64-1h|OK|rc=0|/data/fyx/habench/generated/reports/sysbench-yugabyte-stress-64-1h-20261204081549

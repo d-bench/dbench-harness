@@ -186,6 +186,32 @@ PY
     soft+=("host_metrics")
   fi
 
+  # statements.json: every success row with count>0 must have serviceLatMs>0
+  if [[ -f "${report}/statements.json" ]]; then
+    if ! python3 - "${report}/statements.json" <<'PY' 2>/dev/null
+import json, sys
+rows = json.load(open(sys.argv[1]))
+if isinstance(rows, dict):
+    rows = rows.get("statements") or rows.get("rows") or []
+bad = 0
+for r in rows if isinstance(rows, list) else []:
+    if not isinstance(r, dict):
+        continue
+    c = r.get("count") or 0
+    if float(c) <= 0:
+        continue
+    lat = r.get("serviceLatMs") or 0
+    if float(lat) <= 0:
+        bad += 1
+sys.exit(1 if bad else 0)
+PY
+    then
+      missing+=("statements.serviceLatMs=0")
+    fi
+  else
+    soft+=("statements.json")
+  fi
+
   if [[ "${#missing[@]}" -gt 0 ]]; then
     hab_flow_log "REPORT GATE FAIL ${name}: missing ${missing[*]}"
     return 1
@@ -240,8 +266,55 @@ hab_job_db_id() {
   esac
 }
 
+# After Influx wipe+ensure-up, admin-token.txt is rotated. Experiment YAML must
+# carry the new bearer in password: "..." or Java preflight gets HTTP 401.
+# Usage: hab_fill_influx_yaml_token /path/to/experiment.yaml
+hab_fill_influx_yaml_token() {
+  local yaml="${1:-}"
+  local token_file="${INFLUX_TOKEN_FILE:-/data/fyx/ssd/influxdb-data/admin-token.txt}"
+  [[ -n "${yaml}" && -f "${yaml}" && -f "${token_file}" ]] || return 0
+  python3 - "$yaml" "$token_file" <<'PY'
+import re, sys
+from pathlib import Path
+yaml, token_file = sys.argv[1], sys.argv[2]
+text = Path(yaml).read_text(encoding="utf-8")
+raw = re.sub(r"\x1b\[[0-9;]*m", "", Path(token_file).read_text(errors="replace"))
+token = ""
+for line in raw.splitlines():
+    line = line.strip()
+    if line.startswith("Token:"):
+        token = line.split(":", 1)[1].strip()
+        break
+if not token:
+    for line in raw.splitlines():
+        line = line.strip()
+        if line.startswith("apiv3_"):
+            token = line
+            break
+        if line.startswith("Token:"):
+            token = line.split(":", 1)[-1].strip()
+            break
+if not token:
+    for line in raw.splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "New token" not in line:
+            token = line
+            break
+if not token:
+    sys.exit(0)
+esc = token.replace("\\", "\\\\").replace('"', '\\"')
+text2, n = re.subn(r'(?m)^(\s+password:\s*)".*"\s*$', r'\1"' + esc + '"', text, count=8)
+if n == 0:
+    text2, n = re.subn(r'(?m)^(\s+password:\s*)""\s*$', r'\1"' + esc + '"', text, count=8)
+if text2 != text:
+    Path(yaml).write_text(text2, encoding="utf-8")
+    print(f"influx yaml token filled ({yaml}; replacements={n})")
+PY
+}
+
 # Stop other lab databases and start this round's database.
 # dry=1 prints the plan and does not SSH.
+# HAB_REINSTALL_DB default 1: wipe target data dirs + re-bootstrap before ensure-up.
 hab_isolate_round() {
   local name="$1"
   local dry="${2:-0}"
@@ -253,26 +326,36 @@ hab_isolate_round() {
     root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
   fi
   local db
+  local extra=()
   db="$(hab_job_db_id "${name}")"
   if [[ -z "${db}" ]]; then
     hab_flow_log "ERROR: cannot map ${name} to a database id for isolation"
     return 2
   fi
-  hab_flow_log "isolate round db=${db}"
+  case "${HAB_REINSTALL_DB:-1}" in
+    0|false|FALSE|no|NO) extra+=(--no-reinstall) ;;
+    *) extra+=(--reinstall) ;;
+  esac
+  hab_flow_log "isolate round db=${db} reinstall=${HAB_REINSTALL_DB:-1}"
   if [[ "${dry}" == "1" ]]; then
-    bash "${root}/scripts/lab/isolate-round-db.sh" --db "${db}" --dry-run
+    bash "${root}/scripts/lab/isolate-round-db.sh" --db "${db}" --dry-run "${extra[@]}"
   else
-    bash "${root}/scripts/lab/isolate-round-db.sh" --db "${db}"
+    bash "${root}/scripts/lab/isolate-round-db.sh" --db "${db}" "${extra[@]}"
   fi
 }
 
 # One suite → cgroup profile table. Per node, not summed across 75/76/77.
-# A1–A6 are exported by run-a-matrix-all.sh. A7 / a7s34 are exported by run-a-suite.sh
-# when HAB_CGROUP_PROFILE is unset.
+# A1–A6 are exported by run-a-matrix-all.sh. A7 / a7s34 / a8 are exported by
+# run-a-suite.sh when HAB_CGROUP_PROFILE is unset.
+# Override all suites (A1–A8 campaign): HAB_CGROUP_PROFILE_FORCE=medium-8c32g
 hab_suite_cgroup_profile() {
+  if [[ -n "${HAB_CGROUP_PROFILE_FORCE:-}" ]]; then
+    printf '%s' "${HAB_CGROUP_PROFILE_FORCE}"
+    return 0
+  fi
   case "$1" in
     a1) printf '%s' "small-4c16g" ;;
-    a2|a3|a5|a6|a7|a7s34) printf '%s' "medium-8c32g" ;;
+    a2|a3|a5|a6|a7|a7s34|a8) printf '%s' "medium-8c32g" ;;
     a4) printf '%s' "large-16c64g" ;;
     *)
       echo "ERROR: unknown suite '$1'" >&2

@@ -1,0 +1,36 @@
+{
+  "experiment_id": "tpcc-mysql-wh50-stress-1h-20261209133358",
+  "data_paths": [
+    "/data/fyx/ssd/mysql-data"
+  ],
+  "algorithms": [
+    "zlib",
+    "lz4",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 9493965671,
+      "bytes_after": 19841298422,
+      "growth_bytes": 10347332751,
+      "disk_read_bytes_total": 4098,
+      "disk_write_bytes_total": 473362927685,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/mysql-data"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 9493965671,
+  "cluster_bytes_after": 19841298422,
+  "growth_bytes": 10347332751,
+  "disk_read_bytes_total": 4098,
+  "disk_write_bytes_total": 473362927685,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

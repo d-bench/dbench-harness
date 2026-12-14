@@ -1,0 +1,63 @@
+{
+  "experiment_id": "tsbs-kaiwudb-scenario-1-write-20261212040133",
+  "data_paths": [
+    "/data/fyx/ssd/kaiwudb"
+  ],
+  "algorithms": [
+    "snappy",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 7592378,
+      "bytes_after": 3106636530,
+      "growth_bytes": 3099044152,
+      "disk_read_bytes_total": 4092,
+      "disk_write_bytes_total": 7037247459,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/kaiwudb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 1433694,
+      "bytes_after": 3106311870,
+      "growth_bytes": 3104878176,
+      "disk_read_bytes_total": 20484,
+      "disk_write_bytes_total": 7361347573,
+      "compression_ratio": null,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/kaiwudb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 1404414,
+      "bytes_after": 3102507000,
+      "growth_bytes": 3101102586,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 7115059228,
+      "compression_ratio": null,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/kaiwudb"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 10430486,
+  "cluster_bytes_after": 9315455400,
+  "growth_bytes": 9305024914,
+  "disk_read_bytes_total": 24576,
+  "disk_write_bytes_total": 21513654260,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

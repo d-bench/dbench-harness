@@ -272,12 +272,12 @@ public final class TdengineLoader implements TsbsLoader {
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
       stmt.execute("USE " + cfg.getDbName());
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
     }
@@ -286,7 +286,7 @@ public final class TdengineLoader implements TsbsLoader {
   private static void exec(Statement stmt, String sql) throws SQLException {
     long start = System.nanoTime();
     stmt.execute(sql);
-    long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+    double latencyMs = JdbcStatementMetrics.elapsedMs(start);
     int rows = stmt.getUpdateCount();
     JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
         JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
@@ -296,14 +296,14 @@ public final class TdengineLoader implements TsbsLoader {
     long start = System.nanoTime();
     try {
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
       String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
       if (!msg.contains("already exists") && !msg.contains("exist")) {
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
         throw e;
       }

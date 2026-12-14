@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "tsbs-iotdb-scenario-2-read-20261212053758",
+  "data_paths": ["/data/fyx/ssd/iotdb-data"],
+  "disk_device": "dm-1",
+  "interval_sec": 10,
+  "started_at_ms": 1797053999208,
+  "stopped_at_ms": 1797054409586,
+  "bytes_before": {"/data/fyx/ssd/iotdb-data":0,"_total":0},
+  "bytes_after": {"/data/fyx/ssd/iotdb-data":0,"_total":0},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 0
+}

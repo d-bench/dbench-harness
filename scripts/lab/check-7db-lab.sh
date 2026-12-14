@@ -196,32 +196,40 @@ check_proc() {
 
 check_tidb_pd_stores() {
   local url="http://${H75}:2379/pd/api/v1/stores"
-  local out
+  local out up i
+  local wait_sec="${HAB_TIDB_STORE_CHECK_WAIT_SEC:-90}"
   if ! command -v curl >/dev/null 2>&1; then
     note "cluster tidb  curl missing"
     return 0
   fi
-  set +e
-  out=$(timeout "${SQL_TIMEOUT_SEC}" curl -sf "${url}" 2>&1)
-  local rc=$?
-  set -e
-  if [[ ${rc} -ne 0 ]]; then
-    bad "cluster tidb  PD stores unreachable (${url})"
-    return 1
-  fi
-  local up
-  up=$(python3 -c '
+  # Fresh isolate can need tens of seconds before all TiKV stores show Up.
+  for ((i = 0; i < wait_sec; i++)); do
+    set +e
+    out=$(timeout "${SQL_TIMEOUT_SEC}" curl -sf "${url}" 2>&1)
+    local rc=$?
+    set -e
+    if [[ ${rc} -ne 0 ]]; then
+      if (( i + 1 >= wait_sec )); then
+        bad "cluster tidb  PD stores unreachable (${url})"
+        return 1
+      fi
+      sleep 1
+      continue
+    fi
+    up=$(python3 -c '
 import json,sys
 d=json.load(sys.stdin)
 stores=d.get("stores") or []
 up=sum(1 for s in stores if (s.get("store") or {}).get("state_name")=="Up")
 print(f"{up}/{len(stores)}")
 ' <<<"${out}" 2>/dev/null || echo "?")
-  if [[ "${up}" == "3/3" ]]; then
-    pass "cluster tidb  PD stores Up=${up}"
-    return 0
-  fi
-  bad "cluster tidb  PD stores Up=${up} (want 3/3)"
+    if [[ "${up}" == "3/3" ]]; then
+      pass "cluster tidb  PD stores Up=${up}"
+      return 0
+    fi
+    sleep 1
+  done
+  bad "cluster tidb  PD stores Up=${up:-?} (want 3/3)"
   return 1
 }
 

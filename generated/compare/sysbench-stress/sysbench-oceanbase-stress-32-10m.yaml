@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-oceanbase-stress-32-10m
+  databaseId: oceanbase
   driver:
     type: sysbench
     propertiesFile: props.oceanbase.local

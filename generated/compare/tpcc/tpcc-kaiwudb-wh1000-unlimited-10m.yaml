@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-kaiwudb-wh1000-unlimited-10m
+  databaseId: kaiwudb
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.kaiwudb.wh1000.stress

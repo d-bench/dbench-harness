@@ -1,0 +1,67 @@
+{
+  "experiment_id": "sysbench-oceanbase-ha-1h-q500-20261212095933",
+  "data_paths": [
+    "/data/fyx/ssd/oceanbase/data/sstable",
+    "/data/fyx/ssd/oceanbase/data/slog"
+  ],
+  "algorithms": [
+    "lz4",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 21475086336,
+      "bytes_after": 21475262464,
+      "growth_bytes": 176128,
+      "disk_read_bytes_total": 996536375,
+      "disk_write_bytes_total": 20189384744,
+      "compression_ratio": 114629.04673873546,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 21475086336,
+      "bytes_after": 21475307520,
+      "growth_bytes": 221184,
+      "disk_read_bytes_total": 410980185,
+      "disk_write_bytes_total": 24077602882,
+      "compression_ratio": 108857.7965946904,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 21475086336,
+      "bytes_after": 21475262464,
+      "growth_bytes": 176128,
+      "disk_read_bytes_total": 1342115846,
+      "disk_write_bytes_total": 18553139226,
+      "compression_ratio": 105338.953635992,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 64425259008,
+  "cluster_bytes_after": 64425832448,
+  "growth_bytes": 573440,
+  "disk_read_bytes_total": 2749632406,
+  "disk_write_bytes_total": 62820126852,
+  "original_bytes": 62820126852,
+  "compression_ratio": 109549.60737304688,
+  "note": "compression_ratio = original_bytes / (dir_after - dir_before); only for pure-insert workloads; original_bytes = disk write IO during test (or logicalDataBytes)",
+  "pure_insert": true
+}

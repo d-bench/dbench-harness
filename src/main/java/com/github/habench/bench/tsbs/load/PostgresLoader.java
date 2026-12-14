@@ -202,12 +202,12 @@ public final class PostgresLoader implements TsbsLoader {
     long start = System.nanoTime();
     try (Connection conn = jdbc.openConnection(); Statement stmt = conn.createStatement()) {
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
     }
@@ -217,14 +217,14 @@ public final class PostgresLoader implements TsbsLoader {
     long start = System.nanoTime();
     try {
       stmt.execute(sql);
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       int rows = stmt.getUpdateCount();
       JdbcStatementMetrics.record(sql, latencyMs, false, Math.max(0, rows),
           JdbcStatementMetrics.estimateSqlBytesIn(sql), 0L);
     } catch (SQLException e) {
       String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
       if (!msg.contains("already exists")) {
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
         throw e;
       }

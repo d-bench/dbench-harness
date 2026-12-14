@@ -24,7 +24,7 @@ experiment:
       threads: 8
       reportIntervalSec: 10
       rangeSize: 100
-      recreateSchema: false
+      recreateSchema: true
       tablePrefix: sbtest
       mix:
         pointSelect: 10

@@ -1,0 +1,45 @@
+dir	src	label	name	formal_l2	hard	soft	tps_avg	rto
+sysbench-cockroachdb-ha-1h-q500-20261212120517	formal-a-a8	CockroachDB-sb	sysbench-cockroachdb-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	498.3972818311881	0 ms
+sysbench-cockroachdb-stress-64-8h-20261211115411	formal-a-a6	CockroachDB	sysbench-cockroachdb-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	9077.768905817185	
+sysbench-kaiwudb-ha-1h-q500-20261212085425	formal-a-a8	KaiwuDB-sb	sysbench-kaiwudb-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	496.5575692454638	1.34 min
+sysbench-kaiwudb-stress-64-8h-20261210194705	formal-a-a6	KaiwuDB	sysbench-kaiwudb-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	7525.65959884557	
+sysbench-mysql-stress-64-1h-20261209183340	formal-a-a5	MySQL	sysbench-mysql-stress-64-1h	PASS		upload:lab_path_or_ip_in_md	21315.039198855502	
+sysbench-mysql-stress-64-8h-20261210033903	formal-a-a6	MySQL	sysbench-mysql-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	19656.672733044696	
+sysbench-oceanbase-ha-1h-q500-20261212095933	formal-a-a8	OceanBase-sb	sysbench-oceanbase-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	499.10073915116834	0 ms
+sysbench-oceanbase-stress-64-8h-20261211035144	formal-a-a6	OceanBase	sysbench-oceanbase-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	10353.41078210676	
+sysbench-postgresql-stress-64-1h-20261209173430	formal-a-a5	PostgreSQL	sysbench-postgresql-stress-64-1h	PASS		upload:lab_path_or_ip_in_md	33873.31692894614	
+sysbench-postgresql-stress-64-8h-20261209193652	formal-a-a6	PostgreSQL	sysbench-postgresql-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	27970.28240708691	
+sysbench-tidb-ha-1h-q500-20261212110110	formal-a-a8	TiDB-sb	sysbench-tidb-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	496.47295238095245	1.11 min
+sysbench-tidb-ha-1h-q500-20261213022927	tidb-backfill	a8|TiDB-sb	sysbench-tidb-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	496.8416785884606	1.09 min
+sysbench-tidb-stress-64-1h-20261212172038	tidb-backfill	a5|TiDB	sysbench-tidb-stress-64-1h	PASS		upload:lab_path_or_ip_in_md	8855.00357653791	
+sysbench-tidb-stress-64-8h-20261210114138	formal-a-a6	TiDB	sysbench-tidb-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	7069.944297258291	
+sysbench-tidb-stress-64-8h-20261212182330	tidb-backfill	a6|TiDB	sysbench-tidb-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	7017.501258079437	
+sysbench-yugabyte-ha-1h-q500-20261212130824	formal-a-a8	Yugabyte-sb	sysbench-yugabyte-ha-1h-q500	PASS		upload:lab_path_or_ip_in_md	498.8251666666675	0 ms
+sysbench-yugabyte-stress-64-8h-20261211195822	formal-a-a6	Yugabyte	sysbench-yugabyte-stress-64-8h	PASS		upload:lab_path_or_ip_in_md	185.90885137085021	
+tpcc-mysql-wh10-stress-1h-20261209092033	formal-a-a1	MySQL	tpcc-mysql-wh10-stress-1h	PASS		upload:lab_path_or_ip_in_md	536.7042619047621	
+tpcc-mysql-wh10-stress-1h-20261209112432	formal-a-a2	MySQL	tpcc-mysql-wh10-stress-1h	PASS		upload:lab_path_or_ip_in_md	533.2128095238091	
+tpcc-mysql-wh100-stress-1h-20261209155802	formal-a-a4	MySQL	tpcc-mysql-wh100-stress-1h	PASS		upload:lab_path_or_ip_in_md	493.68833333333356	
+tpcc-mysql-wh50-stress-1h-20261209133358	formal-a-a3	MySQL-wh50	tpcc-mysql-wh50-stress-1h	PASS		upload:lab_path_or_ip_in_md	495.0558095238093	
+tpcc-postgresql-wh10-stress-1h-20261209081959	formal-a-a1	PostgreSQL	tpcc-postgresql-wh10-stress-1h	PASS		upload:lab_path_or_ip_in_md	1047.0045064377666	
+tpcc-postgresql-wh10-stress-1h-20261209102351	formal-a-a2	PostgreSQL	tpcc-postgresql-wh10-stress-1h	PASS		upload:lab_path_or_ip_in_md	1058.597639484977	
+tpcc-postgresql-wh100-stress-1h-20261209145106	formal-a-a4	PostgreSQL	tpcc-postgresql-wh100-stress-1h	PASS		upload:lab_path_or_ip_in_md	1311.7069384835497	
+tpcc-postgresql-wh50-stress-1h-20261209123119	formal-a-a3	PostgreSQL-wh50	tpcc-postgresql-wh50-stress-1h	PASS		upload:lab_path_or_ip_in_md	1480.5296904761917	
+tpcc-tidb-wh10-stress-1h-20261212141052	tidb-backfill	a2|TiDB	tpcc-tidb-wh10-stress-1h	PASS		upload:lab_path_or_ip_in_md	267.73218884120183	
+tpcc-tidb-wh50-stress-1h-20261212152513	tidb-backfill	a3|TiDB-wh50	tpcc-tidb-wh50-stress-1h	PASS		upload:lab_path_or_ip_in_md	324.8631904761907	
+tsbs-influxdb-scenario-1-read-20261214004903	gap-rerun	InfluxDB-s1-r	tsbs-influxdb-scenario-1-read	PASS		upload:lab_path_or_ip_in_md	9996.295652173912	
+tsbs-influxdb-scenario-1-write-20261214004137	gap-rerun	InfluxDB-s1-w	tsbs-influxdb-scenario-1-write	PASS		upload:lab_path_or_ip_in_md	9998.160000000002	
+tsbs-influxdb-scenario-2-read-20261214010619	gap-rerun	InfluxDB-s2-r	tsbs-influxdb-scenario-2-read	PASS		upload:lab_path_or_ip_in_md	10003.10652173913	
+tsbs-influxdb-scenario-2-write-20261214005631	gap-rerun	InfluxDB-s2-w	tsbs-influxdb-scenario-2-write	PASS		upload:lab_path_or_ip_in_md	9997.611904761905	
+tsbs-iotdb-scenario-1-read-20261212052033	formal-a-a7	IoTDB-s1-r	tsbs-iotdb-scenario-1-read	PASS		upload:lab_path_or_ip_in_md	56294.89047619046	
+tsbs-iotdb-scenario-1-write-20261212051232	formal-a-a7	IoTDB-s1-w	tsbs-iotdb-scenario-1-write	PASS		upload:lab_path_or_ip_in_md	46566.3347826087	
+tsbs-iotdb-scenario-2-read-20261212053758	formal-a-a7	IoTDB-s2-r	tsbs-iotdb-scenario-2-read	PASS		upload:lab_path_or_ip_in_md	51218.265714285684	
+tsbs-iotdb-scenario-2-write-20261212052833	formal-a-a7	IoTDB-s2-w	tsbs-iotdb-scenario-2-write	PASS		upload:lab_path_or_ip_in_md	51160.013043478284	
+tsbs-kaiwudb-scenario-1-read-20261212040920	formal-a-a7	KaiwuDB-s1-r	tsbs-kaiwudb-scenario-1-read	PASS		upload:lab_path_or_ip_in_md	65731.68768115941	
+tsbs-kaiwudb-scenario-1-write-20261212040133	formal-a-a7	KaiwuDB-s1-w	tsbs-kaiwudb-scenario-1-write	PASS		upload:lab_path_or_ip_in_md	66344.88405797102	
+tsbs-kaiwudb-scenario-2-read-20261212042624	formal-a-a7	KaiwuDB-s2-r	tsbs-kaiwudb-scenario-2-read	PASS		upload:lab_path_or_ip_in_md	87777.58761904763	
+tsbs-kaiwudb-scenario-2-write-20261212041713	formal-a-a7	KaiwuDB-s2-w	tsbs-kaiwudb-scenario-2-write	PASS		upload:lab_path_or_ip_in_md	52923.83043478261	
+tsbs-tdengine-ha-1h-20261214023059	gap-rerun	TDengine-tsbs	tsbs-tdengine-ha-1h	PASS		upload:lab_path_or_ip_in_md	9950.894830028288	
+tsbs-tdengine-scenario-1-read-20261212044535	formal-a-a7	TDengine-s1-r	tsbs-tdengine-scenario-1-read	PASS		upload:lab_path_or_ip_in_md	173766.55555555533	
+tsbs-tdengine-scenario-1-write-20261212043726	formal-a-a7	TDengine-s1-w	tsbs-tdengine-scenario-1-write	PASS		upload:lab_path_or_ip_in_md	173497.5690476188	
+tsbs-tdengine-scenario-2-read-20261212050259	formal-a-a7	TDengine-s2-r	tsbs-tdengine-scenario-2-read	PASS		upload:lab_path_or_ip_in_md	172706.4985507247	
+tsbs-tdengine-scenario-2-write-20261212045341	formal-a-a7	TDengine-s2-w	tsbs-tdengine-scenario-2-write	PASS		upload:lab_path_or_ip_in_md	170327.82705314012	

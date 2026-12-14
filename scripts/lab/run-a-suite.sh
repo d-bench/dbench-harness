@@ -32,8 +32,13 @@
 # and start this job's database so host memory is not shared across products.
 #   --no-isolate or HAB_ISOLATE_DB=0 keeps co-resident databases running.
 #
+# Data reinstall (default on): each job wipes the target DB data directories and
+# re-bootstraps so warehouse / sbtest / TSBS history cannot leak across runs.
+#   --no-reinstall or HAB_REINSTALL_DB=0 skips wipe (keep existing datadir).
+#
 # Flow gates (align docs/database-bench.excalidraw + single-run-automation-flow):
-#   --preflight              run check-bench-preflight.sh --base before jobs
+#   --preflight              after each job's isolate/ensure-up, run
+#                            check-bench-preflight --db <this-db-only> (not whole suite)
 #   --require-report-gate    L2-lite: tps_series required; soft host/datadir → fail
 #   --require-complete       all declared jobs OK or skip compare + exit fail (PARTIAL)
 #
@@ -71,9 +76,13 @@ case "${HAB_ISOLATE_DB:-1}" in
   0|false|FALSE|no|NO) ISOLATE_DB=0 ;;
   *) ISOLATE_DB=1 ;;
 esac
+case "${HAB_REINSTALL_DB:-1}" in
+  0|false|FALSE|no|NO) REINSTALL_DB=0 ;;
+  *) REINSTALL_DB=1 ;;
+esac
 
 usage() {
-  sed -n '2,43p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,48p' "$0" | sed 's/^# \{0,1\}//'
   exit 0
 }
 
@@ -94,6 +103,8 @@ while [[ $# -gt 0 ]]; do
     --require-report-gate) REQUIRE_REPORT_GATE=1; shift ;;
     --require-complete) REQUIRE_COMPLETE=1; shift ;;
     --no-isolate) ISOLATE_DB=0; shift ;;
+    --no-reinstall) REINSTALL_DB=0; shift ;;
+    --reinstall) REINSTALL_DB=1; shift ;;
     --resume)
       RESUME_BATCH="${2:-}"
       [[ -n "${RESUME_BATCH}" ]] || { echo "ERROR: --resume needs batch dir" >&2; exit 2; }
@@ -112,9 +123,9 @@ case "${CONTINUE_ON_ERROR}" in
   *) CONTINUE_ON_ERROR=1 ;;
 esac
 
-# A7 plan cap. A1–A6 keep whatever the caller exported (matrix / bench-flow).
+# A7/A8 plan cap. A1–A6 keep whatever the caller exported (matrix / bench-flow).
 case "${SUITE}" in
-  a7|a7s34)
+  a7|a7s34|a8)
     if [[ -z "${HAB_CGROUP_PROFILE:-}" ]]; then
       HAB_CGROUP_PROFILE="$(hab_suite_cgroup_profile "${SUITE}")"
       export HAB_CGROUP_PROFILE
@@ -389,9 +400,10 @@ preflight_jobs() {
 
 run_one() {
   local label="$1" rel="$2" name="$3"
-  local yaml marker rc=0 report=""
+  local yaml marker rc=0 report="" dbid=""
   yaml="$(yaml_path "${rel}" "${name}")"
   marker="${BATCH_DIR}/.marker-${name}"
+  dbid="$(job_db_id "${name}")"
 
   # Resume: skip labels already OK in prior results.tsv
   if [[ -n "${RESUME_BATCH}" && -f "${RESUME_BATCH}/results.tsv" ]]; then
@@ -423,24 +435,69 @@ run_one() {
   sleep 1
 
   if [[ "${ISOLATE_DB}" == "1" ]]; then
-    local dbid iso_rc=0
-    dbid="$(job_db_id "${name}")"
+    local iso_rc=0
+    local iso_args=()
     if [[ -z "${dbid}" ]]; then
       log "ERROR: cannot map ${name} to a database id for isolation"
       echo "${label}|${name}|FAIL|rc=2|" >>"${BATCH_DIR}/results.tsv"
       return 2
     fi
-    log "isolate round db=${dbid} (stop other databases)"
-    if [[ "${DRY_RUN}" -eq 1 ]]; then
-      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}" --dry-run
+    if [[ "${REINSTALL_DB}" == "1" ]]; then
+      iso_args+=(--reinstall)
+      export HAB_REINSTALL_DB=1
     else
-      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}"
+      iso_args+=(--no-reinstall)
+      export HAB_REINSTALL_DB=0
+    fi
+    log "isolate round db=${dbid} reinstall=${REINSTALL_DB} (stop others; wipe datadir when reinstall=1)"
+    if [[ "${DRY_RUN}" -eq 1 ]]; then
+      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}" --dry-run "${iso_args[@]}"
+    else
+      bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}" "${iso_args[@]}"
     fi
     iso_rc=$?
     if [[ "${iso_rc}" -ne 0 ]]; then
       log "ERROR: isolate ${dbid} failed (rc=${iso_rc})"
       echo "${label}|${name}|FAIL|rc=${iso_rc}|" >>"${BATCH_DIR}/results.tsv"
       return "${iso_rc}"
+    fi
+    # Influx wipe rotates admin-token.txt; formal YAML must pick up the new bearer
+    # (smoke already did this — without it Java preflight gets HTTP 401).
+    if [[ "${dbid}" == "influxdb" && "${DRY_RUN}" -ne 1 ]]; then
+      local fill_msg
+      fill_msg="$(hab_fill_influx_yaml_token "${yaml}" 2>&1 || true)"
+      [[ -n "${fill_msg}" ]] && log "${fill_msg}"
+    fi
+  fi
+
+  # Per-job preflight: only the DB under test (after isolate). Suite-wide
+  # preflight is wrong under isolate — other products are intentionally DOWN.
+  if [[ "${DO_PREFLIGHT}" == "1" && "${DRY_RUN}" -ne 1 ]]; then
+    if [[ -z "${dbid}" ]]; then
+      log "ERROR: preflight needs database id for ${name}"
+      echo "${label}|${name}|FAIL|rc=2|" >>"${BATCH_DIR}/results.tsv"
+      return 2
+    fi
+    local pf_args=()
+    local pfrc=0
+    # 7-DB lab base check covers OLTP; TS DBs rely on isolate verify + datadir/ssh.
+    case "${dbid}" in
+      postgresql|mysql|tidb|kaiwudb|oceanbase|cockroachdb|yugabyte)
+        pf_args+=(--base)
+        ;;
+    esac
+    [[ -n "${PREFLIGHT_PROFILE}" ]] && pf_args+=(--profile "${PREFLIGHT_PROFILE}")
+    pf_args+=(--db "${dbid}")
+    log "preflight job db=${dbid} only: check-bench-preflight ${pf_args[*]}"
+    # Stay set +e through preflight failure: re-enabling set -e before
+    # "return 1" aborts the suite job loop (CONTINUE_ON_ERROR broken).
+    set +e
+    hab_bench_preflight "${pf_args[@]}"
+    pfrc=$?
+    if [[ "${pfrc}" -ne 0 ]]; then
+      log "ERROR: bench preflight failed for ${dbid} — refuse job ${label}"
+      echo "${label}|${name}|FAIL|rc=1|preflight" >>"${BATCH_DIR}/results.tsv"
+      return 1
     fi
   fi
 
@@ -604,44 +661,11 @@ run_suite_once() {
   : >"${BATCH_DIR}/results.tsv"
 
   log "---- suite ${suite_name}: ${#JOBS[@]} jobs → ${BATCH_DIR} ----"
-  log "cgroup_profile=${HAB_CGROUP_PROFILE:-<unset>}"
+  log "cgroup_profile=${HAB_CGROUP_PROFILE:-<unset>} isolate=${ISOLATE_DB} reinstall=${REINSTALL_DB}"
   log "continue_on_error=${CONTINUE_ON_ERROR} resume_batch=${RESUME_BATCH:--} preflight=${DO_PREFLIGHT} report_gate=${REQUIRE_REPORT_GATE} require_complete=${REQUIRE_COMPLETE}"
   preflight_jobs
-
-  if [[ "${DO_PREFLIGHT}" == "1" && "${COMPARE_ONLY}" -ne 1 && "${DRY_RUN}" -ne 1 ]]; then
-    local pf_args=(--base)
-    [[ -n "${PREFLIGHT_PROFILE}" ]] && pf_args+=(--profile "${PREFLIGHT_PROFILE}")
-    # Map suite jobs → --db list (best-effort)
-    local dbs=() entry _l _rel jname
-    for entry in "${JOBS[@]}"; do
-      IFS='|' read -r _l _rel jname <<<"${entry}"
-      case "${jname}" in
-        *postgresql*) dbs+=("postgresql") ;;
-        *mysql*) dbs+=("mysql") ;;
-        *tidb*) dbs+=("tidb") ;;
-        *kaiwudb*) dbs+=("kaiwudb") ;;
-        *oceanbase*) dbs+=("oceanbase") ;;
-        *cockroach*) dbs+=("cockroachdb") ;;
-        *yugabyte*) dbs+=("yugabyte") ;;
-      esac
-    done
-    if [[ "${#dbs[@]}" -gt 0 ]]; then
-      local uniq
-      uniq="$(printf '%s\n' "${dbs[@]}" | awk '!a[$0]++' | paste -sd, -)"
-      pf_args+=(--db "${uniq}")
-    fi
-    set +e
-    hab_bench_preflight "${pf_args[@]}"
-    local pfrc=$?
-    set -e
-    if [[ "${pfrc}" -ne 0 ]]; then
-      log "ERROR: bench preflight failed — refuse suite ${suite_name} (flow step 2)"
-      echo "suite=${suite_name}" >"${BATCH_DIR}/SUMMARY.txt"
-      echo "preflight=FAIL" >>"${BATCH_DIR}/SUMMARY.txt"
-      echo "PARTIAL" >"${BATCH_DIR}/suite-status.txt"
-      return 1
-    fi
-  fi
+  # Suite-level multi-DB preflight removed: under isolate other DBs are DOWN.
+  # Per-job preflight runs inside run_one after isolate (--db <this-db-only>).
 
   local fails=0
   if [[ "${COMPARE_ONLY}" -eq 1 ]]; then

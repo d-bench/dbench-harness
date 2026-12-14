@@ -1,0 +1,35 @@
+{
+  "experiment_id": "tpcc-postgresql-wh100-stress-1h-20261209145106",
+  "data_paths": [
+    "/data/fyx/ssd/postgres"
+  ],
+  "algorithms": [
+    "pglz",
+    "lz4"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 11846667728,
+      "bytes_after": 16410832336,
+      "growth_bytes": 4564164608,
+      "disk_read_bytes_total": 511956,
+      "disk_write_bytes_total": 649613635686,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/postgres"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 11846667728,
+  "cluster_bytes_after": 16410832336,
+  "growth_bytes": 4564164608,
+  "disk_read_bytes_total": 511956,
+  "disk_write_bytes_total": 649613635686,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

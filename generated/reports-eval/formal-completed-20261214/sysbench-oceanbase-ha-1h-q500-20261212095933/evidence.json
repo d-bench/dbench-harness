@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-12T19:00:09.407067+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-oceanbase-ha-1h-q500-20261212095933",
+  "source_ref": "generated/compare/a8-ha-1h/sysbench-oceanbase-ha-1h-q500.yaml",
+  "experiment_name": "sysbench-oceanbase-ha-1h-q500",
+  "benchmark_scenario": "Sysbench OLTP（insert-only） · 稳态/HA",
+  "test_kind": "steady",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-12-12 18:01:41 +0800",
+  "test_ended_at": "2026-12-12 18:59:59 +0800",
+  "test_time_display": "2026-12-12 18:01:41 +0800 ~ 2026-12-12 18:59:59 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "Sysbench OLTP（insert-only） · 稳态/HA",
+    "test_kind": "steady",
+    "driver_type": "sysbench",
+    "chaos_enabled": true,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "OceanBase",
+    "database_version": "OceanBase 4.5.0.0",
+    "database_version_source": "collected",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
+  },
+  "client": {
+    "database_name": "OceanBase",
+    "database_version": "OceanBase 4.5.0.0",
+    "database_version_source": "collected",
+    "connection_strategy": "round-robin",
+    "jdbc_url": "jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000",
+    "jdbc_driver_class": "com.mysql.cj.jdbc.Driver",
+    "jdbc_maven_coordinate": "mysql:mysql-connector-java:8.0.23",
+    "jdbc_group_id": "mysql",
+    "jdbc_artifact_id": "mysql-connector-java",
+    "jdbc_driver_version": "8.0.23",
+    "jdbc_protocol": "jdbc:mysql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 495.4,
+    "tps_avg": 499.10073915116834,
+    "tps_max": 506.7,
+    "tps_min": 371.0,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 1,
+      "top_statements": [
+        {
+          "statement_type": "INSERT",
+          "count": 1808973,
+          "failed": 21,
+          "service_lat_ms": 1.564,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": true,
+    "fault_type": "node-process",
+    "chaos_mode": "chaosblade",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": 0.0,
+    "rto_worst_ms": 0.0,
+    "node_restart_ms": 2456.0,
+    "cycle_rto_ms": [
+      0.0,
+      0.0
+    ],
+    "cycle_node_restart_ms": [
+      2251.0,
+      2456.0
+    ],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "per-fault",
+    "accounted_inserts": 840432.0,
+    "verify_passed": true,
+    "verify_message": "per-fault RPO verify passed (2 cycle(s))",
+    "insert_ha_verify": true
+  },
+  "experiment_yaml_bundled": "experiment.yaml"
+}

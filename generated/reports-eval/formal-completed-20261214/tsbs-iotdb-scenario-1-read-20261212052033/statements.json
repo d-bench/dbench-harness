@@ -1,0 +1,60 @@
+{
+  "rows": [
+    {
+      "id": "CREATE DATABASE IF NOT EXISTS benchmark",
+      "query": "CREATE DATABASE IF NOT EXISTS benchmark",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 310.402
+    },
+    {
+      "id": "CREATE TABLE IF NOT EXISTS cpu (hostname STRING TAG, region STRING TAG, datacenter STRING TAG, rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING TAG, service STRING TAG, service_version STRING TAG, service_environment STRING TAG, usage_user1 INT64 FIELD, usage_system1 INT64 FIELD, usage_idle1 INT64 FIELD, usage_nice1 INT64 FIELD, usage_iowait1 INT64 FIELD, usage_irq1 INT64 FIELD, usage_softirq1 INT64 FIELD, usage_steal1 INT64 FIELD, usage_guest1 INT64 FIELD, usage_guest_nice1 INT64 FIELD)",
+      "query": "CREATE TABLE IF NOT EXISTS cpu (hostname STRING TAG, region STRING TAG, datacenter STRING TAG, rack STRING TAG, os STRING TAG, arch STRING TAG, team STRING TAG, service STRING TAG, service_version STRING TAG, service_environment STRING TAG, usage_user1 INT64 FIELD, usage_system1 INT64 FIELD, usage_idle1 INT64 FIELD, usage_nice1 INT64 FIELD, usage_iowait1 INT64 FIELD, usage_irq1 INT64 FIELD, usage_softirq1 INT64 FIELD, usage_steal1 INT64 FIELD, usage_guest1 INT64 FIELD, usage_guest_nice1 INT64 FIELD)",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 199.192
+    },
+    {
+      "id": "INSERT INTO cpu(time,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",
+      "query": "INSERT INTO cpu(time,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 21751.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "INSERT",
+      "serviceLatMs": 158.179
+    },
+    {
+      "id": "USE benchmark",
+      "query": "USE benchmark",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 25.374
+    }
+  ]
+}

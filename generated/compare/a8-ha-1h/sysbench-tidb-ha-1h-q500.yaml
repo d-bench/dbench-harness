@@ -3,6 +3,7 @@
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: sysbench-tidb-ha-1h-q500
+  databaseId: tidb
   driver:
     type: sysbench
     propertiesFile: props.tidb.local

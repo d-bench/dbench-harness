@@ -20,19 +20,29 @@ already_up() {
   pgrep -x taosd >/dev/null 2>&1 && hab_port_listening "$NATIVE_PORT"
 }
 
+start_adapter_if_needed() {
+  if [[ "$START_ADAPTER" != "1" ]]; then
+    return 0
+  fi
+  if pgrep -x taosadapter >/dev/null 2>&1 && hab_port_listening 6042; then
+    return 0
+  fi
+  systemctl start --no-block taosadapter 2>/dev/null || systemctl start taosadapter || true
+}
+
 if already_up; then
+  start_adapter_if_needed
   hab_cgroup_reattach tdengine 2>/dev/null || true
   echo "recover_ok: taosd already up on :${NATIVE_PORT}"
   exit 0
 fi
 
 systemctl start --no-block taosd 2>/dev/null || systemctl start taosd || true
-if [[ "$START_ADAPTER" == "1" ]]; then
-  systemctl start --no-block taosadapter 2>/dev/null || systemctl start taosadapter || true
-fi
+start_adapter_if_needed
 
 for _ in $(seq 1 "$WAIT_SEC"); do
   if already_up; then
+    start_adapter_if_needed
     hab_cgroup_reattach tdengine 2>/dev/null || true
     echo "recover_ok: taosd up on :${NATIVE_PORT}"
     exit 0

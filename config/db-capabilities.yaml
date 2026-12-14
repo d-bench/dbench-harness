@@ -297,8 +297,8 @@ databases:
       supported: true
       algorithms: [snappy, gzip]
       formal_compare: true
-      data_paths_hint: []
-      notes: "TSM/Parquet 压缩；路径待补"
+      data_paths_hint: ["/data/fyx/ssd/influxdb-data"]
+      notes: "TSM/Parquet；实验室数据目录 /data/fyx/ssd/influxdb-data"
 
   iotdb:
     display_name: Apache IoTDB
@@ -317,5 +317,5 @@ databases:
       supported: true
       algorithms: [snappy, lz4, gzip]
       formal_compare: true
-      data_paths_hint: []
-      notes: "TsFile 压缩；路径待补"
+      data_paths_hint: ["/data/fyx/ssd/iotdb-data"]
+      notes: "TsFile；实验室数据目录 /data/fyx/ssd/iotdb-data（安装根 /data/fyx/iotdb）"

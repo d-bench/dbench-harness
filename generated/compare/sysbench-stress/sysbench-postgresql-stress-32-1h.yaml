@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-postgresql-stress-32-1h
+  databaseId: postgresql
   driver:
     type: sysbench
     propertiesFile: props.postgresql.local

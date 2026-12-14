@@ -309,9 +309,7 @@ public final class ExperimentPreflightChecker {
         try {
           JdbcEndpointManager manager = JdbcConnectionResolver.resolveManager(config);
           try (java.sql.Connection conn = manager.openConnection()) {
-            if (!conn.isValid(JDBC_VALIDATION_SEC)) {
-              throw new IllegalStateException("connection.isValid returned false");
-            }
+            assertJdbcUsable(conn);
           }
           log.info("Preflight JDBC load-balance open OK strategy={} endpoints={}",
               manager.getStrategy(), manager.getEndpoints().size());
@@ -382,11 +380,31 @@ public final class ExperimentPreflightChecker {
 
   private static void testJdbc(String label, JdbcConnectionInfo info) throws Exception {
     try (Connection conn = JdbcConnectionResolver.open(info)) {
-      if (!conn.isValid(JDBC_VALIDATION_SEC)) {
-        throw new IllegalStateException("connection.isValid returned false");
-      }
+      assertJdbcUsable(conn);
     }
     log.info("Preflight database OK [{}] {}", label, info.getUrl());
+  }
+
+  /**
+   * Some drivers (notably TDengine RestfulDriver / jdbc:TAOS-RS) return false from
+   * {@link Connection#isValid(int)} even when the session can run SQL. Fall back to
+   * {@code SELECT 1} before failing preflight.
+   */
+  private static void assertJdbcUsable(Connection conn) throws Exception {
+    if (conn.isValid(JDBC_VALIDATION_SEC)) {
+      return;
+    }
+    try (java.sql.Statement st = conn.createStatement();
+         java.sql.ResultSet rs = st.executeQuery("SELECT 1")) {
+      if (rs.next()) {
+        log.info("Preflight JDBC usable via SELECT 1 (Connection.isValid returned false)");
+        return;
+      }
+    } catch (Exception probe) {
+      throw new IllegalStateException(
+          "connection.isValid returned false and SELECT 1 failed: " + rootMessage(probe), probe);
+    }
+    throw new IllegalStateException("connection.isValid returned false");
   }
 
   private static void collectChaosBladeChecks(ChaosConfig chaos, List<String> failures) {

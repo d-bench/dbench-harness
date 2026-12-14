@@ -23,6 +23,9 @@
 #
 # Tip: set HAB_CGROUP_PROFILE on DB hosts (via lab-start / db-start) before runs
 # to exercise resource limits (A1≈4c16g, A2/A3/A5≈8c32g, A4≈16c64g).
+#
+# Data reinstall (default on, same as formal): each load-mode job wipes the
+# target DB datadir via isolate-round. Opt out: --no-reinstall / HAB_REINSTALL_DB=0.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -32,9 +35,16 @@ export HAB_FLOW_ROOT="${ROOT}"
 export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
 export HAB_SSH_USER="${HAB_SSH_USER:-root}"
 export HABENCH_MOCK_SMOKE=1
-# Mock smoke: skip SSH hw/host-metrics (formal a-suite YAML keeps them on).
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-0}"
-export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+# Formal + smoke default: wipe datadir each round unless explicitly disabled.
+export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
+# Default mock skips host du (fast). Formal-gate smoke: HAB_SMOKE_HOST_METRICS=1.
+if [[ "${HAB_SMOKE_HOST_METRICS:-0}" == "1" ]]; then
+  export HABENCH_REPORT_COLLECT_HOST_METRICS=1
+  export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+else
+  export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-0}"
+  export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+fi
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/a-mock}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
@@ -42,6 +52,9 @@ COMPARE_SCRIPT="${COMPARE_SCRIPT:-$("${ROOT}/scripts/resolve-ha-report.sh" gener
 UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
+# Nested `exec > >(tee …)` under matrix/full-smoke can deliver SIGPIPE when a child
+# isolate fails; that aborted the suite after TiDB without running OB/CRDB/Kaiwu.
+trap '' PIPE
 SUITE="${SUITE:-all}"
 MODE="${MODE:-quick}"  # quick=no import; load=optional short runExperiment
 DRY_RUN=0
@@ -73,6 +86,8 @@ while [[ $# -gt 0 ]]; do
     --compare-only) COMPARE_ONLY=1; shift ;;
     --no-report-check) CHECK_REPORT=0; shift ;;
     --fail-fast) CONTINUE_ON_ERROR=0; shift ;;
+    --no-reinstall) export HAB_REINSTALL_DB=0; shift ;;
+    --reinstall) export HAB_REINSTALL_DB=1; shift ;;
     *)
       echo "Unknown arg: $1" >&2
       exit 2
@@ -331,15 +346,20 @@ run_one() {
     return 0
   fi
 
+  # Keep set +e across the whole function: `set -e` here would leak into the
+  # suite for-loop (bash set is global). Then `run_one; rc=$?` aborts the shell
+  # on a non-zero return before CONTINUE_ON_ERROR can run the next DB (OB fail
+  # skipped CockroachDB/KaiwuDB in a1-a8-full-smoke-20261209-003507).
   set +e
   ( cd "${RUN_DIR}" && ./runExperiment.sh "${yaml}" )
   rc=$?
-  set -e
 
   if [[ "${rc}" -ne 0 ]]; then
     log "ERROR: ${label} experiment exit=${rc}"
     echo "${label}|${name}|FAIL|rc=${rc}|" >>"${BATCH_DIR}/results.tsv"
-    return "${rc}"
+    # Always return 1 (not raw rc): values like 137 look like signals to some callers
+    # and interact badly with set -e / tee process-substitution in the suite loop.
+    return 1
   fi
 
   if report="$(find_report_dir "${name}" "${marker}")"; then
@@ -437,22 +457,29 @@ run_suite_once() {
   else
     ensure_ui
     local entry label name rc
+    # Keep the job loop off set -e/pipefail abort paths. With `exec > >(tee ...)`,
+    # a failed experiment previously could end the whole suite before later DBs
+    # (A2 stopped after MySQL with no suite-done line).
+    set +e
     for entry in "${JOBS[@]}"; do
       IFS='|' read -r label name <<<"${entry}"
-      set +e
-      run_one "${label}" "${name}"
-      rc=$?
-      set -e
+      # Conditional form so set -e (if re-enabled elsewhere) cannot abort the loop.
+      rc=0
+      run_one "${label}" "${name}" || rc=$?
       if [[ "${rc}" -ne 0 ]]; then
         fails=$((fails + 1))
+        log "job fail ${label} rc=${rc} continue_on_error=${CONTINUE_ON_ERROR} fails=${fails}"
         if [[ "${CONTINUE_ON_ERROR}" != "1" ]]; then
           log "fail-fast: stopping after ${label}"
           break
         fi
       fi
     done
+    set -e
   fi
+  set +e
   build_compare
+  set -e
   log "suite ${suite_name} done fails=${fails}"
   return "${fails}"
 }

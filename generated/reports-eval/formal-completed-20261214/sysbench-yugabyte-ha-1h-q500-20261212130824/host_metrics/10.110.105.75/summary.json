@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-yugabyte-ha-1h-q500-20261212130824",
+  "data_paths": ["/data/fyx/ssd/yugabyte"],
+  "disk_device": "sdc",
+  "interval_sec": 15,
+  "started_at_ms": 1797080938706,
+  "stopped_at_ms": 1797084563018,
+  "bytes_before": {"/data/fyx/ssd/yugabyte":614743409,"_total":614743409},
+  "bytes_after": {"/data/fyx/ssd/yugabyte":2550070868,"_total":2550070868},
+  "disk_read_bytes_total": 106481,
+  "disk_write_bytes_total": 8120151941
+}

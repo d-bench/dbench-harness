@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-12T12:16:46.924218+08:00",
+  "tool": "habench",
+  "run_id": "tsbs-kaiwudb-scenario-1-read-20261212040920",
+  "source_ref": "generated/compare/tsbs-scenarios/tsbs-kaiwudb-scenario-1-read.yaml",
+  "experiment_name": "tsbs-kaiwudb-scenario-1-read",
+  "benchmark_scenario": "TSBS 时序写入（cpu-only）· 压力",
+  "test_kind": "stress",
+  "driver_type": "tsbs",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-12-12 12:10:50 +0800",
+  "test_ended_at": "2026-12-12 12:16:38 +0800",
+  "test_time_display": "2026-12-12 12:10:50 +0800 ~ 2026-12-12 12:16:38 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "TSBS 时序写入（cpu-only）· 压力",
+    "test_kind": "stress",
+    "driver_type": "tsbs",
+    "chaos_enabled": false,
+    "primary_metric": "rows_per_sec",
+    "primary_metric_note": "TSBS rows/s (not OLTP transaction TPS); SQL ops often << rows/s under batch writes"
+  },
+  "hardware": {
+    "database_name": "KaiwuDB",
+    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
+    "database_version_source": "lab_matrix",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
+  },
+  "client": {
+    "database_name": "KaiwuDB",
+    "database_version": "KaiwuDB CCLV3.2.2_BETA1-325-ga9bf6d7a4f",
+    "database_version_source": "lab_matrix",
+    "connection_strategy": "multi-host",
+    "jdbc_url": "jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+    "jdbc_driver_class": "org.postgresql.Driver",
+    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+    "jdbc_group_id": "org.postgresql",
+    "jdbc_artifact_id": "postgresql",
+    "jdbc_driver_version": "42.7.1",
+    "jdbc_protocol": "jdbc:postgresql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 61944.5,
+    "tps_avg": 65731.68768115943,
+    "tps_max": 72948.9,
+    "tps_min": 57776.9,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 6,
+      "top_statements": [
+        {
+          "statement_type": "OTHER",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 180.004,
+          "rows_mean": 0.0,
+          "query": "CREATE TABLE benchmark.cpu (k_timestamp timestamp not null, usage_user1 bigint not null,usage_system1 bigint not null,usage_idle1 bigint not null,usage_nice1..."
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 30,
+          "failed": 0,
+          "service_lat_ms": 139.1,
+          "rows_mean": 0.0,
+          "query": "SELECT date_trunc(?, k_timestamp) AS bucket, MAX(usage_user1) AS max_usage_user1 FROM benchmark.cpu WHERE hostname IN (?) AND k_timestamp >= to_timestamp(?) ..."
+        },
+        {
+          "statement_type": "OTHER",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 130.601,
+          "rows_mean": 0.0,
+          "query": "ALTER TABLE benchmark.cpu PARTITION BY HASHPOINT(PARTITION p0 VALUES FROM (?) TO (?), PARTITION p1 VALUES FROM (?) TO (?), PARTITION p2 VALUES FROM (?) TO (?))"
+        },
+        {
+          "statement_type": "OTHER",
+          "count": 1,
+          "failed": 0,
+          "service_lat_ms": 14.003,
+          "rows_mean": 0.0,
+          "query": "CREATE TS DATABASE benchmark PARTITION INTERVAL 1d"
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 267920,
+          "failed": 0,
+          "service_lat_ms": 13.692,
+          "rows_mean": 100.0,
+          "query": "INSERT INTO benchmark.cpu (k_timestamp,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,us..."
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 100,
+          "failed": 0,
+          "service_lat_ms": 9.037,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO benchmark.cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) VALUES (?,?,?,?,?,?,?,?,?,?)"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  },
+  "experiment_yaml_bundled": "experiment.yaml"
+}

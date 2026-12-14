@@ -7,6 +7,7 @@ import argparse
 import base64
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -15,7 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 from urllib.parse import urlparse
 
 try:
@@ -185,6 +186,27 @@ def is_ha_report(exp: dict) -> bool:
     chaos = exp.get("chaos") or {}
     mode = str(chaos.get("mode") or "").lower()
     return mode not in ("", "noop", "none", "false")
+
+
+def iotdb_eventual_consistency_note(exp: dict, db_name: str = "") -> str:
+    """Lab disposition: IoTDB HA reports declare eventual consistency (not a harness bug).
+
+    Product default data-region protocol is IoTConsensus (async / eventual). Lab uses
+    data_replication_factor=2 without switching to Ratis. RPO missing under node-process
+    is expected; reports must state this explicitly rather than implying strong consistency.
+    """
+    name = normalize_product_name(db_name) if db_name else ""
+    low = f"{name} {exp.get('name') or ''} {exp.get('database_id') or ''} ".lower()
+    if "iotdb" not in low:
+        return ""
+    if not (is_ha_report(exp) or is_tsbs_report(exp)):
+        return ""
+    return (
+        "本实验室 IoTDB 数据区为 **IoTConsensus（异步复制 / 最终一致）**，"
+        "`data_replication_factor=2`，**不声明强写一致 / 零 RPO**。"
+        "节点故障（node-process）窗口内出现 RPO 缺失行属该一致性模型预期；"
+        "报告以业务 RTO 与吞吐恢复为主，RPO 仅作观测披露，不作为强一致验收否决项。"
+    )
 
 
 def driver_type_of(exp: dict, workload: Optional[dict] = None) -> str:
@@ -358,7 +380,17 @@ def conclusion(
     if stress or tsbs:
         if phase == "FAILED":
             reason = exp.get("failure_reason") or verify.get("message") or report.get("verify_message") or ""
-            return "失败", reason.strip() or ("TSBS 负载异常结束。" if tsbs else "压力测试异常结束。")
+            reason = reason.strip() or ("TSBS 负载异常结束。" if tsbs else "压力测试异常结束。")
+            # IoTDB HA: RPO fail under IoTConsensus is declared eventual-consistency, not a surprise.
+            db_hint = str(exp.get("name") or "") + str(exp.get("database_id") or "")
+            if "iotdb" in db_hint.lower() and is_ha_report(exp) and (
+                "missing" in reason.lower() or "rpo" in reason.lower() or "expected=" in reason
+            ):
+                reason += (
+                    " 【声明】实验室 IoTDB 为 IoTConsensus 最终一致，不保证强写一致/零 RPO；"
+                    "本失败作观测披露，不作为强一致验收否决。"
+                )
+            return "失败", reason
         if phase not in ("COMPLETED", "INTERRUPTED", ""):
             return "进行中", f"当前阶段：{phase_label(phase)}"
         verdict = pass_verdict_with_metrics(
@@ -688,6 +720,125 @@ def _log_line_ts_ms(line: str) -> Optional[float]:
     return dt.timestamp() * 1000.0 + int(m.group(2))
 
 
+# Shared target/run/benchmark.log grows across batch runs (multi-GB). Full scans make
+# each report take ~10–15+ minutes. For large files, only read a trailing window (current
+# experiment is always appended at EOF). Then stop once timestamps pass ``hi_ms``.
+_BENCHMARK_LOG_SEEK_BYTES = 8 * 1024 * 1024
+# 256 MiB covers multi-hour stress noise; override with HABENCH_BENCHMARK_LOG_TAIL_BYTES.
+_BENCHMARK_LOG_TAIL_BYTES = 256 * 1024 * 1024
+
+
+def _sample_log_ts_at(fh, pos: int, size: int) -> Tuple[Optional[float], int]:
+    """From byte ``pos``, skip partial line; return (ts_ms, line_start) of next stamped line."""
+    pos = max(0, min(pos, size))
+    fh.seek(pos)
+    if pos > 0:
+        fh.readline()  # drop partial line
+    line_start = fh.tell()
+    # A burst of stack traces may lack timestamps — scan a bounded number of lines.
+    for _ in range(2000):
+        if line_start >= size:
+            return None, line_start
+        raw = fh.readline()
+        if not raw:
+            return None, line_start
+        line = raw.decode("utf-8", errors="replace")
+        ts = _log_line_ts_ms(line)
+        if ts is not None:
+            return ts, line_start
+        line_start = fh.tell()
+    return None, line_start
+
+
+def _seek_benchmark_log_to_ts(fh, target_ms: float, size: int) -> None:
+    """Position binary fh near first chronological line with ts >= target_ms."""
+    if size <= 0:
+        fh.seek(0)
+        return
+    lo, hi = 0, size
+    best = 0
+    for _ in range(64):
+        if lo >= hi:
+            break
+        mid = (lo + hi) // 2
+        ts, line_off = _sample_log_ts_at(fh, mid, size)
+        if ts is None:
+            hi = mid
+            continue
+        if ts < target_ms:
+            lo = max(line_off + 1, mid + 1)
+        else:
+            best = line_off
+            hi = mid
+    fh.seek(best)
+
+
+def _benchmark_log_seek_enabled() -> bool:
+    return os.environ.get("HABENCH_BENCHMARK_LOG_SEEK", "1") not in (
+        "0",
+        "false",
+        "False",
+        "no",
+        "NO",
+    )
+
+
+def iter_benchmark_log_lines(
+    log_path: Path,
+    lo_ms: Optional[float] = None,
+    hi_ms: Optional[float] = None,
+) -> Iterator[str]:
+    """Yield log lines for an experiment window without scanning multi-GB prefixes.
+
+    Strategy for large files (``>= _BENCHMARK_LOG_SEEK_BYTES``):
+      1. Start at ``max(0, size - tail_bytes)`` — shared log appends the active run at EOF.
+      2. If ``lo_ms`` is set, binary-seek forward within that tail toward ``lo_ms``.
+      3. Stop after the first timestamped line with ``ts > hi_ms``.
+
+    Disable with ``HABENCH_BENCHMARK_LOG_SEEK=0``. Tail size: ``HABENCH_BENCHMARK_LOG_TAIL_BYTES``.
+    """
+    if not log_path.is_file():
+        return
+    try:
+        size = log_path.stat().st_size
+    except OSError:
+        return
+    seek_enabled = _benchmark_log_seek_enabled()
+    try:
+        tail_bytes = int(
+            os.environ.get(
+                "HABENCH_BENCHMARK_LOG_TAIL_BYTES", str(_BENCHMARK_LOG_TAIL_BYTES)
+            )
+        )
+    except ValueError:
+        tail_bytes = _BENCHMARK_LOG_TAIL_BYTES
+    tail_bytes = max(1_048_576, tail_bytes)
+
+    with log_path.open("rb") as fh:
+        if seek_enabled and size >= _BENCHMARK_LOG_SEEK_BYTES:
+            start = max(0, size - tail_bytes)
+            fh.seek(start)
+            if start > 0:
+                fh.readline()  # drop partial first line
+            # Within the tail, jump closer to lo_ms when timestamps are comparable.
+            if lo_ms is not None:
+                cur = fh.tell()
+                _seek_benchmark_log_to_ts(fh, float(lo_ms), size)
+                if fh.tell() < cur:
+                    fh.seek(cur)
+        else:
+            fh.seek(0)
+        for raw in fh:
+            line = raw.decode("utf-8", errors="replace")
+            ts_ms = _log_line_ts_ms(line)
+            if ts_ms is not None:
+                if lo_ms is not None and ts_ms < lo_ms:
+                    continue
+                if hi_ms is not None and ts_ms > hi_ms:
+                    break
+            yield line
+
+
 def parse_tps_from_benchmark_log(
     log_path: Path, start_ms: float, end_ms: float
 ) -> List[Tuple[float, float]]:
@@ -707,26 +858,25 @@ def parse_tps_from_benchmark_log(
     load_start_ms: Optional[float] = None
     load_done_ms: Optional[float] = None
     load_rate: Optional[float] = None
-    with log_path.open("r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            ts_ms = _log_line_ts_ms(line)
-            if ts_ms is None or ts_ms < lo or ts_ms > hi:
-                continue
-            m = pat_sysbench.search(line)
-            if m:
-                series.append((ts_ms, float(m.group(1))))
-                continue
-            if pat_tsbs_load.search(line) and load_start_ms is None:
-                load_start_ms = ts_ms
-                continue
-            m = pat_tsbs_done.search(line)
-            if m:
-                load_done_ms = ts_ms
-                load_rate = float(m.group(1))
-                continue
-            m = pat_steady.search(line)
-            if m and load_rate is None:
-                load_rate = float(m.group(1))
+    for line in iter_benchmark_log_lines(log_path, lo, hi):
+        ts_ms = _log_line_ts_ms(line)
+        if ts_ms is None:
+            continue
+        m = pat_sysbench.search(line)
+        if m:
+            series.append((ts_ms, float(m.group(1))))
+            continue
+        if pat_tsbs_load.search(line) and load_start_ms is None:
+            load_start_ms = ts_ms
+            continue
+        m = pat_tsbs_done.search(line)
+        if m:
+            load_done_ms = ts_ms
+            load_rate = float(m.group(1))
+            continue
+        m = pat_steady.search(line)
+        if m and load_rate is None:
+            load_rate = float(m.group(1))
     if series:
         series.sort(key=lambda x: x[0])
         return series
@@ -763,14 +913,13 @@ def parse_nopm_from_benchmark_log(
     series: List[Tuple[float, float]] = []
     pad = 60_000.0
     lo, hi = start_ms - pad, end_ms + pad
-    with log_path.open("r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            ts_ms = _log_line_ts_ms(line)
-            if ts_ms is None or ts_ms < lo or ts_ms > hi:
-                continue
-            m = pat.search(line)
-            if m:
-                series.append((ts_ms, float(m.group(1))))
+    for line in iter_benchmark_log_lines(log_path, lo, hi):
+        ts_ms = _log_line_ts_ms(line)
+        if ts_ms is None:
+            continue
+        m = pat.search(line)
+        if m:
+            series.append((ts_ms, float(m.group(1))))
     series.sort(key=lambda x: x[0])
     return series
 
@@ -796,20 +945,16 @@ def parse_overall_tpmc_from_benchmark_log(
                 t_lo = ts
             if t_hi is None or ts > t_hi:
                 t_hi = ts
+    lo = (t_lo - 60_000.0) if t_lo is not None else None
+    hi = (t_hi + 180_000.0) if t_hi is not None else None
     last: Optional[float] = None
-    with log_path.open("r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            ts_ms = _log_line_ts_ms(line)
-            if t_lo is not None and ts_ms is not None and ts_ms < t_lo - 60_000:
-                continue
-            if t_hi is not None and ts_ms is not None and ts_ms > t_hi + 180_000:
-                continue
-            m = pat.search(line)
-            if m:
-                val = float(m.group(1).replace(",", ""))
-                # Reject bogus parses (e.g. DELIVERY_BG limit 85s mistaken as tpmC).
-                if val >= 100.0:
-                    last = val
+    for line in iter_benchmark_log_lines(log_path, lo, hi):
+        m = pat.search(line)
+        if m:
+            val = float(m.group(1).replace(",", ""))
+            # Reject bogus parses (e.g. DELIVERY_BG limit 85s mistaken as tpmC).
+            if val >= 100.0:
+                last = val
     return last
 
 
@@ -852,35 +997,32 @@ def parse_tpcc_result_summary_from_log(
     tables: List[List[Dict[str, Any]]] = []
     cur: List[Dict[str, Any]] = []
     cur_ts: Optional[float] = None
-    with Path(log_path).open("r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            ts_ms = _log_line_ts_ms(line)
-            m = _TPCC_RESULT_ROW.search(line)
-            if not m:
-                if cur and ("result, +" in line or "Overall tpmC" in line or "Overall NOPM" in line):
-                    tables.append(cur)
-                    cur = []
-                continue
-            if t_lo is not None and ts_ms is not None and ts_ms < t_lo - 60_000:
-                continue
-            if t_hi is not None and ts_ms is not None and ts_ms > t_hi + 120_000:
-                continue
-            if cur and cur_ts is not None and ts_ms is not None and abs(ts_ms - cur_ts) > 5_000:
+    lo = (t_lo - 60_000.0) if t_lo is not None else None
+    hi = (t_hi + 120_000.0) if t_hi is not None else None
+    for line in iter_benchmark_log_lines(Path(log_path), lo, hi):
+        ts_ms = _log_line_ts_ms(line)
+        m = _TPCC_RESULT_ROW.search(line)
+        if not m:
+            if cur and ("result, +" in line or "Overall tpmC" in line or "Overall NOPM" in line):
                 tables.append(cur)
                 cur = []
-            cur_ts = ts_ms if ts_ms is not None else cur_ts
-            cur.append(
-                {
-                    "type": m.group(1).upper(),
-                    "count": int(m.group(2).replace(",", "")),
-                    "mix_pct": float(m.group(3)),
-                    "mean_sec": float(m.group(4)),
-                    "max_sec": float(m.group(5)),
-                    "p90_sec": float(m.group(6)),
-                    "rbk_pct": float(m.group(7)),
-                    "errors": int(m.group(8).replace(",", "")),
-                }
-            )
+            continue
+        if cur and cur_ts is not None and ts_ms is not None and abs(ts_ms - cur_ts) > 5_000:
+            tables.append(cur)
+            cur = []
+        cur_ts = ts_ms if ts_ms is not None else cur_ts
+        cur.append(
+            {
+                "type": m.group(1).upper(),
+                "count": int(m.group(2).replace(",", "")),
+                "mix_pct": float(m.group(3)),
+                "mean_sec": float(m.group(4)),
+                "max_sec": float(m.group(5)),
+                "p90_sec": float(m.group(6)),
+                "rbk_pct": float(m.group(7)),
+                "errors": int(m.group(8).replace(",", "")),
+            }
+        )
     if cur:
         tables.append(cur)
     return tables[-1] if tables else []
@@ -1650,30 +1792,19 @@ def parse_prepare_schema_outcome_from_log(
     saw_skip = False
     saw_load = False
     in_exp = not exp_id  # if no id, accept any line in time window
-    passed_window = False
-    with path.open("r", encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            if exp_id and exp_id in line:
-                in_exp = True
-            ts_ms = _log_line_ts_ms(line)
-            if ts_ms is not None:
-                if ts_ms > hi:
-                    # Log is chronological: past PREPARING window → stop.
-                    if passed_window or saw_skip or saw_load:
-                        break
-                    continue
-                if ts_ms < lo:
-                    continue
-                passed_window = True
-            elif exp_id and not in_exp:
-                continue
-            if skip_pat.search(line):
-                saw_skip = True
-            if load_pat.search(line):
-                saw_load = True
-            if saw_skip or saw_load:
-                # First decisive signal in the PREPARING window is enough.
-                break
+    for line in iter_benchmark_log_lines(path, lo, hi):
+        if exp_id and exp_id in line:
+            in_exp = True
+        ts_ms = _log_line_ts_ms(line)
+        if ts_ms is None and exp_id and not in_exp:
+            continue
+        if skip_pat.search(line):
+            saw_skip = True
+        if load_pat.search(line):
+            saw_load = True
+        if saw_skip or saw_load:
+            # First decisive signal in the PREPARING window is enough.
+            break
     if saw_skip and not saw_load:
         return "skipped"
     if saw_load:
@@ -3561,6 +3692,9 @@ def build_report(
     lines.append(f"- **结论**：**{verdict}**")
     if detail:
         lines.append(f"- **说明**：{detail}")
+    iotdb_note = iotdb_eventual_consistency_note(exp, db_name)
+    if iotdb_note:
+        lines.append(f"- **一致性模型声明**：{iotdb_note}")
     lines.append("")
 
     # ---- 测试场景说明（what / when；先于图表，便于区分同场景批次）----
@@ -3570,6 +3704,9 @@ def build_report(
     lines.append("")
     lines.append(md_table(["项", "值"], scenario_overview_rows(exp, workload, test_window)))
     lines.append("")
+    if iotdb_note:
+        lines.append(f"> **一致性声明（IoTDB）**：{iotdb_note}")
+        lines.append("")
     lines.append(
         "> 详细发压参数见下文「2.2 测试场景与发压配置」。"
         "**测试时间**为实验实际起止，不是报告生成时间。"
@@ -4252,6 +4389,9 @@ def build_report(
         )
         lines.append(md_table(["指标", "值"], rpo_table))
         lines.append("")
+        if iotdb_note:
+            lines.append(f"> {iotdb_note}")
+            lines.append("")
         if fault_samples:
             lines.append("各轮 per-fault 对账明细：")
             lines.append("")

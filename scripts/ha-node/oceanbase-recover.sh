@@ -41,12 +41,31 @@ nohup ./observer/bin/observer \\
 EOS
 chown "${HAB_OB_USER}:${HAB_OB_USER}" "$START_SH"
 chmod +x "$START_SH"
+# Observer must start as HAB_OB_USER (fengyouxu). Never as root — OceanBase
+# refuses uid mismatch vs the original bootstrap user.
+# db-start applies cgroup limits; those files are root-owned, so non-root
+# db-start may fail. Fall back to a plain user start, then reattach as root.
 CG="$(hab_cgroup_dir)" || true
-if [[ -n "${CG:-}" && -x "$CG/db-start.sh" ]]; then
-  runuser -u "$HAB_OB_USER" -- "$CG/db-start.sh" oceanbase -- "$START_SH"
+set +e
+if [[ "$(id -u)" -eq 0 ]]; then
+  # Always start observer as HAB_OB_USER. db-start only wraps cgroup; never exec
+  # START_SH directly as root (uid cookie check fails with uid=0 vs 1001).
+  if [[ -n "${CG:-}" && -x "$CG/db-start.sh" ]]; then
+    HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE:-}" \
+      "$CG/db-start.sh" oceanbase -- \
+      runuser -u "$HAB_OB_USER" -- "$START_SH" \
+      || runuser -u "$HAB_OB_USER" -- "$START_SH"
+  else
+    runuser -u "$HAB_OB_USER" -- "$START_SH"
+  fi
 else
-  runuser -u "$HAB_OB_USER" -- "$START_SH"
+  if [[ -n "${CG:-}" && -x "$CG/db-start.sh" ]]; then
+    "$CG/db-start.sh" oceanbase -- "$START_SH" || "$START_SH"
+  else
+    "$START_SH"
+  fi
 fi
+set -e
 
 for _ in $(seq 1 "${HAB_RECOVER_WAIT_SEC:-180}"); do
   ok=1

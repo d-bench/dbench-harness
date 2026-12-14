@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-kaiwudb-ha-1h-q500-20261212085425",
+  "data_paths": ["/data/fyx/ssd/kaiwudb"],
+  "disk_device": "dm-1",
+  "interval_sec": 15,
+  "started_at_ms": 1797065697248,
+  "stopped_at_ms": 1797069319641,
+  "bytes_before": {"/data/fyx/ssd/kaiwudb":8671976,"_total":8671976},
+  "bytes_after": {"/data/fyx/ssd/kaiwudb":139525409,"_total":139525409},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 24953086031
+}

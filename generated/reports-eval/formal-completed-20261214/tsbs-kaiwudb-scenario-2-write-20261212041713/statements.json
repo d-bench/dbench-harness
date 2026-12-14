@@ -1,0 +1,74 @@
+{
+  "rows": [
+    {
+      "id": "CREATE TABLE benchmark.cpu (k_timestamp timestamp not null, usage_user1 bigint not null,usage_system1 bigint not null,usage_idle1 bigint not null,usage_nice1 bigint not null,usage_iowait1 bigint not null,usage_irq1 bigint not null,usage_softirq1 bigint not null,usage_steal1 bigint not null,usage_guest1 bigint not null,usage_guest_nice1 bigint not null) TAGS (hostname char(?) not null,region char(?),datacenter char(?),rack char(?),os char(?),arch char(?),team char(?),service char(?),service_version char(?),s",
+      "query": "CREATE TABLE benchmark.cpu (k_timestamp timestamp not null, usage_user1 bigint not null,usage_system1 bigint not null,usage_idle1 bigint not null,usage_nice1 bigint not null,usage_iowait1 bigint not null,usage_irq1 bigint not null,usage_softirq1 bigint not null,usage_steal1 bigint not null,usage_guest1 bigint not null,usage_guest_nice1 bigint not null) TAGS (hostname char(?) not null,region char(?),datacenter char(?),rack char(?),os char(?),arch char(?),team char(?),service char(?),service_version char(?),s",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 153.346
+    },
+    {
+      "id": "ALTER TABLE benchmark.cpu PARTITION BY HASHPOINT(PARTITION p0 VALUES FROM (?) TO (?), PARTITION p1 VALUES FROM (?) TO (?), PARTITION p2 VALUES FROM (?) TO (?))",
+      "query": "ALTER TABLE benchmark.cpu PARTITION BY HASHPOINT(PARTITION p0 VALUES FROM (?) TO (?), PARTITION p1 VALUES FROM (?) TO (?), PARTITION p2 VALUES FROM (?) TO (?))",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 79.921
+    },
+    {
+      "id": "INSERT INTO benchmark.cpu (k_timestamp,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,hostname) VALUES (?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?",
+      "query": "INSERT INTO benchmark.cpu (k_timestamp,usage_user1,usage_system1,usage_idle1,usage_nice1,usage_iowait1,usage_irq1,usage_softirq1,usage_steal1,usage_guest1,usage_guest_nice1,hostname) VALUES (?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?,?,?,?,?,?,?,?),(?,?,?,?,?",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 220420.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 99.8,
+      "statementType": "INSERT",
+      "serviceLatMs": 17.165
+    },
+    {
+      "id": "CREATE TS DATABASE benchmark PARTITION INTERVAL 1d",
+      "query": "CREATE TS DATABASE benchmark PARTITION INTERVAL 1d",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 0.0,
+      "statementType": "OTHER",
+      "serviceLatMs": 12.31
+    },
+    {
+      "id": "INSERT INTO benchmark.cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      "query": "INSERT INTO benchmark.cpu (hostname,region,datacenter,rack,os,arch,team,service,service_version,service_environment) VALUES (?,?,?,?,?,?,?,?,?,?)",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 640.0,
+      "failedCount": 0.0,
+      "retries": 0.0,
+      "rowsMean": 1.0,
+      "statementType": "INSERT",
+      "serviceLatMs": 9.072
+    }
+  ]
+}

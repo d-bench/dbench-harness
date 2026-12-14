@@ -62,7 +62,7 @@ public final class InfluxSqlExecutor {
         b.header("Authorization", "Bearer " + token);
       }
       HttpResponse<String> resp = HTTP.send(b.build(), HttpResponse.BodyHandlers.ofString());
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       if (resp.statusCode() >= 400) {
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
         throw new IllegalStateException(
@@ -72,7 +72,7 @@ public final class InfluxSqlExecutor {
       JdbcStatementMetrics.record(sql, latencyMs, false, 0,
           JdbcStatementMetrics.estimateSqlBytesIn(sql), body.length());
     } catch (Exception e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record(sql, latencyMs, true, 0);
       throw e;
     }
@@ -145,7 +145,7 @@ public final class InfluxSqlExecutor {
         b.header("Authorization", "Bearer " + token);
       }
       HttpResponse<String> resp = HTTP.send(b.build(), HttpResponse.BodyHandlers.ofString());
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       if (resp.statusCode() >= 400) {
         JdbcStatementMetrics.record("write_lp", latencyMs, true, 0);
         throw new IllegalStateException(
@@ -153,7 +153,7 @@ public final class InfluxSqlExecutor {
       }
       JdbcStatementMetrics.record("write_lp", latencyMs, false, 0, payload.length, 0);
     } catch (Exception e) {
-      long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+      double latencyMs = JdbcStatementMetrics.elapsedMs(start);
       JdbcStatementMetrics.record("write_lp", latencyMs, true, 0);
       throw e;
     }

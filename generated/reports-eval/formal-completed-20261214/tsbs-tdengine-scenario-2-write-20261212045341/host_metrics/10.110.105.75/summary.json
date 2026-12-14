@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tsbs-tdengine-scenario-2-write-20261212045341",
+  "data_paths": ["/data/fyx/ssd/tdengine"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1797051325360,
+  "stopped_at_ms": 1797051736175,
+  "bytes_before": {"/data/fyx/ssd/tdengine":0,"_total":0},
+  "bytes_after": {"/data/fyx/ssd/tdengine":0,"_total":0},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 8111783945
+}

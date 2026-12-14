@@ -3,6 +3,8 @@
 #
 # Required: HAB_ADVERTISE, HAB_BASE_DIR
 # Optional: HAB_JOIN, HAB_YB_HOME, HAB_YB_USER
+#   HAB_YB_SEED=1       — bootstrap this node (ignore HAB_JOIN); required after wipe
+#   HAB_JOIN_OVERRIDE   — force --join host (peers joining a fresh seed)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -11,7 +13,11 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 ENV_FILE="${HAB_NODE_ENV:-}"
 if [[ -z "$ENV_FILE" ]]; then
-  for cand in /data/fyx/habench/node.env.yugabyte; do
+  for cand in \
+    /data/fyx/habenchmark/node.env.yugabyte \
+    /data/fyx/habench/node.env.yugabyte \
+    /data/fyx/habench/scripts/lab-start/node.env.yugabyte
+  do
     [[ -f "$cand" ]] && ENV_FILE="$cand" && break
   done
 fi
@@ -28,6 +34,27 @@ fi
 YB_HOME="${HAB_YB_HOME:-/data/fyx/yugabyte/yugabyte-2026.1.0.0}"
 YB_USER="${HAB_YB_USER:-fengyouxu}"
 START_LOG="${HAB_YB_START_LOG:-${HAB_BASE_DIR}/hab-yugabyte-start.log}"
+
+# Fresh / wiped base_dir has no master tablet data — must bootstrap without --join.
+yb_base_is_fresh() {
+  local base="$1"
+  [[ -d "$base" ]] || return 0
+  if [[ -d "$base/data/yb-data/master" || -d "$base/data/master" ]]; then
+    return 1
+  fi
+  # Failed prior start may leave empty conf/data/logs only.
+  return 0
+}
+
+if [[ "${HAB_YB_SEED:-0}" == "1" ]]; then
+  HAB_JOIN=""
+elif [[ -n "${HAB_JOIN_OVERRIDE:-}" ]]; then
+  HAB_JOIN="${HAB_JOIN_OVERRIDE}"
+elif yb_base_is_fresh "${HAB_BASE_DIR}"; then
+  # After wipe, node.env still has HAB_JOIN pointing at a peer that is also empty.
+  echo "yugabyte-start: fresh base_dir ${HAB_BASE_DIR}; bootstrapping without --join" >&2
+  HAB_JOIN=""
+fi
 
 rm -f /dev/shm/yb_shm-* 2>/dev/null || true
 if [[ -d "$HAB_BASE_DIR" ]]; then

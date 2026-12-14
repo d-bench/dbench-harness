@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-yugabyte-stress-32-1h
+  databaseId: yugabyte
   driver:
     type: sysbench
     propertiesFile: props.postgresql.local

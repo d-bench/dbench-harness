@@ -1,0 +1,64 @@
+{
+  "experiment_id": "sysbench-tidb-ha-1h-q500-20261212110110",
+  "data_paths": [
+    "/data/fyx/ssd/tidb_data"
+  ],
+  "algorithms": [
+    "lz4",
+    "zstd",
+    "snappy"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 9624265778,
+      "bytes_after": 11089656447,
+      "growth_bytes": 1465390669,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 14855872444,
+      "compression_ratio": 10.137823829694387,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/tidb_data"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 9608203818,
+      "bytes_after": 11311515543,
+      "growth_bytes": 1703311725,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 14162018367,
+      "compression_ratio": 8.314401973015245,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/tidb_data"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 16945491048,
+      "bytes_after": 18083177042,
+      "growth_bytes": 1137685994,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 13875716005,
+      "compression_ratio": 12.196437398525273,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/tidb_data"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 36177960644,
+  "cluster_bytes_after": 40484349032,
+  "growth_bytes": 4306388388,
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 42893606816,
+  "original_bytes": 42893606816,
+  "compression_ratio": 9.960459427098009,
+  "note": "compression_ratio = original_bytes / (dir_after - dir_before); only for pure-insert workloads; original_bytes = disk write IO during test (or logicalDataBytes)",
+  "pure_insert": true
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-12T12:00:44.055776+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-yugabyte-stress-64-8h-20261211195822",
+  "source_ref": "generated/compare/sysbench-stress/sysbench-yugabyte-stress-64-8h.yaml",
+  "experiment_name": "sysbench-yugabyte-stress-64-8h",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-12-12 03:59:16 +0800",
+  "test_ended_at": "2026-12-12 12:00:34 +0800",
+  "test_time_display": "2026-12-12 03:59:16 +0800 ~ 2026-12-12 12:00:34 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "Sysbench OLTP（mixed OLTP） · 压力",
+    "test_kind": "stress",
+    "driver_type": "sysbench",
+    "chaos_enabled": false,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "YugabyteDB",
+    "database_version": "YugabyteDB 2026.1.0.0",
+    "database_version_source": "lab_matrix",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
+  },
+  "client": {
+    "database_name": "YugabyteDB",
+    "database_version": "YugabyteDB 2026.1.0.0",
+    "database_version_source": "lab_matrix",
+    "connection_strategy": "multi-host",
+    "jdbc_url": "jdbc:postgresql://10.110.105.75:5433,10.110.105.76:5433,10.110.105.77:5433/yugabyte?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+    "jdbc_driver_class": "org.postgresql.Driver",
+    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+    "jdbc_group_id": "org.postgresql",
+    "jdbc_artifact_id": "postgresql",
+    "jdbc_driver_version": "42.7.1",
+    "jdbc_protocol": "jdbc:postgresql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 94.0,
+    "tps_avg": 185.90885137085138,
+    "tps_max": 1423.8,
+    "tps_min": 70.3,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 9,
+      "top_statements": [
+        {
+          "statement_type": "SELECT",
+          "count": 808507,
+          "failed": 0,
+          "service_lat_ms": 1126.831,
+          "rows_mean": 4.9,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 268935,
+          "failed": 0,
+          "service_lat_ms": 1124.761,
+          "rows_mean": 0.4,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 270034,
+          "failed": 0,
+          "service_lat_ms": 1123.615,
+          "rows_mean": 5.0,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 268806,
+          "failed": 0,
+          "service_lat_ms": 1104.86,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 1577561,
+          "failed": 0,
+          "service_lat_ms": 12.422,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 807553,
+          "failed": 0,
+          "service_lat_ms": 7.4,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 807755,
+          "failed": 0,
+          "service_lat_ms": 4.848,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + ? WHERE id = ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 809119,
+          "failed": 0,
+          "service_lat_ms": 4.841,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 540149,
+          "failed": 0,
+          "service_lat_ms": 4.18,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  },
+  "experiment_yaml_bundled": "experiment.yaml"
+}

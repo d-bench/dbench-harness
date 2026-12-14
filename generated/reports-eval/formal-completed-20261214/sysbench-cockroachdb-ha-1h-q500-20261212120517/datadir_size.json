@@ -1,0 +1,64 @@
+{
+  "experiment_id": "sysbench-cockroachdb-ha-1h-q500-20261212120517",
+  "data_paths": [
+    "/data/fyx/ssd/cockroachdb"
+  ],
+  "algorithms": [
+    "snappy",
+    "lz4",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 1132799616,
+      "bytes_after": 1599712833,
+      "growth_bytes": 466913217,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 49320914864,
+      "compression_ratio": 105.63186705421535,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/cockroachdb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 1178039731,
+      "bytes_after": 1213819761,
+      "growth_bytes": 35780030,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 28983398363,
+      "compression_ratio": 810.0439927803303,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/cockroachdb"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 1177621288,
+      "bytes_after": 1418961393,
+      "growth_bytes": 241340105,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 27715838062,
+      "compression_ratio": 114.8414104734064,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/cockroachdb"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 3488460635,
+  "cluster_bytes_after": 4232493987,
+  "growth_bytes": 744033352,
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 106020151289,
+  "original_bytes": 106020151289,
+  "compression_ratio": 142.49381563879143,
+  "note": "compression_ratio = original_bytes / (dir_after - dir_before); only for pure-insert workloads; original_bytes = disk write IO during test (or logicalDataBytes)",
+  "pure_insert": true
+}

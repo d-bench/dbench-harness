@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "id": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)",
+      "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)",
+      "app": "habench",
+      "user": "driver",
+      "database": "",
+      "implicitTxn": true,
+      "count": 1806339.0,
+      "failedCount": 103.0,
+      "retries": 0.0,
+      "rowsMean": 1.0,
+      "statementType": "INSERT",
+      "serviceLatMs": 1.99
+    }
+  ]
+}

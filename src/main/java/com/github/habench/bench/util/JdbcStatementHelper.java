@@ -57,13 +57,13 @@ public final class JdbcStatementHelper {
   }
 
   private static void recordOk(String sql, long startNanos, int rows, long bytesOut) {
-    long latencyMs = Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
+    // Fractional ms: integer /1e6 truncates local PG/MySQL sub-ms calls to 0.
+    double latencyMs = JdbcStatementMetrics.elapsedMs(startNanos);
     long bytesIn = JdbcStatementMetrics.estimateSqlBytesIn(sql);
     JdbcStatementMetrics.record(sql, latencyMs, false, rows, bytesIn, bytesOut);
   }
 
   private static void recordErr(String sql, long startNanos) {
-    long latencyMs = Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
-    JdbcStatementMetrics.record(sql, latencyMs, true, 0);
+    JdbcStatementMetrics.record(sql, JdbcStatementMetrics.elapsedMs(startNanos), true, 0);
   }
 }

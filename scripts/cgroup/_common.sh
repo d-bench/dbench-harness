@@ -124,18 +124,27 @@ hab_cgroup_apply_limits() {
   local leaf
   leaf="$(hab_cgroup_leaf_path "$db")"
   hab_cgroup_ensure_hierarchy
-  mkdir -p "$leaf"
+  mkdir -p "$leaf" 2>/dev/null || true
+
+  # Leaf files are root-owned. db-start.sh often runs as fengyouxu (OceanBase
+  # observer uid); writing cpu.max then fails with set -e and aborts start.
+  if [[ ! -w "$leaf/cpu.max" && ! -w "$leaf" ]]; then
+    echo "hab_cgroup: WARN skip apply_limits db=${db} leaf=${leaf} (not writable by uid=$(id -u); start continues, root should apply/reattach)" >&2
+    return 0
+  fi
 
   if [[ "${HAB_CG_CPU_MAX:-max}" != "max" ]]; then
-    echo "${HAB_CG_CPU_MAX}" >"$leaf/cpu.max"
+    echo "${HAB_CG_CPU_MAX}" >"$leaf/cpu.max" 2>/dev/null \
+      || echo "hab_cgroup: WARN cannot write ${leaf}/cpu.max" >&2
   else
-    echo max >"$leaf/cpu.max"
+    echo max >"$leaf/cpu.max" 2>/dev/null || true
   fi
 
   if [[ "${HAB_CG_MEMORY_MAX:-max}" != "max" ]]; then
-    echo "${HAB_CG_MEMORY_MAX}" >"$leaf/memory.max"
+    echo "${HAB_CG_MEMORY_MAX}" >"$leaf/memory.max" 2>/dev/null \
+      || echo "hab_cgroup: WARN cannot write ${leaf}/memory.max" >&2
   else
-    echo max >"$leaf/memory.max"
+    echo max >"$leaf/memory.max" 2>/dev/null || true
   fi
 }
 

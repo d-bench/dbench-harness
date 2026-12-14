@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-postgresql-wh1000-unlimited-10m
+  databaseId: postgresql
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.postgresql.wh1000.stress

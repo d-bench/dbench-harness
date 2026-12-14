@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-mysql-stress-32-1h
+  databaseId: mysql
   driver:
     type: sysbench
     propertiesFile: props.mysql.local

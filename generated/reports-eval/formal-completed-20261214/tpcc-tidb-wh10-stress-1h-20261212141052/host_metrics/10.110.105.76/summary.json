@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tpcc-tidb-wh10-stress-1h-20261212141052",
+  "data_paths": ["/data/fyx/ssd/tidb_data"],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1797085312632,
+  "stopped_at_ms": 1797088875096,
+  "bytes_before": {"/data/fyx/ssd/tidb_data":13740059883,"_total":13740059883},
+  "bytes_after": {"/data/fyx/ssd/tidb_data":18535825107,"_total":18535825107},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 61791350730
+}

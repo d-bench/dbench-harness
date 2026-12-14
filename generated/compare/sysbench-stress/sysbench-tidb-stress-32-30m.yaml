@@ -9,6 +9,7 @@
 #
 experiment:
   name: sysbench-tidb-stress-32-30m
+  databaseId: tidb
   driver:
     type: sysbench
     propertiesFile: props.tidb.local

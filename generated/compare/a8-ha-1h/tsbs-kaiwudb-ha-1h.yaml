@@ -3,6 +3,7 @@
 # matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
 experiment:
   name: tsbs-kaiwudb-ha-1h
+  databaseId: kaiwudb
   driver:
     type: tsbs
     propertiesFile: props.cluster.local

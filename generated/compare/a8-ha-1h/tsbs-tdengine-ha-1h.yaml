@@ -3,6 +3,7 @@
 # matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
 experiment:
   name: tsbs-tdengine-ha-1h
+  databaseId: tdengine
   driver:
     type: tsbs
     propertiesFile: props.tdengine.local

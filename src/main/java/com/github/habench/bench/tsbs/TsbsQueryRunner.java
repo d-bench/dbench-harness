@@ -75,11 +75,11 @@ public final class TsbsQueryRunner {
             }
           }
         }
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         JdbcStatementMetrics.record(sql, latencyMs, false, 0);
         ok++;
       } catch (Exception e) {
-        long latencyMs = Math.max(0L, (System.nanoTime() - start) / 1_000_000L);
+        double latencyMs = JdbcStatementMetrics.elapsedMs(start);
         JdbcStatementMetrics.record(sql, latencyMs, true, 0);
         fail++;
         log.warn("TSBS query failed ({}/{}): {}", i + 1, count, e.getMessage());

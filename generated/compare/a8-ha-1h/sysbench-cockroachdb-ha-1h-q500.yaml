@@ -3,6 +3,7 @@
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: sysbench-cockroachdb-ha-1h-q500
+  databaseId: cockroachdb
   driver:
     type: sysbench
     propertiesFile: props.postgresql.local

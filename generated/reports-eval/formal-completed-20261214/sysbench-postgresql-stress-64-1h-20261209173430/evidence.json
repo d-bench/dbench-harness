@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-10T02:33:15.127421+08:00",
+  "tool": "habench",
+  "run_id": "sysbench-postgresql-stress-64-1h-20261209173430",
+  "source_ref": "generated/compare/sysbench-stress/sysbench-postgresql-stress-64-1h.yaml",
+  "experiment_name": "sysbench-postgresql-stress-64-1h",
+  "benchmark_scenario": "Sysbench OLTP（mixed OLTP） · 压力",
+  "test_kind": "stress",
+  "driver_type": "sysbench",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-12-10 01:34:53 +0800",
+  "test_ended_at": "2026-12-10 02:33:11 +0800",
+  "test_time_display": "2026-12-10 01:34:53 +0800 ~ 2026-12-10 02:33:11 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "Sysbench OLTP（mixed OLTP） · 压力",
+    "test_kind": "stress",
+    "driver_type": "sysbench",
+    "chaos_enabled": false,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "PostgreSQL",
+    "database_version": "16.4",
+    "database_version_source": "lab_matrix",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 1
+  },
+  "client": {
+    "database_name": "PostgreSQL",
+    "database_version": "16.4",
+    "database_version_source": "lab_matrix",
+    "connection_strategy": "multi-host",
+    "jdbc_url": "jdbc:postgresql://10.110.105.75:5432/postgres?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30",
+    "jdbc_driver_class": "org.postgresql.Driver",
+    "jdbc_maven_coordinate": "org.postgresql:postgresql:42.7.1",
+    "jdbc_group_id": "org.postgresql",
+    "jdbc_artifact_id": "postgresql",
+    "jdbc_driver_version": "42.7.1",
+    "jdbc_protocol": "jdbc:postgresql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 29510.4,
+    "tps_avg": 33873.316928946115,
+    "tps_max": 46704.5,
+    "tps_min": 8691.3,
+    "tps_success_avg": null,
+    "tps_success_max": null,
+    "tpmc_avg": null,
+    "tpmc_max": null,
+    "tpmc_success_avg": null,
+    "tpmc_overall": null,
+    "failed_transactions_driver": null,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 9,
+      "top_statements": [
+        {
+          "statement_type": "INSERT",
+          "count": 35825783,
+          "failed": 0,
+          "service_lat_ms": 3.868,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO sbtest? (id, k, c, pad) VALUES (?, ?, ?, ?)"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 5977962,
+          "failed": 0,
+          "service_lat_ms": 1.091,
+          "rows_mean": 0.0,
+          "query": "SELECT DISTINCT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 5976113,
+          "failed": 0,
+          "service_lat_ms": 1.086,
+          "rows_mean": 1.0,
+          "query": "SELECT SUM(k) FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 5976378,
+          "failed": 0,
+          "service_lat_ms": 1.058,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ? ORDER BY c"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 17923825,
+          "failed": 0,
+          "service_lat_ms": 0.994,
+          "rows_mean": 0.2,
+          "query": "SELECT c FROM sbtest? WHERE id BETWEEN ? AND ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 17924773,
+          "failed": 0,
+          "service_lat_ms": 0.705,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET c = ? WHERE id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 17930128,
+          "failed": 0,
+          "service_lat_ms": 0.699,
+          "rows_mean": 0.0,
+          "query": "UPDATE sbtest? SET k = k + ? WHERE id = ?"
+        },
+        {
+          "statement_type": "DELETE",
+          "count": 17932257,
+          "failed": 0,
+          "service_lat_ms": 0.697,
+          "rows_mean": 0.0,
+          "query": "DELETE FROM sbtest? WHERE id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 11955959,
+          "failed": 0,
+          "service_lat_ms": 0.688,
+          "rows_mean": 0.0,
+          "query": "SELECT c FROM sbtest? WHERE id = ?"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  },
+  "experiment_yaml_bundled": "experiment.yaml"
+}

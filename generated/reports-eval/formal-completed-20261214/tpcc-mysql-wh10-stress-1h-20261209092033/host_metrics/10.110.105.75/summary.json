@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-mysql-wh10-stress-1h-20261209092033",
+  "data_paths": ["/data/fyx/ssd/mysql-data"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1796808217364,
+  "stopped_at_ms": 1796811777654,
+  "bytes_before": {"/data/fyx/ssd/mysql-data":2138770957,"_total":2138770957},
+  "bytes_after": {"/data/fyx/ssd/mysql-data":13994341837,"_total":13994341837},
+  "disk_read_bytes_total": 20490,
+  "disk_write_bytes_total": 466878119986
+}

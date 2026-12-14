@@ -402,7 +402,7 @@ mysql -h10.110.105.75 -P3306 -uroot -proot -e 'SELECT VERSION();'
 
 Zone：`.75=zone1`，`.76=zone2`，`.77=zone3`。
 
-常用参数：`memory_limit=8G`，`datafile_size=20G`，`system_memory=2G`，`cpu_count=4`。
+常用参数：`memory_limit=8G`，`datafile_size=20G`，`log_disk_size=24G`，`system_memory=2G`，`cpu_count=4`。OB 4.x 缺 `log_disk_size` 时 wipe 后无法创建 clog/log_pool。
 
 ### 8.2 安装（新机器）
 

@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-oceanbase-ha-1h-q500-20261212095933",
+  "data_paths": ["/data/fyx/ssd/oceanbase/data/sstable","/data/fyx/ssd/oceanbase/data/slog"],
+  "disk_device": "dm-1",
+  "interval_sec": 15,
+  "started_at_ms": 1797069580993,
+  "stopped_at_ms": 1797073201948,
+  "bytes_before": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":249856,"_total":21475086336},
+  "bytes_after": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":425984,"_total":21475262464},
+  "disk_read_bytes_total": 1342115846,
+  "disk_write_bytes_total": 18553139226
+}

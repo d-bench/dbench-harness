@@ -3,6 +3,7 @@
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: sysbench-oceanbase-ha-1h-q500
+  databaseId: oceanbase
   driver:
     type: sysbench
     propertiesFile: props.oceanbase.local

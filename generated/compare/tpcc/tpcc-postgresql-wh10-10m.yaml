@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-postgresql-wh10-10m
+  databaseId: postgresql
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.postgresql.wh10.stress

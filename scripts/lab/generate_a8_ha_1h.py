@@ -107,6 +107,7 @@ def tsbs_yaml(
 # matrix: A8 sustained TSBS HA (loopData + governor ~{target_rows_per_sec} rows/s)
 experiment:
   name: {name}
+  databaseId: {target if target != "kaiwudb2.0" else "kaiwudb"}
   driver:
     type: tsbs
     propertiesFile: {props}
@@ -197,11 +198,23 @@ def sysbench_yaml(
     hosts=None,
     target_tps: int = 500,
 ) -> str:
+    db_id = "unknown"
+    for token in (
+        "oceanbase",
+        "kaiwudb",
+        "cockroachdb",
+        "yugabyte",
+        "tidb",
+    ):
+        if token in name:
+            db_id = token
+            break
     return f"""# A8 HA consistency 1h — {name}
 # fault_type: node-process · sysbench insert-only · accountingHa
 # matrix: A8 (distributed HA + insert accounting)
 experiment:
   name: {name}
+  databaseId: {db_id}
   driver:
     type: sysbench
     propertiesFile: {props}

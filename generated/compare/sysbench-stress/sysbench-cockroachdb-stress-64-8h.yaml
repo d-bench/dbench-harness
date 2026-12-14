@@ -10,6 +10,7 @@
 #
 experiment:
   name: sysbench-cockroachdb-stress-64-8h
+  databaseId: cockroachdb
   driver:
     type: sysbench
     propertiesFile: props.postgresql.local

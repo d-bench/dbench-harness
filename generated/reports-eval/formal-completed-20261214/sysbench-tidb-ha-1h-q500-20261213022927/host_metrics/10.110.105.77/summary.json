@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-tidb-ha-1h-q500-20261213022927",
+  "data_paths": ["/data/fyx/ssd/tidb_data"],
+  "disk_device": "dm-1",
+  "interval_sec": 15,
+  "started_at_ms": 1797128976325,
+  "stopped_at_ms": 1797132596494,
+  "bytes_before": {"/data/fyx/ssd/tidb_data":16945490658,"_total":16945490658},
+  "bytes_after": {"/data/fyx/ssd/tidb_data":18641979256,"_total":18641979256},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 14063181898
+}

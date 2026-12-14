@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "sysbench-cockroachdb-ha-1h-q500-20261212120517",
+  "data_paths": ["/data/fyx/ssd/cockroachdb"],
+  "disk_device": "dm-0",
+  "interval_sec": 15,
+  "started_at_ms": 1797077160326,
+  "stopped_at_ms": 1797080782479,
+  "bytes_before": {"/data/fyx/ssd/cockroachdb":1178039731,"_total":1178039731},
+  "bytes_after": {"/data/fyx/ssd/cockroachdb":1213819761,"_total":1213819761},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 28983398363
+}

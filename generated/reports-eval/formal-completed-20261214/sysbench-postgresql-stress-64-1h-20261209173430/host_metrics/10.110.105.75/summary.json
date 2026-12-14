@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-postgresql-stress-64-1h-20261209173430",
+  "data_paths": ["/data/fyx/ssd/postgres"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1796837671198,
+  "stopped_at_ms": 1796841191518,
+  "bytes_before": {"/data/fyx/ssd/postgres":68206074,"_total":68206074},
+  "bytes_after": {"/data/fyx/ssd/postgres":10810068430,"_total":10810068430},
+  "disk_read_bytes_total": 57322,
+  "disk_write_bytes_total": 199412723618
+}

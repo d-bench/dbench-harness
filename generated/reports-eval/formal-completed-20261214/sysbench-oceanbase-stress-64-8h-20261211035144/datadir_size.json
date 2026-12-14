@@ -1,0 +1,67 @@
+{
+  "experiment_id": "sysbench-oceanbase-stress-64-8h-20261211035144",
+  "data_paths": [
+    "/data/fyx/ssd/oceanbase/data/sstable",
+    "/data/fyx/ssd/oceanbase/data/slog"
+  ],
+  "algorithms": [
+    "lz4",
+    "zstd"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 21475086336,
+      "bytes_after": 21480247296,
+      "growth_bytes": 5160960,
+      "disk_read_bytes_total": 51698151644,
+      "disk_write_bytes_total": 652254060767,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 21475086336,
+      "bytes_after": 21480058880,
+      "growth_bytes": 4972544,
+      "disk_read_bytes_total": 48079871954,
+      "disk_write_bytes_total": 581432922744,
+      "compression_ratio": null,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 21475086336,
+      "bytes_after": 21480108032,
+      "growth_bytes": 5021696,
+      "disk_read_bytes_total": 48423964819,
+      "disk_write_bytes_total": 581277073529,
+      "compression_ratio": null,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/oceanbase/data/sstable",
+        "/data/fyx/ssd/oceanbase/data/slog"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 64425259008,
+  "cluster_bytes_after": 64440414208,
+  "growth_bytes": 15155200,
+  "disk_read_bytes_total": 148201988417,
+  "disk_write_bytes_total": 1814964057040,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

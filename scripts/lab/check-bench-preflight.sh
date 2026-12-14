@@ -304,7 +304,10 @@ check_mysql_caps() {
   fi
   mc=$(mysql_query "${host}" "${port}" "${user}" "${pass}" "${db}" "SHOW VARIABLES LIKE 'max_connections'" | awk '{print $2}' | head -1 || true)
   if [[ "${mc}" =~ ^[0-9]+$ ]]; then
-    if [[ "${mc}" -lt "${SUT_THREADS_HINT}" ]]; then
+    # MySQL/TiDB: 0 means unlimited (not "zero slots").
+    if [[ "${mc}" -eq 0 ]]; then
+      pass "conns  ${name}  max_connections=0 (unlimited)"
+    elif [[ "${mc}" -lt "${SUT_THREADS_HINT}" ]]; then
       bad "conns  ${name}  max_connections=${mc} < sutThreads hint ${SUT_THREADS_HINT}"
     else
       pass "conns  ${name}  max_connections=${mc} (>=${SUT_THREADS_HINT})"

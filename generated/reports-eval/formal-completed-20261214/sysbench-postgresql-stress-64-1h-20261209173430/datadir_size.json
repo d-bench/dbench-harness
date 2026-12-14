@@ -1,0 +1,35 @@
+{
+  "experiment_id": "sysbench-postgresql-stress-64-1h-20261209173430",
+  "data_paths": [
+    "/data/fyx/ssd/postgres"
+  ],
+  "algorithms": [
+    "pglz",
+    "lz4"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 68206074,
+      "bytes_after": 10810068430,
+      "growth_bytes": 10741862356,
+      "disk_read_bytes_total": 57322,
+      "disk_write_bytes_total": 199412723618,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/postgres"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 68206074,
+  "cluster_bytes_after": 10810068430,
+  "growth_bytes": 10741862356,
+  "disk_read_bytes_total": 57322,
+  "disk_write_bytes_total": 199412723618,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

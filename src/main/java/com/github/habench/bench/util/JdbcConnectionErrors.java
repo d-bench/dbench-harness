@@ -69,7 +69,11 @@ public final class JdbcConnectionErrors {
               || m.contains("statement is closed")
               || m.contains("this statement has been closed")
               || m.contains("statement 已经被关闭")
-              || m.contains("已经被关闭")) {
+              || m.contains("已经被关闭")
+              || m.contains("breaker open")
+              || m.contains("unable to dial")
+              || m.contains("failed to send rpc")
+              || (m.contains("sending to all") && m.contains("replicas failed"))) {
             return true;
           }
         }
@@ -167,7 +171,23 @@ public final class JdbcConnectionErrors {
         || lower.contains("(0xb)")
         || lower.contains("unable to establish connection")
         || lower.contains("read timed out")
-        || lower.contains("socket timeout")) {
+        || lower.contains("socket timeout")
+        // KaiwuDB / CRDB-family under node-process: SQL surfaces as insert/RPC failure
+        // while TCP may still be up — must retry like a connection loss for HA RTO windows.
+        || lower.contains("breaker open")
+        || lower.contains("circuit breaker")
+        || lower.contains("unable to dial")
+        || (lower.contains("sending to all") && lower.contains("replicas failed"))
+        || lower.contains("failed to send rpc")
+        || lower.contains("replica unavailable")
+        || lower.contains("not lease holder")
+        || lower.contains("not leaseholder")
+        || lower.contains("no valid endpoint")
+        || lower.contains("ambiguous result")
+        || lower.contains("result is ambiguous")
+        || lower.contains("node is unavailable")
+        || lower.contains("connection attempt timed out")
+        || lower.contains("尝试逾时")) {
       return true;
     }
     return lower.contains("connection") && lower.contains("closed");

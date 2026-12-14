@@ -93,10 +93,24 @@ public final class JdbcStatementMetrics {
   }
 
   public static void record(String sql, long latencyMs, boolean error, int rowsAffected) {
+    record(sql, (double) latencyMs, error, rowsAffected, estimateSqlBytesIn(sql), 0L);
+  }
+
+  public static void record(String sql, double latencyMs, boolean error, int rowsAffected) {
     record(sql, latencyMs, error, rowsAffected, estimateSqlBytesIn(sql), 0L);
   }
 
   public static void record(String sql, long latencyMs, boolean error, int rowsAffected,
+      long bytesIn, long bytesOut) {
+    record(sql, (double) latencyMs, error, rowsAffected, bytesIn, bytesOut);
+  }
+
+  /**
+   * Record one statement execution. Prefer fractional {@code latencyMs} from
+   * {@code (nanoTimeDelta) / 1e6} — integer ms truncates local PG/MySQL sub-ms
+   * work to 0 and fails report gates ({@code count>0 ⇒ serviceLatMs>0}).
+   */
+  public static void record(String sql, double latencyMs, boolean error, int rowsAffected,
       long bytesIn, long bytesOut) {
     if (sql == null || sql.isEmpty()) {
       return;
@@ -120,27 +134,42 @@ public final class JdbcStatementMetrics {
         stat = existing != null ? existing : created;
       }
     }
-    stat.record(latencyMs, error, rowsAffected, bytesIn, bytesOut);
+    double lat = latencyMs > 0 ? latencyMs : 0.0;
+    stat.record(lat, error, rowsAffected, bytesIn, bytesOut);
     if (!error) {
       bytesInTotal += Math.max(0L, bytesIn);
       bytesOutTotal += Math.max(0L, bytesOut);
       switch (stat.category) {
         case SELECT:
-          selectInterval.record(latencyMs);
+          selectInterval.record(lat);
           break;
         case INSERT:
-          insertInterval.record(latencyMs);
+          insertInterval.record(lat);
           break;
         case UPDATE:
-          updateInterval.record(latencyMs);
+          updateInterval.record(lat);
           break;
         case DELETE:
-          deleteInterval.record(latencyMs);
+          deleteInterval.record(lat);
           break;
         default:
           break;
       }
     }
+  }
+
+  /** Wall elapsed since {@code startNanos} as fractional milliseconds. */
+  public static double elapsedMs(long startNanos) {
+    return Math.max(0.0, (System.nanoTime() - startNanos) / 1_000_000.0);
+  }
+
+  /** Sub-ms aware rounding for statement mean latency (gate: count&gt;0 ⇒ lat&gt;0). */
+  static double roundServiceLatMs(double ms) {
+    if (Double.isNaN(ms) || Double.isInfinite(ms) || ms <= 0) {
+      return 0.0;
+    }
+    // 3 decimals keep ~1µs resolution in the report without huge JSON noise.
+    return Math.round(ms * 1000.0) / 1000.0;
   }
 
   private static SqlCategory classify(String sql) {
@@ -272,7 +301,7 @@ public final class JdbcStatementMetrics {
       row.put("retries", 0);
       row.put("rowsMean", MetricFormat.round1(stat.meanRows()));
       row.put("statementType", stat.category.name());
-      row.put("serviceLatMs", MetricFormat.round1(stat.meanLatencyMs()));
+      row.put("serviceLatMs", roundServiceLatMs(stat.meanLatencyMs()));
       rows.add(row);
     }
     Collections.sort(rows, new Comparator<Map<String, Object>>() {
@@ -309,8 +338,8 @@ public final class JdbcStatementMetrics {
   private static final class IntervalLatency {
     private volatile double maxMs;
 
-    synchronized void record(long latencyMs) {
-      maxMs = Math.max(maxMs, Math.max(0, latencyMs));
+    synchronized void record(double latencyMs) {
+      maxMs = Math.max(maxMs, Math.max(0.0, latencyMs));
     }
 
     synchronized double takeMaxMs() {
@@ -337,14 +366,14 @@ public final class JdbcStatementMetrics {
       this.category = category;
     }
 
-    synchronized void record(long latencyMs, boolean error, int rowsAffected, long bytesIn,
+    synchronized void record(double latencyMs, boolean error, int rowsAffected, long bytesIn,
         long bytesOut) {
       if (error) {
         failedCount.incrementAndGet();
         return;
       }
       successCount.incrementAndGet();
-      latencySumMs += Math.max(0, latencyMs);
+      latencySumMs += Math.max(0.0, latencyMs);
       rowsSum += Math.max(0, rowsAffected);
     }
 

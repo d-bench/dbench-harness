@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-oceanbase-wh50-10m
+  databaseId: oceanbase
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.oceanbase.wh50.stress

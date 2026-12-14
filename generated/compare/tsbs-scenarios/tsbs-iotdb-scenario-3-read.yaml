@@ -3,6 +3,7 @@
 # matrix: A7 formal (scenarios 1–2); regenerate via scripts/lab/generate_tsbs_scenarios.py
 experiment:
   name: tsbs-iotdb-scenario-3-read
+  databaseId: iotdb
   driver:
     type: tsbs
     propertiesFile: props.iotdb.local

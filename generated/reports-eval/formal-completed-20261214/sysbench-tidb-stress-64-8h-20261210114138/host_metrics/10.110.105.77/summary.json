@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-tidb-stress-64-8h-20261210114138",
+  "data_paths": ["/data/fyx/ssd/tidb_data"],
+  "disk_device": "dm-1",
+  "interval_sec": 30,
+  "started_at_ms": 1796902907577,
+  "stopped_at_ms": 1796931808061,
+  "bytes_before": {"/data/fyx/ssd/tidb_data":16945487480,"_total":16945487480},
+  "bytes_after": {"/data/fyx/ssd/tidb_data":30566957852,"_total":30566957852},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 306846359454
+}

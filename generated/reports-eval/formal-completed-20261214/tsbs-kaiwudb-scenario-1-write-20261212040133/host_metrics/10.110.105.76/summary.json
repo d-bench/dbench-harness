@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tsbs-kaiwudb-scenario-1-write-20261212040133",
+  "data_paths": ["/data/fyx/ssd/kaiwudb"],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1797048115960,
+  "stopped_at_ms": 1797048526384,
+  "bytes_before": {"/data/fyx/ssd/kaiwudb":1433694,"_total":1433694},
+  "bytes_after": {"/data/fyx/ssd/kaiwudb":3106311870,"_total":3106311870},
+  "disk_read_bytes_total": 20484,
+  "disk_write_bytes_total": 7361347573
+}

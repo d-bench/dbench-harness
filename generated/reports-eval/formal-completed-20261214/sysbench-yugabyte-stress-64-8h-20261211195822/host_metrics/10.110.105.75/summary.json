@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-yugabyte-stress-64-8h-20261211195822",
+  "data_paths": ["/data/fyx/ssd/yugabyte"],
+  "disk_device": "sdc",
+  "interval_sec": 30,
+  "started_at_ms": 1797019132324,
+  "stopped_at_ms": 1797048035163,
+  "bytes_before": {"/data/fyx/ssd/yugabyte":614755645,"_total":614755645},
+  "bytes_after": {"/data/fyx/ssd/yugabyte":2906106143,"_total":2906106143},
+  "disk_read_bytes_total": 20436,
+  "disk_write_bytes_total": 38714040287
+}

@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-tidb-wh1000-unlimited-10m
+  databaseId: tidb
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.tidb.wh1000.stress

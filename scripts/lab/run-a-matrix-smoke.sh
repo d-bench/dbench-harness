@@ -23,8 +23,10 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
 export HAB_SSH_USER="${HAB_SSH_USER:-root}"
 export HABENCH_MOCK_SMOKE=1
+export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-0}"
 export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+trap '' PIPE
 MOCK="${ROOT}/scripts/lab/run-a-suite-mock.sh"
 SYNC="${ROOT}/scripts/sync-ha-report.sh"
 RESOLVE="${ROOT}/scripts/resolve-ha-report.sh"

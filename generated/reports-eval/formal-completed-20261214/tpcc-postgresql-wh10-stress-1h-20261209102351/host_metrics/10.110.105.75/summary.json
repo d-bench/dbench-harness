@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-postgresql-wh10-stress-1h-20261209102351",
+  "data_paths": ["/data/fyx/ssd/postgres"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1796811871462,
+  "stopped_at_ms": 1796815433739,
+  "bytes_before": {"/data/fyx/ssd/postgres":2172820988,"_total":2172820988},
+  "bytes_after": {"/data/fyx/ssd/postgres":5311450576,"_total":5311450576},
+  "disk_read_bytes_total": 20485,
+  "disk_write_bytes_total": 183115366346
+}

@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tsbs-influxdb-scenario-1-read-20261214004903",
+  "data_paths": ["/data/fyx/ssd/influxdb-data"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1797209367292,
+  "stopped_at_ms": 1797209775569,
+  "bytes_before": {"/data/fyx/ssd/influxdb-data":5921,"_total":5921},
+  "bytes_after": {"/data/fyx/ssd/influxdb-data":480550608,"_total":480550608},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 466681862
+}

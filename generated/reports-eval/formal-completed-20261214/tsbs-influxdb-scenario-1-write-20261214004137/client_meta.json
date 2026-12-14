@@ -1,0 +1,15 @@
+{
+  "database_name": "InfluxDB",
+  "database_version": "InfluxDB 3 Core 3.11.2",
+  "database_version_source": "lab_matrix",
+  "connection_strategy": "failover",
+  "jdbc_url": "http://10.110.105.75:8181",
+  "jdbc_driver_class": "",
+  "jdbc_maven_coordinate": "",
+  "jdbc_group_id": "",
+  "jdbc_artifact_id": "",
+  "jdbc_driver_version": "",
+  "jdbc_protocol": "http",
+  "jdbc_note": "InfluxDB 3 HTTP API (Bearer token); not JDBC",
+  "jdbc_version_source": ""
+}

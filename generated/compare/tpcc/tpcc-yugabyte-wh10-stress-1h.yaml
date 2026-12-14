@@ -9,6 +9,7 @@
 #
 experiment:
   name: tpcc-yugabyte-wh10-stress-1h
+  databaseId: yugabyte
   driver:
     type: tpcc
     propertiesFile: ../../generated/compare/tpcc/props.yugabyte.wh10.stress
