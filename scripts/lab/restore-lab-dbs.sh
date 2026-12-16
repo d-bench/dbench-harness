@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Bring lab databases back after a failed isolate round.
 set +e
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE:-medium-8c32g}"
 HOST="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo "=== restore $HOST ==="
 
 link_env() {
-  local db="$1" src="/data/fyx/habenchmark/node.env.${db}"
+  local db="$1" src="/data/fyx/dbench-harness/node.env.${db}"
   [[ -f "$src" ]] || return 0
-  mkdir -p /data/fyx/habench/scripts/ha-node /data/fyx/habench/scripts/lab-start
-  ln -sfn "$src" "/data/fyx/habench/node.env.${db}"
-  ln -sfn "$src" "/data/fyx/habench/scripts/ha-node/node.env.${db}"
-  ln -sfn "$src" "/data/fyx/habench/scripts/lab-start/node.env.${db}"
+  mkdir -p /data/fyx/dbench-harness/scripts/ha-node /data/fyx/dbench-harness/scripts/lab-start
+  ln -sfn "$src" "/data/fyx/dbench-harness/node.env.${db}"
+  ln -sfn "$src" "/data/fyx/dbench-harness/scripts/ha-node/node.env.${db}"
+  ln -sfn "$src" "/data/fyx/dbench-harness/scripts/lab-start/node.env.${db}"
 }
 
 for db in kaiwudb tidb oceanbase cockroachdb yugabyte tdengine iotdb; do
@@ -32,17 +32,17 @@ systemctl start taosd 2>/dev/null || true
 systemctl start taosadapter 2>/dev/null || true
 
 # OceanBase observer
-if [[ -f /data/fyx/oceanbase/habench-start-observer.sh ]]; then
-  bash /data/fyx/oceanbase/habench-start-observer.sh >/tmp/ob-start.log 2>&1 || \
-    bash /data/fyx/habenchmark/oceanbase-recover.sh >/tmp/ob-rec.log 2>&1 || true
+if [[ -f /data/fyx/oceanbase/dbench-harness-start-observer.sh ]]; then
+  bash /data/fyx/oceanbase/dbench-harness-start-observer.sh >/tmp/ob-start.log 2>&1 || \
+    bash /data/fyx/dbench-harness/oceanbase-recover.sh >/tmp/ob-rec.log 2>&1 || true
 fi
 
 # Yugabyte via lab-start if masters down
 if ! pgrep -x yb-master >/dev/null 2>&1; then
-  if [[ -f /data/fyx/habench/scripts/lab-start/yugabyte-start.sh ]]; then
-    bash /data/fyx/habench/scripts/lab-start/yugabyte-start.sh >/tmp/yb-start.log 2>&1 || true
-  elif [[ -f /data/fyx/habenchmark/yugabyte-recover.sh ]]; then
-    bash /data/fyx/habenchmark/yugabyte-recover.sh >/tmp/yb-rec.log 2>&1 || true
+  if [[ -f /data/fyx/dbench-harness/scripts/lab-start/yugabyte-start.sh ]]; then
+    bash /data/fyx/dbench-harness/scripts/lab-start/yugabyte-start.sh >/tmp/yb-start.log 2>&1 || true
+  elif [[ -f /data/fyx/dbench-harness/yugabyte-recover.sh ]]; then
+    bash /data/fyx/dbench-harness/yugabyte-recover.sh >/tmp/yb-rec.log 2>&1 || true
   fi
 fi
 

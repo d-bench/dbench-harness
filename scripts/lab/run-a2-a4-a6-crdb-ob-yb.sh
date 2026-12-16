@@ -15,8 +15,8 @@ mkdir -p "${BATCH}"
 stamp() { date "+%Y-%m-%d %H:%M:%S %z"; }
 log() { printf "[%s] %s\n" "$(stamp)" "$*" | tee -a "${LOG}"; }
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HABENCH_UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 trap "" PIPE
 set +o pipefail

@@ -4,7 +4,7 @@
 > Prefer YAML `connections:` for Sysbench / many HA profiles.
 > Orchestration: [ARCHITECTURE.md](ARCHITECTURE.md).
 
-habench can load JDBC settings from Java properties files
+dbench-harness can load JDBC settings from Java properties files
 (`props.postgresql.local`, `props.cluster.local`, …). Copy an `*.example` under
 `target/run/` and edit connection settings.
 
@@ -14,7 +14,7 @@ habench can load JDBC settings from Java properties files
 | ------------- | ------------------------------- | -------------------------------------- |
 | `db`          | Database type<br/>This is a string of *firebird*, *mariadb*, *oracle*, *postgres*, *transact-sql* or *babelfish*. There are some differences in SQL dialects that the **Generic** application will handle based on this parameter.<br/>An example of this is the handling of **FOR UPDATE**. MSSQL only allows the SQL Standard syntax for that in cursors, but supports a hint **WITH(UPDLOCK)** in a regular **SELECT**. | postgres |
 | `driver`      | JDBC driver class name to load. | org.postgresql.Driver                  |
-| `application` | The client side application type<br/>habench supports all database types in the *Generic* application type, which is using JDBC.PreparedStatement() and business logic implemented in the client only. The two alternatives are *PostgreSQLStoredProc* and *OracleStoredProc*, which implement the business logic in stored procedures written in PL/pgSQL or PL/SQL respectively. The habench client is still generating all the screen input, transmits it to the database and receives all the screen output back. The main benefit of these implementations is that they greatly reduce the number of network round trips between application and database. | Generic |
+| `application` | The client side application type<br/>dbench-harness supports all database types in the *Generic* application type, which is using JDBC.PreparedStatement() and business logic implemented in the client only. The two alternatives are *PostgreSQLStoredProc* and *OracleStoredProc*, which implement the business logic in stored procedures written in PL/pgSQL or PL/SQL respectively. The dbench-harness client is still generating all the screen input, transmits it to the database and receives all the screen output back. The main benefit of these implementations is that they greatly reduce the number of network round trips between application and database. | Generic |
 | `conn`        | JDBC Connection URI             | jdbc:postgresql://dbhost/benchmarksql1 |
 | `user`        | Database User Name              | benchmarksql                           |
 | `password`    | Database User Password          | ChangeOn1nstall                        |
@@ -23,10 +23,10 @@ habench can load JDBC settings from Java properties files
 
 | Parameter                   | Description  | Example  |
 | --------------------------- | ------------ | -------- |
-| `warehouses`                | Overall Database Size Scaling Parameter<br/>This not only affects the size of the initial database but how many Terminals habench will simulate. | 2000 |
+| `warehouses`                | Overall Database Size Scaling Parameter<br/>This not only affects the size of the initial database but how many Terminals dbench-harness will simulate. | 2000 |
 | `loadWorkers`               | The number of parallel threads used to create the initial database content. Should based on the CPU and IO capacity of the database server. | 8 |
 | `monkeys`                   | The number of monkey threads used to process Terminal input and output. Please refer to the [architecture documentation](./TimedDriver.md) for details. | 8 |
-| `sutThreads`                | The number of application thread to launch. habench will create this many parallel database connections to process the incoming requests. | 80 |
+| `sutThreads`                | The number of application thread to launch. dbench-harness will create this many parallel database connections to process the incoming requests. | 80 |
 | `maxDeliveryBGThreads`      | The maximum number of sutThreads that at any time are allowed to process the background part of a Delivery transaction. | 40 |
 | `maxDeliveryBGPerWarehouse` | The maximum number of sutThreads that are allowed to process background part of a Delivery transaction "for the same warehouse". | 1 |
 
@@ -90,7 +90,7 @@ What is missing from this is the percentage of `New-Order` transactions.
 The specification only requires a MINIMUM of 43.0% Payment.
 So the benchmark result is invalid should it only have 42.98% of them.
 
-habench uses a random number generator to pick the next transaction
+dbench-harness uses a random number generator to pick the next transaction
 per terminal.
 In order to avoid the above problem it is recommended to specify the required
 percentages a little bit higher.

@@ -1,0 +1,11 @@
+tidb-wh100	TiDB-wh100-a3	tpcc-tidb-wh100-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-tidb-wh100-stress-1h-20261214053502
+tidb-wh100	TiDB-wh100-a4	tpcc-tidb-wh100-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-tidb-wh100-stress-1h-20261214080112
+a2-miss	KaiwuDB-wh10	tpcc-kaiwudb-wh10-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-kaiwudb-wh10-stress-1h-20261214102628
+a2-miss	CockroachDB-wh10	tpcc-cockroachdb-wh10-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-cockroachdb-wh10-stress-1h-20261214114604
+a2-miss	Yugabyte-wh10	tpcc-yugabyte-wh10-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-yugabyte-wh10-stress-1h-20261214125956
+a4-miss	KaiwuDB-wh100	tpcc-kaiwudb-wh100-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-kaiwudb-wh100-stress-1h-20261214141704
+a4-miss	CockroachDB-wh100	tpcc-cockroachdb-wh100-stress-1h	OK	/data/fyx/habench/generated/reports/tpcc-cockroachdb-wh100-stress-1h-20261214174837
+a5-miss	KaiwuDB-sb1h	sysbench-kaiwudb-stress-64-1h	OK	/data/fyx/habench/generated/reports/sysbench-kaiwudb-stress-64-1h-20261215023647
+a5-miss	OceanBase-sb1h	sysbench-oceanbase-stress-64-1h	OK	/data/fyx/habench/generated/reports/sysbench-oceanbase-stress-64-1h-20261215033836
+a5-miss	CockroachDB-sb1h	sysbench-cockroachdb-stress-64-1h	OK	/data/fyx/habench/generated/reports/sysbench-cockroachdb-stress-64-1h-20261215043820
+a5-miss	Yugabyte-sb1h	sysbench-yugabyte-stress-64-1h	OK	/data/fyx/habench/generated/reports/sysbench-yugabyte-stress-64-1h-20261215053949

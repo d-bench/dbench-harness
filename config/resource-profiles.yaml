@@ -1,15 +1,15 @@
-# Habench cgroup2 resource profiles (per-database total limits).
+# DbenchHarness cgroup2 resource profiles (per-database total limits).
 #
 # Default: unlimited (no OS-level cap). Enable per DB via db_defaults or env:
-#   export HAB_CGROUP_PROFILE=medium-16c32g
-#   export HAB_CGROUP_ENABLED=1
+#   export DBENCH_CGROUP_PROFILE=medium-16c32g
+#   export DBENCH_CGROUP_ENABLED=1
 #
 # Install on lab nodes: scripts/cgroup/install-to-lab.sh
 
 version: 1
 
-# cgroup v2 root (leaf: habench/<db-id>)
-cgroup_root: /sys/fs/cgroup/habench
+# cgroup v2 root (leaf: dbench-harness/<db-id>)
+cgroup_root: /sys/fs/cgroup/dbench
 
 profiles:
   unlimited:

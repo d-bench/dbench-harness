@@ -10,7 +10,7 @@ echo "Waiting up to ${TIMEOUT}s for gate-postgres / gate-mysql / gate-tdengine .
 deadline=$((SECONDS + TIMEOUT))
 while (( SECONDS < deadline )); do
   ok=1
-  for c in habench-gate-postgres habench-gate-mysql habench-gate-tdengine; do
+  for c in dbench-harness-gate-postgres dbench-harness-gate-mysql dbench-harness-gate-tdengine; do
     st="$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$c" 2>/dev/null || echo missing)"
     if [[ "$st" != "healthy" && "$st" != "running" ]]; then
       ok=0
@@ -18,8 +18,8 @@ while (( SECONDS < deadline )); do
   done
   if [[ "$ok" -eq 1 ]]; then
     # prefer healthy
-    pg="$(docker inspect -f '{{.State.Health.Status}}' habench-gate-postgres 2>/dev/null || echo none)"
-    my="$(docker inspect -f '{{.State.Health.Status}}' habench-gate-mysql 2>/dev/null || echo none)"
+    pg="$(docker inspect -f '{{.State.Health.Status}}' dbench-harness-gate-postgres 2>/dev/null || echo none)"
+    my="$(docker inspect -f '{{.State.Health.Status}}' dbench-harness-gate-mysql 2>/dev/null || echo none)"
     if [[ "$pg" == "healthy" && "$my" == "healthy" ]]; then
       echo "targets ready (tdengine may still be warming)"
       docker compose -f "$COMPOSE" ps

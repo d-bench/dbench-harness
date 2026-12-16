@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "tpcc-kaiwudb-wh100-stress-1h-20261214141704",
+  "data_paths": ["/data/fyx/ssd/kaiwudb"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1797266718575,
+  "stopped_at_ms": 1797270281492,
+  "bytes_before": {"/data/fyx/ssd/kaiwudb":11245631653,"_total":11245631653},
+  "bytes_after": {"/data/fyx/ssd/kaiwudb":12153140014,"_total":12153140014},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 51757408286
+}

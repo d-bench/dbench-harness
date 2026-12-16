@@ -2,19 +2,19 @@
 # fault_type: node-process — stop taosd (+ optional adapter) on this host.
 #
 # Lab taosd.service uses Restart=always: ChaosBlade/pkill alone is raced by
-# systemd and inject_failed after HAB_INJECT_WAIT_SEC. Always systemctl stop
+# systemd and inject_failed after DBENCH_INJECT_WAIT_SEC. Always systemctl stop
 # first so the unit stays down until recover starts it again.
 #
-# Required node.env.tdengine: (optional HAB_SQL_PORT / HAB_NATIVE_PORT)
-# Optional: HAB_INJECT_WAIT_SEC (default 45)
-# Optional: HAB_INJECT_ADAPTER=1 to also stop taosadapter
+# Required node.env.tdengine: (optional DBENCH_SQL_PORT / DBENCH_NATIVE_PORT)
+# Optional: DBENCH_INJECT_WAIT_SEC (default 45)
+# Optional: DBENCH_INJECT_ADAPTER=1 to also stop taosadapter
 #
 set -euo pipefail
 # shellcheck source=_common.sh
 . "$(cd "$(dirname "$0")" && pwd)/_common.sh"
-hab_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
+dbench_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
 
-NATIVE_PORT="${HAB_NATIVE_PORT:-${HAB_SQL_PORT:-6030}}"
+NATIVE_PORT="${DBENCH_NATIVE_PORT:-${DBENCH_SQL_PORT:-6030}}"
 
 # Stop the unit (clears Restart=always respawn) then force-kill leftovers.
 systemctl stop --no-block taosd 2>/dev/null || systemctl stop taosd 2>/dev/null || true
@@ -26,16 +26,16 @@ fi
 # Ensure unit is fully stopped (blocks briefly) so systemd will not restart.
 systemctl stop taosd 2>/dev/null || true
 
-if [[ "${HAB_INJECT_ADAPTER:-0}" == "1" ]]; then
+if [[ "${DBENCH_INJECT_ADAPTER:-0}" == "1" ]]; then
   systemctl stop --no-block taosadapter 2>/dev/null || systemctl stop taosadapter 2>/dev/null || true
   pkill -9 -x taosadapter || true
   systemctl stop taosadapter 2>/dev/null || true
 fi
 
-for _ in $(seq 1 "${HAB_INJECT_WAIT_SEC:-45}"); do
+for _ in $(seq 1 "${DBENCH_INJECT_WAIT_SEC:-45}"); do
   alive=0
   pgrep -x taosd >/dev/null 2>&1 && alive=1
-  if hab_port_listening "$NATIVE_PORT"; then
+  if dbench_port_listening "$NATIVE_PORT"; then
     alive=1
   fi
   if [[ "$alive" -eq 0 ]]; then

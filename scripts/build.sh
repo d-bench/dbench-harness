@@ -16,10 +16,10 @@ if [ "${SKIP_TESTS}" = "true" ]; then
   MVN_ARGS+=(-DskipTests)
 fi
 
-echo "==> Building habench (skip.ui=${SKIP_UI}, skipTests=${SKIP_TESTS})"
+echo "==> Building dbench-harness (skip.ui=${SKIP_UI}, skipTests=${SKIP_TESTS})"
 mvn "${MVN_ARGS[@]}" package
 
 echo "==> Artifacts:"
-echo "    ${ROOT}/target/habench.jar"
+echo "    ${ROOT}/target/dbench-harness.jar"
 echo "    ${ROOT}/target/run/runUIServer.sh"
 echo "Restart any running UI after rebuild: ./target/run/runUIServer.sh"

@@ -25,10 +25,10 @@ def repo_root() -> Path:
 
 def default_capabilities_path() -> Path:
     env = Path(__file__).resolve()
-    # Prefer repo config/; allow override via HAB_DB_CAPABILITIES
+    # Prefer repo config/; allow override via DBENCH_DB_CAPABILITIES
     import os
 
-    override = os.environ.get("HAB_DB_CAPABILITIES", "").strip()
+    override = os.environ.get("DBENCH_DB_CAPABILITIES", "").strip()
     if override:
         return Path(override)
     return repo_root() / "config" / "db-capabilities.yaml"
@@ -422,7 +422,7 @@ def _cmd_policy(_: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    p = argparse.ArgumentParser(description="Habench DB capability rules")
+    p = argparse.ArgumentParser(description="DbenchHarness DB capability rules")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("validate", help="Validate registry internal consistency")

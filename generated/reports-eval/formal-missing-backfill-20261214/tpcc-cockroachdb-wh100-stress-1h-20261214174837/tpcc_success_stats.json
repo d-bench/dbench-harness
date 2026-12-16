@@ -1,0 +1,17 @@
+{
+  "measurement_duration_sec": 3450.0,
+  "driver_total_transactions": 1288892,
+  "driver_total_errors": 1670,
+  "driver_success_transactions": 1287222,
+  "driver_error_rate_pct": 0.13,
+  "post_success_count": 1287222,
+  "post_success_tps_avg": 373.1,
+  "driver_window_tps_avg": 367.99008106819264,
+  "driver_window_tps_max": 419.85,
+  "driver_window_tpmc_avg": 9556.325178826895,
+  "driver_window_tpmc_max": 11295.95,
+  "success_tps_avg": 373.1,
+  "success_tps_source": "post_success_count",
+  "success_tpmc_avg": 9786.2,
+  "success_tpmc_source": "estimated_from_post_success"
+}

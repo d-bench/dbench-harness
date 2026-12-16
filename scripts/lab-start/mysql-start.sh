@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=_common.sh
 . "$ROOT/_common.sh"
 
-SERVICE="${HAB_MYSQL_SERVICE:-mysql}"
+SERVICE="${DBENCH_MYSQL_SERVICE:-mysql}"
 
 lab_start_db_start mysql -- systemctl start "$SERVICE"
 lab_start_db_reattach mysql

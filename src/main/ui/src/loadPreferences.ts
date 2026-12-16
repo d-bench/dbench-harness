@@ -1,8 +1,8 @@
 /** Shared prefs so driver pages and experiment-config agree on “load data first”. */
 
-const KEY_TPCC_PREPARE = "habench.ui.tpcc.prepareSchema";
-const KEY_SYSBENCH_RECREATE = "habench.ui.sysbench.recreateSchema";
-const KEY_TSBS_GENERATE = "habench.ui.tsbs.generateData";
+const KEY_TPCC_PREPARE = "dbench-harness.ui.tpcc.prepareSchema";
+const KEY_SYSBENCH_RECREATE = "dbench-harness.ui.sysbench.recreateSchema";
+const KEY_TSBS_GENERATE = "dbench-harness.ui.tsbs.generateData";
 
 function readBool(key: string, fallback: boolean): boolean {
   try {

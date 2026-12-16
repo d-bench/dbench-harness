@@ -2,9 +2,9 @@
 # Restart IoTDB DataNode after kill. Prefer daemon mode (-d).
 #
 # Required node.env.iotdb:
-#   HAB_IOTDB_HOME  (install root containing sbin/start-datanode.sh)
-# Optional: HAB_SQL_PORT (default 6667), HAB_RECOVER_WAIT_SEC (default 600)
-# Optional: HAB_START_CONFIGNODE=1 to also start ConfigNode if down
+#   DBENCH_IOTDB_HOME  (install root containing sbin/start-datanode.sh)
+# Optional: DBENCH_SQL_PORT (default 6667), DBENCH_RECOVER_WAIT_SEC (default 600)
+# Optional: DBENCH_START_CONFIGNODE=1 to also start ConfigNode if down
 #
 # Lab DataNodes use ~370GB heap; cold start to ClientRPC often 20–90s, but recover
 # verify must tolerate slower hosts. Do NOT start a second DataNode if one is already
@@ -13,13 +13,13 @@
 set -euo pipefail
 # shellcheck source=_common.sh
 . "$(cd "$(dirname "$0")" && pwd)/_common.sh"
-hab_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
-hab_require HAB_IOTDB_HOME
+dbench_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
+dbench_require DBENCH_IOTDB_HOME
 
 # Default 600s — large-heap cold start + consensus recover can exceed 180s.
-WAIT_SEC="${HAB_RECOVER_WAIT_SEC:-600}"
-SQL_PORT="${HAB_SQL_PORT:-6667}"
-HOME_DIR="${HAB_IOTDB_HOME}"
+WAIT_SEC="${DBENCH_RECOVER_WAIT_SEC:-600}"
+SQL_PORT="${DBENCH_SQL_PORT:-6667}"
+HOME_DIR="${DBENCH_IOTDB_HOME}"
 
 datanode_pid() {
   pgrep -f 'org.apache.iotdb.db.service.DataNode' 2>/dev/null | head -1 || true
@@ -28,7 +28,7 @@ datanode_pid() {
 already_up() {
   local pid
   pid="$(datanode_pid)"
-  [[ -n "$pid" ]] && hab_port_listening "$SQL_PORT"
+  [[ -n "$pid" ]] && dbench_port_listening "$SQL_PORT"
 }
 
 wait_until_up() {
@@ -38,7 +38,7 @@ wait_until_up() {
   for _ in $(seq 1 "$WAIT_SEC"); do
     if already_up; then
       local elapsed=$(( $(date +%s) - started ))
-      hab_cgroup_reattach iotdb 2>/dev/null || true
+      dbench_cgroup_reattach iotdb 2>/dev/null || true
       echo "recover_ok: IoTDB DataNode up on :${SQL_PORT} (${label}, ${elapsed}s)"
       return 0
     fi
@@ -48,7 +48,7 @@ wait_until_up() {
 }
 
 if already_up; then
-  hab_cgroup_reattach iotdb 2>/dev/null || true
+  dbench_cgroup_reattach iotdb 2>/dev/null || true
   echo "recover_ok: IoTDB DataNode already up on :${SQL_PORT}"
   exit 0
 fi
@@ -68,14 +68,14 @@ if [[ ! -x "${HOME_DIR}/sbin/start-datanode.sh" ]]; then
   exit 1
 fi
 
-LOG="${HOME_DIR}/logs/habench-datanode-recover.log"
+LOG="${HOME_DIR}/logs/dbench-harness-datanode-recover.log"
 mkdir -p "${HOME_DIR}/logs"
 
-if [[ "${HAB_START_CONFIGNODE:-0}" == "1" ]]; then
+if [[ "${DBENCH_START_CONFIGNODE:-0}" == "1" ]]; then
   if ! pgrep -f 'org.apache.iotdb.confignode.service.ConfigNode' >/dev/null 2>&1; then
     if [[ -x "${HOME_DIR}/sbin/start-confignode.sh" ]]; then
       setsid bash -c "cd '${HOME_DIR}' && ./sbin/start-confignode.sh -d" \
-        >>"${HOME_DIR}/logs/habench-confignode-recover.log" 2>&1 </dev/null &
+        >>"${HOME_DIR}/logs/dbench-harness-confignode-recover.log" 2>&1 </dev/null &
       sleep 3
     fi
   fi

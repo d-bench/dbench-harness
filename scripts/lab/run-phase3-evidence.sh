@@ -13,11 +13,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE:-medium-8c32g}"
 # Driver heap: A4 CRDB OOM'd at default 4g during long stress; bump for A2/A5 CRDB.
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 export START_UI="${START_UI:-1}"
@@ -53,7 +53,7 @@ log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "$MASTER_LOG"; }
 
 echo "$MASTER_LOG" >"$LOG_DIR/phase3-evidence.latest-log"
 echo "$$" >"$LOG_DIR/phase3-evidence.pid"
-log "phase3-evidence start from=$FROM dry_run=$DRY_RUN cgroup=$HAB_CGROUP_PROFILE java_opts=$HABENCH_JAVA_OPTS"
+log "phase3-evidence start from=$FROM dry_run=$DRY_RUN cgroup=$DBENCH_CGROUP_PROFILE java_opts=$DBENCH_JAVA_OPTS"
 log "master_log=$MASTER_LOG"
 
 run_suite() {

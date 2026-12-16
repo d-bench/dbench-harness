@@ -14,29 +14,29 @@ if [[ -z "$DB" ]]; then
   exit 2
 fi
 
-INTERVAL="${HAB_CGROUP_KEEP_SEC:-2}"
-pidfile="$(hab_cgroup_keeper_pidfile "$DB")"
+INTERVAL="${DBENCH_CGROUP_KEEP_SEC:-2}"
+pidfile="$(dbench_cgroup_keeper_pidfile "$DB")"
 echo $$ >"$pidfile"
 trap 'exit 0' TERM INT
 
 while true; do
-  profile="$(hab_cgroup_read_stamp_profile "$DB" || true)"
+  profile="$(dbench_cgroup_read_stamp_profile "$DB" || true)"
   if [[ -z "$profile" || "$profile" == "unlimited" ]]; then
     exit 0
   fi
-  if ! hab_cgroup_load_limits "$DB" --profile "$profile"; then
+  if ! dbench_cgroup_load_limits "$DB" --profile "$profile"; then
     sleep "$INTERVAL" || exit 0
     continue
   fi
-  if [[ "${HAB_CG_UNLIMITED:-1}" == "1" ]]; then
+  if [[ "${DBENCH_CG_UNLIMITED:-1}" == "1" ]]; then
     exit 0
   fi
   # Rollback may have removed the stamp while the profile was resolving.
-  profile="$(hab_cgroup_read_stamp_profile "$DB" || true)"
+  profile="$(dbench_cgroup_read_stamp_profile "$DB" || true)"
   if [[ -z "$profile" || "$profile" == "unlimited" ]]; then
     exit 0
   fi
-  hab_cgroup_apply_limits "$DB"
-  hab_cgroup_reattach_pids "$DB"
+  dbench_cgroup_apply_limits "$DB"
+  dbench_cgroup_reattach_pids "$DB"
   sleep "$INTERVAL" || exit 0
 done

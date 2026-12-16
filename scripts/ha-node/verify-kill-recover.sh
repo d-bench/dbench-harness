@@ -9,8 +9,8 @@
 #   ./scripts/ha-node/verify-kill-recover.sh --db all --host 10.110.105.76
 #
 # Env (optional):
-#   SSH_USER=root SSH_PORT=2233 HAB_REMOTE_DIR=/data/fyx/habench
-#   HAB_OB_PASSWORD / OB_PASSWORD / OB_PASS  (OceanBase root@sys; prefer config/lab.env)
+#   SSH_USER=root SSH_PORT=2233 DBENCH_REMOTE_DIR=/data/fyx/dbench-harness
+#   DBENCH_OB_PASSWORD / OB_PASSWORD / OB_PASS  (OceanBase root@sys; prefer config/lab.env)
 #
 # Prerequisite: node.env.<db> on the target host (multi-db safe).
 #   python3 scripts/ha-node/install_bundle.py --bundle generated/ha-node-bundle --ssh-port 2233
@@ -22,7 +22,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # shellcheck source=../lab/lib/lab-env.sh
 . "${REPO_ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 
 # Lab root@*:2233 keys live in gnome-keyring; without SSH_AUTH_SOCK, BatchMode
 # SSH fails with "Permission denied (publickey,password)".
@@ -38,13 +38,13 @@ fi
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
-REMOTE_DIR="${HAB_REMOTE_DIR:-/data/fyx/habench}"
-OB_PASSWORD="${OB_PASSWORD:-${HAB_OB_PASSWORD:-${OB_PASS:-}}}"
+REMOTE_DIR="${DBENCH_REMOTE_DIR:-/data/fyx/dbench-harness}"
+OB_PASSWORD="${OB_PASSWORD:-${DBENCH_OB_PASSWORD:-${OB_PASS:-}}}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-3}"
 SLEEP_BETWEEN_FAIL="${SLEEP_BETWEEN_FAIL:-1}"
 # Hard cap so recover never hangs the verifier (tidb systemctl used to block forever).
 SSH_CMD_TIMEOUT="${SSH_CMD_TIMEOUT:-150}"
-BUNDLE_ROOT="${HAB_BUNDLE_ROOT:-$REPO_ROOT/generated/ha-node-bundle}"
+BUNDLE_ROOT="${DBENCH_BUNDLE_ROOT:-$REPO_ROOT/generated/ha-node-bundle}"
 
 HOST_DEFAULT="10.110.105.75"
 DBS_ARG=""
@@ -126,7 +126,7 @@ sync_remote_bundle() {
   scp -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new \
     -P "$SSH_PORT" "$local_env" "${SSH_USER}@${host}:${REMOTE_DIR}/node.env.${db}"
   ssh -o BatchMode=yes -o ConnectTimeout=8 -p "$SSH_PORT" "${SSH_USER}@${host}" \
-    "chmod +x ${REMOTE_DIR}/*.sh 2>/dev/null || true; grep -E '^HAB_DB=' ${REMOTE_DIR}/node.env.${db}; ls ${REMOTE_DIR}/node.env.* 2>/dev/null | tr '\n' ' '; echo"
+    "chmod +x ${REMOTE_DIR}/*.sh 2>/dev/null || true; grep -E '^DBENCH_DB=' ${REMOTE_DIR}/node.env.${db}; ls ${REMOTE_DIR}/node.env.* 2>/dev/null | tr '\n' ' '; echo"
 }
 
 # Returns 0 if SQL connect works.
@@ -227,7 +227,7 @@ kill_processes_cmd() {
 }
 
 # Remote stop: node-process = kill ALL local processes of this DB (kill, not systemctl).
-# See .cursor/skills/habench-fault-types (fault_type: node-process).
+# See .cursor/skills/dbench-harness-fault-types (fault_type: node-process).
 stop_cmd() {
   local db="$1"
   local port

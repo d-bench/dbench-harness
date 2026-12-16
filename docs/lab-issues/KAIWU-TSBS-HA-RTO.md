@@ -3,7 +3,7 @@
 | 字段 | 内容 |
 | --- | --- |
 | ID | `KAIWU-TSBS-HA-RTO` |
-| 状态 | **retest-queued**（写驱动 HA 瞬时错误重试修复后补测） |
+| 状态 | **retest-blocked**（驱动已修；missing-backfill 未执行该项；waiter 因 lab lock 失败；需 `--only a8-kaiwu-retry`） |
 | 分类 | 内核 HA 写路径 + harness 误分类 |
 | 实验 | `tsbs-kaiwudb-ha-1h` · fault=`node-process` |
 

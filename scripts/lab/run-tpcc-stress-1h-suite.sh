@@ -14,16 +14,16 @@
 #   ./scripts/lab/run-tpcc-stress-1h-suite.sh --suite a3-wh100 --compare-only
 #
 # Resource tip (optional, on DB hosts):
-#   HAB_CGROUP_PROFILE=medium-8c32g   # A3 default tip
-#   HAB_CGROUP_PROFILE=large-16c64g   # A4 tip
+#   DBENCH_CGROUP_PROFILE=medium-8c32g   # A3 default tip
+#   DBENCH_CGROUP_PROFILE=large-16c64g   # A4 tip
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/tpcc}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/habench-ha-report/scripts/generate_compare_report.py}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts/generate_compare_report.py}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 SUITE="${SUITE:-a3-wh50}"

@@ -39,7 +39,7 @@ experiment:
     enabled: true
     mode: docker
     scenario: docker-stop-container
-    targetContainer: habench-db-node1
+    targetContainer: dbench-harness-db-node1
     sqlPortBase: 5432
     autoStartCluster: true
     autoRecoverContainer: true

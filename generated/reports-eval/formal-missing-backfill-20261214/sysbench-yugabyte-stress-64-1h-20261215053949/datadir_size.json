@@ -1,0 +1,64 @@
+{
+  "experiment_id": "sysbench-yugabyte-stress-64-1h-20261215053949",
+  "data_paths": [
+    "/data/fyx/ssd/yugabyte"
+  ],
+  "algorithms": [
+    "lz4",
+    "snappy",
+    "zlib"
+  ],
+  "nodes": [
+    {
+      "host": "server75",
+      "bytes_before": 614778332,
+      "bytes_after": 1992897775,
+      "growth_bytes": 1378119443,
+      "disk_read_bytes_total": 0,
+      "disk_write_bytes_total": 6546743272,
+      "compression_ratio": null,
+      "disk_device": "sdc",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "server76",
+      "bytes_before": 287553170,
+      "bytes_after": 1991289480,
+      "growth_bytes": 1703736310,
+      "disk_read_bytes_total": 4098,
+      "disk_write_bytes_total": 6922243934,
+      "compression_ratio": null,
+      "disk_device": "dm-0",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "metrics_csv": true
+    },
+    {
+      "host": "worker77",
+      "bytes_before": 287459805,
+      "bytes_after": 1983543042,
+      "growth_bytes": 1696083237,
+      "disk_read_bytes_total": 4097,
+      "disk_write_bytes_total": 6465298357,
+      "compression_ratio": null,
+      "disk_device": "dm-1",
+      "data_paths": [
+        "/data/fyx/ssd/yugabyte"
+      ],
+      "metrics_csv": true
+    }
+  ],
+  "cluster_bytes_before": 1189791307,
+  "cluster_bytes_after": 5967730297,
+  "growth_bytes": 4777938990,
+  "disk_read_bytes_total": 8195,
+  "disk_write_bytes_total": 19934285563,
+  "original_bytes": null,
+  "compression_ratio": null,
+  "note": "non-insert / mixed workload: report directory usage only; compression_ratio is not computed",
+  "pure_insert": false
+}

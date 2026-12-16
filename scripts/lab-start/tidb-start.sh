@@ -5,7 +5,7 @@
 #   tidb-start.sh cluster          # tiup cluster start fyx-tidb (on control node)
 #   tidb-start.sh node             # systemctl pd/tikv/tidb on this node (default)
 #
-# Env: HAB_TIDB_CLUSTER (default fyx-tidb), HAB_TIDB_UNIT prefixes from node.env
+# Env: DBENCH_TIDB_CLUSTER (default fyx-tidb), DBENCH_TIDB_UNIT prefixes from node.env
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -13,14 +13,14 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 . "$ROOT/_common.sh"
 
 MODE="${1:-node}"
-CLUSTER="${HAB_TIDB_CLUSTER:-fyx-tidb}"
-TIDB_UNIT="${HAB_TIDB_UNIT:-tidb-4000}"
-TIKV_UNIT="${HAB_TIKV_UNIT:-tikv-20160}"
-PD_UNIT="${HAB_PD_UNIT:-pd-2379}"
+CLUSTER="${DBENCH_TIDB_CLUSTER:-fyx-tidb}"
+TIDB_UNIT="${DBENCH_TIDB_UNIT:-tidb-4000}"
+TIKV_UNIT="${DBENCH_TIKV_UNIT:-tikv-20160}"
+PD_UNIT="${DBENCH_PD_UNIT:-pd-2379}"
 
 case "$MODE" in
   cluster)
-    runuser -u "${HAB_TIDB_USER:-fengyouxu}" -- bash -lc "
+    runuser -u "${DBENCH_TIDB_USER:-fengyouxu}" -- bash -lc "
       export PATH=\${HOME}/.tiup/bin:\$PATH
       tiup cluster start ${CLUSTER}
     "

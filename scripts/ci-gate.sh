@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# habench CI gate — no live DB install required.
+# dbench-harness CI gate — no live DB install required.
 #
 # Default (PR / push gate):
 #   0) Secret / credential scan (tracked tree)
 #   1) Compile
 #   2) HA / RPO / accounting / recovery unit tests
 #   3) L0 vendor YAML fixtures (OB/TiDB/KaiwuDB shapes)
-#   4) Generator node.env quoting check (HAB_ROOTS must be source-safe)
+#   4) Generator node.env quoting check (DBENCH_ROOTS must be source-safe)
 #   5) Package jar (skip UI)
 #
 # Optional:
@@ -111,7 +111,7 @@ else
   "${MVN[@]}" -Dtest="${TEST_LIST}" test
 fi
 
-section "node.env quoting check (OceanBase HAB_ROOTS)"
+section "node.env quoting check (OceanBase DBENCH_ROOTS)"
 python3 scripts/ci/check_ha_node_env_quoting.py
 
 section "db-capabilities hard constraints"
@@ -134,14 +134,14 @@ fi
 if [[ "${SKIP_PACKAGE}" -eq 0 ]]; then
   section "Package (skip UI)"
   "${MVN[@]}" -DskipTests package
-  [[ -f target/habench.jar ]] || fail "missing target/habench.jar"
-  if ! javap -classpath target/habench.jar \
-      com.github.habench.control.experiment.PhaseConfig 2>/dev/null \
+  [[ -f target/dbench-harness.jar ]] || fail "missing target/dbench-harness.jar"
+  if ! javap -classpath target/dbench-harness.jar \
+      cn.dbench.harness.control.experiment.PhaseConfig 2>/dev/null \
       | grep -q 'setRpoSettleSec'; then
     fail "packaged jar missing PhaseConfig.rpoSettleSec — gate jar is stale/wrong"
   fi
-  if ! javap -classpath target/habench.jar \
-      com.github.habench.control.experiment.VerifyConfig 2>/dev/null \
+  if ! javap -classpath target/dbench-harness.jar \
+      cn.dbench.harness.control.experiment.VerifyConfig 2>/dev/null \
       | grep -q 'setRpoWindow'; then
     fail "packaged jar missing VerifyConfig.rpoWindow"
   fi
@@ -149,5 +149,5 @@ fi
 
 echo ""
 echo "CI gate OK"
-echo "  Next (lab L3, not CI): real HA kill + per-fault RPO — see docs/habench-test-plan.md §7"
+echo "  Next (lab L3, not CI): real HA kill + per-fault RPO — see docs/dbench-harness-test-plan.md §7"
 exit 0

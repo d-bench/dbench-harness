@@ -22,8 +22,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/sysbench-stress}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/habench-ha-report/scripts/generate_compare_report.py}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts/generate_compare_report.py}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 DRY_RUN=0
@@ -36,11 +36,11 @@ ONLY_LABELS=""
 JOBS=(
   "PostgreSQL|sysbench-postgresql-stress-32-1h|10.110.105.75:5432"
   "MySQL|sysbench-mysql-stress-32-1h|10.110.105.75:3306"
-  "TiDB|sysbench-tidb-stress-32-1h|10.110.105.75:4000,10.110.105.76:4000,10.110.105.77:4000"
-  "KaiwuDB|sysbench-kaiwudb-stress-32-1h|10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269"
-  "OceanBase|sysbench-oceanbase-stress-32-1h|10.110.105.75:2881,10.110.105.76:2881,10.110.105.77:2881"
-  "CockroachDB|sysbench-cockroachdb-stress-32-1h|10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369"
-  "Yugabyte|sysbench-yugabyte-stress-32-1h|10.110.105.75:5433,10.110.105.76:5433,10.110.105.77:5433"
+  "TiDB|sysbench-tidb-stress-32-1h|10.110.105.75:4000,10.110.105.76:4000,10.110.105.67:4000"
+  "KaiwuDB|sysbench-kaiwudb-stress-32-1h|10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269"
+  "OceanBase|sysbench-oceanbase-stress-32-1h|10.110.105.75:2881,10.110.105.76:2881,10.110.105.67:2881"
+  "CockroachDB|sysbench-cockroachdb-stress-32-1h|10.110.105.75:26367,10.110.105.76:26368,10.110.105.67:26369"
+  "Yugabyte|sysbench-yugabyte-stress-32-1h|10.110.105.75:5433,10.110.105.76:5433,10.110.105.67:5433"
 )
 
 usage() {
@@ -220,8 +220,8 @@ preflight_files() {
     echo "ERROR: missing ${RUN_DIR}/runExperiment.sh — run: mvn -DskipTests package" >&2
     exit 1
   fi
-  if [[ ! -f "${RUN_DIR}/../habench.jar" ]]; then
-    echo "ERROR: missing habench.jar — run: mvn -DskipTests package" >&2
+  if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" ]]; then
+    echo "ERROR: missing dbench-harness.jar — run: mvn -DskipTests package" >&2
     exit 1
   fi
   if [[ ! -f "${COMPARE_SCRIPT}" ]]; then

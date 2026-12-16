@@ -13,8 +13,8 @@ set -euo pipefail
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
-REMOTE_DIR="${HAB_REMOTE_DIR:-/data/fyx/habench}"
-YB_HOME="${HAB_YB_HOME:-/data/fyx/yugabyte/yugabyte-2026.1.0.0}"
+REMOTE_DIR="${DBENCH_REMOTE_DIR:-/data/fyx/dbench-harness}"
+YB_HOME="${DBENCH_YB_HOME:-/data/fyx/yugabyte/yugabyte-2026.1.0.0}"
 YB_PASSWORD="${YB_PASSWORD:-yugabyte}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-4}"
 MAX_ROUNDS="${YB_ENSURE_ROUNDS:-3}"

@@ -457,10 +457,10 @@ export async function startExperiment(
   return data;
 }
 
-/** Optional write-API token for non-loopback UI (localStorage key habench.ui.token). */
+/** Optional write-API token for non-loopback UI (localStorage key dbench-harness.ui.token). */
 export function getUiToken(): string | null {
   try {
-    const fromStorage = window.localStorage.getItem("habench.ui.token");
+    const fromStorage = window.localStorage.getItem("dbench-harness.ui.token");
     if (fromStorage && fromStorage.trim()) {
       return fromStorage.trim();
     }
@@ -473,9 +473,9 @@ export function getUiToken(): string | null {
 export function setUiToken(token: string | null): void {
   try {
     if (!token || !token.trim()) {
-      window.localStorage.removeItem("habench.ui.token");
+      window.localStorage.removeItem("dbench-harness.ui.token");
     } else {
-      window.localStorage.setItem("habench.ui.token", token.trim());
+      window.localStorage.setItem("dbench-harness.ui.token", token.trim());
     }
   } catch {
     /* ignore */

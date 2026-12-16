@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch habench Console experiment APIs and write a Markdown HA test report."""
+"""Fetch dbench-harness Console experiment APIs and write a Markdown HA test report."""
 
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def http_get_json(url: str, token: Optional[str] = None, timeout: float = 30.0) 
     headers = {"Accept": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-        headers["X-Habench-Token"] = token
+        headers["X-DbenchHarness-Token"] = token
     req = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -107,7 +107,7 @@ def http_post_json(url: str, body: dict, token: Optional[str] = None, timeout: f
     headers = {"Accept": "application/json", "Content-Type": "application/json;charset=UTF-8"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-        headers["X-Habench-Token"] = token
+        headers["X-DbenchHarness-Token"] = token
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -128,7 +128,7 @@ def num(v: Any, default: float = 0.0) -> float:
 def default_ssh_port() -> int:
     import os
 
-    raw = os.environ.get("HAB_SSH_PORT", "").strip()
+    raw = os.environ.get("DBENCH_SSH_PORT", "").strip()
     if raw.isdigit():
         return int(raw)
     return 2233
@@ -724,7 +724,7 @@ def _log_line_ts_ms(line: str) -> Optional[float]:
 # each report take ~10–15+ minutes. For large files, only read a trailing window (current
 # experiment is always appended at EOF). Then stop once timestamps pass ``hi_ms``.
 _BENCHMARK_LOG_SEEK_BYTES = 8 * 1024 * 1024
-# 256 MiB covers multi-hour stress noise; override with HABENCH_BENCHMARK_LOG_TAIL_BYTES.
+# 256 MiB covers multi-hour stress noise; override with DBENCH_BENCHMARK_LOG_TAIL_BYTES.
 _BENCHMARK_LOG_TAIL_BYTES = 256 * 1024 * 1024
 
 
@@ -774,7 +774,7 @@ def _seek_benchmark_log_to_ts(fh, target_ms: float, size: int) -> None:
 
 
 def _benchmark_log_seek_enabled() -> bool:
-    return os.environ.get("HABENCH_BENCHMARK_LOG_SEEK", "1") not in (
+    return os.environ.get("DBENCH_BENCHMARK_LOG_SEEK", "1") not in (
         "0",
         "false",
         "False",
@@ -795,7 +795,7 @@ def iter_benchmark_log_lines(
       2. If ``lo_ms`` is set, binary-seek forward within that tail toward ``lo_ms``.
       3. Stop after the first timestamped line with ``ts > hi_ms``.
 
-    Disable with ``HABENCH_BENCHMARK_LOG_SEEK=0``. Tail size: ``HABENCH_BENCHMARK_LOG_TAIL_BYTES``.
+    Disable with ``DBENCH_BENCHMARK_LOG_SEEK=0``. Tail size: ``DBENCH_BENCHMARK_LOG_TAIL_BYTES``.
     """
     if not log_path.is_file():
         return
@@ -807,7 +807,7 @@ def iter_benchmark_log_lines(
     try:
         tail_bytes = int(
             os.environ.get(
-                "HABENCH_BENCHMARK_LOG_TAIL_BYTES", str(_BENCHMARK_LOG_TAIL_BYTES)
+                "DBENCH_BENCHMARK_LOG_TAIL_BYTES", str(_BENCHMARK_LOG_TAIL_BYTES)
             )
         )
     except ValueError:
@@ -842,7 +842,7 @@ def iter_benchmark_log_lines(
 def parse_tps_from_benchmark_log(
     log_path: Path, start_ms: float, end_ms: float
 ) -> List[Tuple[float, float]]:
-    """Parse driver TPS / TSBS row-rate lines from habench benchmark.log (local UTC+8)."""
+    """Parse driver TPS / TSBS row-rate lines from dbench-harness benchmark.log (local UTC+8)."""
     if not log_path.is_file() or end_ms <= start_ms:
         return []
     pat_sysbench = re.compile(r"SysbenchLoadDriver TPS=([0-9.]+)")
@@ -2161,8 +2161,8 @@ def collect_db_version(
     import os
     import shlex
 
-    # Password from local config/lab.env (HAB_OB_PASSWORD / OB_PASS) — never hardcode.
-    ob_pw = (os.environ.get("HAB_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
+    # Password from local config/lab.env (DBENCH_OB_PASSWORD / OB_PASS) — never hardcode.
+    ob_pw = (os.environ.get("DBENCH_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
     cmds_ob: List[str] = []
     if ob_pw:
         cmds_ob.append(
@@ -3665,11 +3665,11 @@ def build_report(
     tsbs = is_tsbs_report(exp, workload)
     vocab = throughput_metric_vocab(exp, workload)
     if tsbs:
-        report_title = f"Habench TSBS 时序负载报告：{name}"
+        report_title = f"DbenchHarness TSBS 时序负载报告：{name}"
     elif stress:
-        report_title = f"Habench 压力性能测试报告：{name}"
+        report_title = f"DbenchHarness 压力性能测试报告：{name}"
     else:
-        report_title = f"Habench 稳态/HA 实验报告：{name}"
+        report_title = f"DbenchHarness 稳态/HA 实验报告：{name}"
     verdict, detail = conclusion(
         exp, stress=stress, tps_stats=tps_stats, tpcc_success=tpcc_success
     )
@@ -4502,7 +4502,7 @@ def build_report(
             "> **无发压端 SQL 时序**：依赖 Console `/api/ts/query`（`driver.sql.*`）"
             "或同目录 `driver_sql.json` sidecar。"
             "常见原因：① 实验时未启动 UI（`runUIServer.sh`）；"
-            "② `HABENCH_UI_INGEST=0` 关闭了推送；"
+            "② `DBENCH_UI_INGEST=0` 关闭了推送；"
             "③ 离线 `--from-json` 重生成且无 sidecar。"
             "TPS 可从 `benchmark.log` 回填，但 SQL ops / 流量 / 延迟没有日志回退源。"
         )
@@ -4754,13 +4754,13 @@ def build_report(
     lines.append("")
     lines.append("---")
     lines.append("")
-    lines.append("*由 habench-ha-report / generate_ha_report.py 自动生成。*")
+    lines.append("*由 dbench-harness-ha-report / generate_ha_report.py 自动生成。*")
     lines.append("")
     return "\n".join(lines)
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    p = argparse.ArgumentParser(description="Generate habench HA experiment Markdown report from UI APIs")
+    p = argparse.ArgumentParser(description="Generate dbench-harness HA experiment Markdown report from UI APIs")
     p.add_argument(
         "--ui-url",
         default="http://127.0.0.1:8080/#/experiment",
@@ -5344,7 +5344,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         html_path = write_html_report(
             out,
             chart_png,
-            f"Habench — {exp.get('name') or exp_id}",
+            f"DbenchHarness — {exp.get('name') or exp_id}",
         )
         print(str(html_path.resolve()))
     return 0

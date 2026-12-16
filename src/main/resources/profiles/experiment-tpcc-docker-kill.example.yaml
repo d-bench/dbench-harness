@@ -22,9 +22,9 @@ experiment:
     mode: docker
     scenario: docker-stop-container
     dockerComposeFile: deploy/docker/docker-compose.sample-3node.yml
-    dockerProjectName: habench-db
-    containerPrefix: habench-db
-    targetContainer: habench-db-node1
+    dockerProjectName: dbench-harness-db
+    containerPrefix: dbench-harness-db
+    targetContainer: dbench-harness-db-node1
     sqlPortBase: 5432
     # empty dockerInitBinary = skip vendor cluster init (PostgreSQL)
     autoStartCluster: true

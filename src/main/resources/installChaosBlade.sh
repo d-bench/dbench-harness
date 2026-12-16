@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install ChaosBlade next to runUIServer.sh (target/run/chaosblade/blade).
-# Java auto-discovery checks this path via habench.run.dir.
+# Java auto-discovery checks this path via dbench.run.dir.
 
 set -euo pipefail
 

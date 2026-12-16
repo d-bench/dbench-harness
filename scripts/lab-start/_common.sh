@@ -11,11 +11,11 @@ lab_start_repo_root() {
 }
 
 lab_start_cgroup_dir() {
-  if [[ -n "${HAB_CGROUP_DIR:-}" && -x "${HAB_CGROUP_DIR}/db-start.sh" ]]; then
-    printf '%s' "$HAB_CGROUP_DIR"
+  if [[ -n "${DBENCH_CGROUP_DIR:-}" && -x "${DBENCH_CGROUP_DIR}/db-start.sh" ]]; then
+    printf '%s' "$DBENCH_CGROUP_DIR"
     return 0
   fi
-  local deployed="/data/fyx/habench/cgroup"
+  local deployed="/data/fyx/dbench-harness/cgroup"
   if [[ -x "$deployed/db-start.sh" ]]; then
     printf '%s' "$deployed"
     return 0
@@ -46,11 +46,11 @@ lab_start_db_reattach() {
 }
 
 lab_start_ha_node_dir() {
-  if [[ -n "${HAB_NODE_DIR:-}" && -f "${HAB_NODE_DIR}/_common.sh" ]]; then
-    printf '%s' "$HAB_NODE_DIR"
+  if [[ -n "${DBENCH_NODE_DIR:-}" && -f "${DBENCH_NODE_DIR}/_common.sh" ]]; then
+    printf '%s' "$DBENCH_NODE_DIR"
     return 0
   fi
-  local deployed="/data/fyx/habench"
+  local deployed="/data/fyx/dbench-harness"
   if [[ -f "$deployed/_common.sh" ]]; then
     printf '%s' "$deployed"
     return 0
@@ -64,5 +64,5 @@ lab_start_load_node_env() {
   nd="$(lab_start_ha_node_dir)"
   # shellcheck source=/dev/null
   . "$nd/_common.sh"
-  hab_load_node_env "$nd" "${db}-start.sh"
+  dbench_load_node_env "$nd" "${db}-start.sh"
 }

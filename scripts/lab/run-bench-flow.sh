@@ -49,7 +49,7 @@ while [[ $# -gt 0 ]]; do
     --skip-preflight) SKIP_PREFLIGHT=1; shift ;;
     --resume)
       # pass through to suite via env for matrix → suite
-      export HAB_SUITE_RESUME="${2:-}"
+      export DBENCH_SUITE_RESUME="${2:-}"
       shift 2
       ;;
     *)

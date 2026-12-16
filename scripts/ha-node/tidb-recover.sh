@@ -2,34 +2,34 @@
 # Start co-located tidb + tikv units; wait until SQL and TiKV ports listen.
 # Must return promptly (systemctl without --no-block can hang SSH forever).
 #
-# Required node.env: HAB_SQL_PORT HAB_TIKV_PORT
-# Optional: HAB_RECOVER_WAIT_SEC (default 120)
+# Required node.env: DBENCH_SQL_PORT DBENCH_TIKV_PORT
+# Optional: DBENCH_RECOVER_WAIT_SEC (default 120)
 #
 set -euo pipefail
 # shellcheck source=_common.sh
 . "$(cd "$(dirname "$0")" && pwd)/_common.sh"
-hab_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
-hab_require HAB_SQL_PORT HAB_TIKV_PORT
+dbench_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
+dbench_require DBENCH_SQL_PORT DBENCH_TIKV_PORT
 
-if [[ "${HAB_DB:-}" != "" && "${HAB_DB}" != "tidb" ]]; then
-  echo "recover_failed: node.env HAB_DB=${HAB_DB} (need tidb); reinstall tidb bundle" >&2
+if [[ "${DBENCH_DB:-}" != "" && "${DBENCH_DB}" != "tidb" ]]; then
+  echo "recover_failed: node.env DBENCH_DB=${DBENCH_DB} (need tidb); reinstall tidb bundle" >&2
   exit 1
 fi
 
-TIDB_UNIT="${HAB_TIDB_UNIT:-tidb-${HAB_SQL_PORT}}"
-TIKV_UNIT="${HAB_TIKV_UNIT:-tikv-${HAB_TIKV_PORT}}"
-WAIT_SEC="${HAB_RECOVER_WAIT_SEC:-120}"
+TIDB_UNIT="${DBENCH_TIDB_UNIT:-tidb-${DBENCH_SQL_PORT}}"
+TIKV_UNIT="${DBENCH_TIKV_UNIT:-tikv-${DBENCH_TIKV_PORT}}"
+WAIT_SEC="${DBENCH_RECOVER_WAIT_SEC:-120}"
 
 already_up() {
-  hab_port_listening "$HAB_TIKV_PORT" \
-    && hab_port_listening "$HAB_SQL_PORT" \
+  dbench_port_listening "$DBENCH_TIKV_PORT" \
+    && dbench_port_listening "$DBENCH_SQL_PORT" \
     && pgrep -x tikv-server >/dev/null 2>&1 \
     && pgrep -x tidb-server >/dev/null 2>&1
 }
 
 if already_up; then
-  hab_cgroup_reattach tidb
-  echo "recover_ok: tidb+tikv already up on :${HAB_SQL_PORT}/:${HAB_TIKV_PORT}"
+  dbench_cgroup_reattach tidb
+  echo "recover_ok: tidb+tikv already up on :${DBENCH_SQL_PORT}/:${DBENCH_TIKV_PORT}"
   exit 0
 fi
 
@@ -39,7 +39,7 @@ systemctl start --no-block "$TIDB_UNIT" 2>/dev/null || systemctl start --no-bloc
 
 for _ in $(seq 1 "$WAIT_SEC"); do
   if already_up; then
-    hab_cgroup_reattach tidb
+    dbench_cgroup_reattach tidb
     echo "recover_ok: units=${TIDB_UNIT},${TIKV_UNIT}"
     exit 0
   fi

@@ -80,7 +80,7 @@ cgroup_leaf() {
   if [[ -z "$db" ]]; then
     return 0
   fi
-  printf '%s/%s' "${HAB_CGROUP_ROOT:-/sys/fs/cgroup/habench}" "$db"
+  printf '%s/%s' "${DBENCH_CGROUP_ROOT:-/sys/fs/cgroup/dbench}" "$db"
 }
 
 # cgroup v2 memory for the database under test. Prints "current,max,over".

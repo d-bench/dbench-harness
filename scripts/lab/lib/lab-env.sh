@@ -5,13 +5,13 @@
 #   1) $LAB_ENV_FILE
 #   2) <repo>/config/lab.env
 #   3) <repo>/.env.lab
-#   4) $HOME/.config/habench/lab.env
+#   4) $HOME/.config/dbench/lab.env
 #
-# Exports normalized aliases: HAB_OB_PASSWORD/OB_PASS, HAB_INFLUX_TOKEN/INFLUX_TOKEN.
+# Exports normalized aliases: DBENCH_OB_PASSWORD/OB_PASS, DBENCH_INFLUX_TOKEN/INFLUX_TOKEN.
 
-hab_lab_env_root() {
-  if [[ -n "${HAB_FLOW_ROOT:-}" ]]; then
-    printf '%s\n' "${HAB_FLOW_ROOT}"
+dbench_lab_env_root() {
+  if [[ -n "${DBENCH_FLOW_ROOT:-}" ]]; then
+    printf '%s\n' "${DBENCH_FLOW_ROOT}"
     return 0
   fi
   local here
@@ -19,14 +19,14 @@ hab_lab_env_root() {
   printf '%s\n' "${here}"
 }
 
-hab_load_lab_env() {
+dbench_load_lab_env() {
   local root candidate loaded=0
-  root="$(hab_lab_env_root)"
+  root="$(dbench_lab_env_root)"
   for candidate in \
     "${LAB_ENV_FILE:-}" \
     "${root}/config/lab.env" \
     "${root}/.env.lab" \
-    "${HOME}/.config/habench/lab.env"; do
+    "${HOME}/.config/dbench/lab.env"; do
     [[ -n "${candidate}" && -f "${candidate}" ]] || continue
     set -a
     # shellcheck disable=SC1090
@@ -37,19 +37,19 @@ hab_load_lab_env() {
     break
   done
 
-  # Prefer HAB_* names; keep short aliases used by older scripts.
-  if [[ -n "${HAB_OB_PASSWORD:-}" && -z "${OB_PASS:-}" ]]; then
-    export OB_PASS="${HAB_OB_PASSWORD}"
-  elif [[ -n "${OB_PASS:-}" && -z "${HAB_OB_PASSWORD:-}" ]]; then
-    export HAB_OB_PASSWORD="${OB_PASS}"
+  # Prefer DBENCH_* names; keep short aliases used by older scripts.
+  if [[ -n "${DBENCH_OB_PASSWORD:-}" && -z "${OB_PASS:-}" ]]; then
+    export OB_PASS="${DBENCH_OB_PASSWORD}"
+  elif [[ -n "${OB_PASS:-}" && -z "${DBENCH_OB_PASSWORD:-}" ]]; then
+    export DBENCH_OB_PASSWORD="${OB_PASS}"
   fi
-  if [[ -n "${HAB_INFLUX_TOKEN:-}" && -z "${INFLUX_TOKEN:-}" ]]; then
-    export INFLUX_TOKEN="${HAB_INFLUX_TOKEN}"
-  elif [[ -n "${INFLUX_TOKEN:-}" && -z "${HAB_INFLUX_TOKEN:-}" ]]; then
-    export HAB_INFLUX_TOKEN="${INFLUX_TOKEN}"
+  if [[ -n "${DBENCH_INFLUX_TOKEN:-}" && -z "${INFLUX_TOKEN:-}" ]]; then
+    export INFLUX_TOKEN="${DBENCH_INFLUX_TOKEN}"
+  elif [[ -n "${INFLUX_TOKEN:-}" && -z "${DBENCH_INFLUX_TOKEN:-}" ]]; then
+    export DBENCH_INFLUX_TOKEN="${INFLUX_TOKEN}"
   fi
 
-  if [[ "${HAB_LAB_ENV_VERBOSE:-0}" == "1" ]]; then
+  if [[ "${DBENCH_LAB_ENV_VERBOSE:-0}" == "1" ]]; then
     if [[ "${loaded}" -eq 1 ]]; then
       echo "lab-env: loaded local secrets file" >&2
     else
@@ -59,12 +59,12 @@ hab_load_lab_env() {
 }
 
 # Require OceanBase password for SQL checks that need it.
-hab_require_ob_password() {
-  hab_load_lab_env
-  if [[ -z "${HAB_OB_PASSWORD:-${OB_PASS:-}}" ]]; then
-    echo "ERROR: HAB_OB_PASSWORD / OB_PASS unset. Copy config/lab.env.example → config/lab.env" >&2
+dbench_require_ob_password() {
+  dbench_load_lab_env
+  if [[ -z "${DBENCH_OB_PASSWORD:-${OB_PASS:-}}" ]]; then
+    echo "ERROR: DBENCH_OB_PASSWORD / OB_PASS unset. Copy config/lab.env.example → config/lab.env" >&2
     return 2
   fi
-  export OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD}}"
-  export HAB_OB_PASSWORD="${HAB_OB_PASSWORD:-${OB_PASS}}"
+  export OB_PASS="${OB_PASS:-${DBENCH_OB_PASSWORD}}"
+  export DBENCH_OB_PASSWORD="${DBENCH_OB_PASSWORD:-${OB_PASS}}"
 }

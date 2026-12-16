@@ -29,14 +29,14 @@ CHECK_JAVA="${ROOT}/scripts/check-java.sh"
 RESOLVE_REPORT="${ROOT}/scripts/resolve-ha-report.sh"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 
 # --- formal matrix env (child processes inherit) ---
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HABENCH_UI_URL="${UI_URL}"
-export HABENCH_UI_INGEST="${HABENCH_UI_INGEST:-1}"
-export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-1}"
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-1}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_UI_URL="${UI_URL}"
+export DBENCH_UI_INGEST="${DBENCH_UI_INGEST:-1}"
+export DBENCH_REPORT_COLLECT_HW="${DBENCH_REPORT_COLLECT_HW:-1}"
+export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-1}"
 export START_UI="${START_UI:-1}"
 
 SUITE="${SUITE:-both}"
@@ -109,9 +109,9 @@ preflight() {
     log "WARN: ${CHECK_JAVA} missing; skipping java check"
   fi
 
-  log "preflight: habench.jar"
-  if [[ ! -f "${RUN_DIR}/../habench.jar" ]]; then
-    log "FAIL: missing ${RUN_DIR}/../habench.jar — run: mvn -Dskip.ui=true -DskipTests package"
+  log "preflight: dbench-harness.jar"
+  if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" ]]; then
+    log "FAIL: missing ${RUN_DIR}/../dbench-harness.jar — run: mvn -Dskip.ui=true -DskipTests package"
     rc=1
   else
     log "OK jar present"
@@ -143,17 +143,17 @@ preflight() {
     log "WARN: ${RESOLVE_REPORT} not executable"
   fi
 
-  log "preflight: lab SSH ${HAB_SSH_PORT} → 10.110.105.75"
+  log "preflight: lab SSH ${DBENCH_SSH_PORT} → 10.110.105.75"
   if ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new \
-    -p "${HAB_SSH_PORT}" "root@10.110.105.75" "true" 2>/dev/null; then
-    log "OK ssh 10.110.105.75:${HAB_SSH_PORT}"
+    -p "${DBENCH_SSH_PORT}" "root@10.110.105.75" "true" 2>/dev/null; then
+    log "OK ssh 10.110.105.75:${DBENCH_SSH_PORT}"
   else
-    log "FAIL: cannot SSH root@10.110.105.75:${HAB_SSH_PORT}"
+    log "FAIL: cannot SSH root@10.110.105.75:${DBENCH_SSH_PORT}"
     rc=1
   fi
 
-  log "preflight: env HAB_SSH_PORT=${HAB_SSH_PORT} UI_INGEST=${HABENCH_UI_INGEST}"
-  log "preflight: collectHw=${HABENCH_REPORT_COLLECT_HW} collectHostMetrics=${HABENCH_REPORT_COLLECT_HOST_METRICS}"
+  log "preflight: env DBENCH_SSH_PORT=${DBENCH_SSH_PORT} UI_INGEST=${DBENCH_UI_INGEST}"
+  log "preflight: collectHw=${DBENCH_REPORT_COLLECT_HW} collectHostMetrics=${DBENCH_REPORT_COLLECT_HOST_METRICS}"
 
   if [[ "${START_UI}" == "1" && "${COMPARE_ONLY}" -ne 1 ]]; then
     log "preflight: UI will be started by run-a-suite (required for TPS/tpmC charts)"

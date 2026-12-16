@@ -9,14 +9,14 @@ for h in "${HOSTS[@]}"; do
   echo "======== restore $h ========"
   ssh -p "$SSH_PORT" "${SSH_USER}@$h" 'bash -s' <<'EOS'
 set -euo pipefail
-if [[ -x /data/fyx/habench/lab-start/tidb-start.sh ]]; then
-  bash /data/fyx/habench/lab-start/tidb-start.sh node
+if [[ -x /data/fyx/dbench-harness/lab-start/tidb-start.sh ]]; then
+  bash /data/fyx/dbench-harness/lab-start/tidb-start.sh node
 else
   systemctl start pd-2379 || true
   systemctl start tikv-20160 || true
   systemctl start tidb-4000 || true
-  if [[ -x /data/fyx/habench/cgroup/db-reattach.sh ]]; then
-    /data/fyx/habench/cgroup/db-reattach.sh tidb || true
+  if [[ -x /data/fyx/dbench-harness/cgroup/db-reattach.sh ]]; then
+    /data/fyx/dbench-harness/cgroup/db-reattach.sh tidb || true
   fi
 fi
 for i in $(seq 1 60); do

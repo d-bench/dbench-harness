@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Formal A1–A8 campaign (exclusive lab 75/76/77).
 # Order: A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 (serial, no suite mixing).
-# Spec (2026-12-07 plan): HAB_CGROUP_PROFILE_FORCE=medium-8c32g for all suites,
+# Spec (2026-12-07 plan): DBENCH_CGROUP_PROFILE_FORCE=medium-8c32g for all suites,
 # wipe+reinstall each round, L2-lite report gate + require-complete.
 # A9 is not registered — stop after A8.
 #
@@ -19,18 +19,18 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 # This campaign: uniform medium for A1–A8 (overrides A1 small / A4 large defaults).
-export HAB_CGROUP_PROFILE_FORCE="${HAB_CGROUP_PROFILE_FORCE:-medium-8c32g}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
-export HAB_ISOLATE_DB="${HAB_ISOLATE_DB:-1}"
+export DBENCH_CGROUP_PROFILE_FORCE="${DBENCH_CGROUP_PROFILE_FORCE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
+export DBENCH_ISOLATE_DB="${DBENCH_ISOLATE_DB:-1}"
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
-export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-1}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_REPORT_FAIL_ON_ERROR="${DBENCH_REPORT_FAIL_ON_ERROR:-1}"
+export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-1}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
@@ -83,7 +83,7 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "${LOG}"; }
 
 # Map suite → matrix --apply-cgroup target (A7/A8 use nearest OLTP set; isolate
-# still attaches TS DBs under HAB_CGROUP_PROFILE).
+# still attaches TS DBs under DBENCH_CGROUP_PROFILE).
 cgroup_apply_suite() {
   case "$1" in
     a1|a2|a3|a4|a5|a6) printf '%s\n' "$1" ;;
@@ -97,8 +97,8 @@ run_suite() {
   local s="$1"
   local cg_suite
   cg_suite="$(cgroup_apply_suite "${s}")"
-  export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
-  log "======== formal suite=${s} profile=${HAB_CGROUP_PROFILE} cgroup_apply=${cg_suite} ========"
+  export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
+  log "======== formal suite=${s} profile=${DBENCH_CGROUP_PROFILE} cgroup_apply=${cg_suite} ========"
 
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     log "DRY: apply-cgroup ${cg_suite}; run-a-suite --suite ${s} --preflight --require-report-gate --require-complete"
@@ -129,9 +129,9 @@ run_suite() {
   # Best-effort rollback OS caps between suites (do NOT pass --dry-run —
   # that can leak DRY_RUN into the environment for nested suite shells).
   set +e
-  for host in 10.110.105.75 10.110.105.76 10.110.105.77; do
-    ssh -o BatchMode=yes -o ConnectTimeout=8 -p "${HAB_SSH_PORT}" "root@${host}" \
-      'CG=/data/fyx/habench/cgroup; for db in postgresql mysql tidb kaiwudb oceanbase cockroachdb yugabyte tdengine iotdb influxdb; do
+  for host in 10.110.105.75 10.110.105.76 10.110.105.67; do
+    ssh -o BatchMode=yes -o ConnectTimeout=8 -p "${DBENCH_SSH_PORT}" "root@${host}" \
+      'CG=/data/fyx/dbench-harness/cgroup; for db in postgresql mysql tidb kaiwudb oceanbase cockroachdb yugabyte tdengine iotdb influxdb; do
          [[ -x $CG/db-reattach.sh ]] && bash $CG/db-reattach.sh "$db" --profile unlimited 2>/dev/null || true
        done' 2>/dev/null || true
   done
@@ -146,14 +146,14 @@ run_suite() {
   return "${rc}"
 }
 
-if pgrep -af 'Habench --experiment' | grep -v pgrep >/dev/null; then
-  log "ERROR: lab not exclusive — Habench experiment already running"
+if pgrep -af 'DbenchHarness --experiment' | grep -v pgrep >/dev/null; then
+  log "ERROR: lab not exclusive — DbenchHarness experiment already running"
   exit 1
 fi
-hab_lab_lock_acquire "a1-a8-formal:$$" || exit 1
-trap 'hab_lab_lock_release' EXIT
+dbench_lab_lock_acquire "a1-a8-formal:$$" || exit 1
+trap 'dbench_lab_lock_release' EXIT
 
-log "A1–A8 formal start suites=${SUITES[*]} force_profile=${HAB_CGROUP_PROFILE_FORCE} reinstall=${HAB_REINSTALL_DB} out=${OUT}"
+log "A1–A8 formal start suites=${SUITES[*]} force_profile=${DBENCH_CGROUP_PROFILE_FORCE} reinstall=${DBENCH_REINSTALL_DB} out=${OUT}"
 
 total_fails=0
 for s in "${SUITES[@]}"; do

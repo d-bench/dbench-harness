@@ -1,0 +1,13 @@
+{
+  "host": "worker77",
+  "experiment_id": "sysbench-oceanbase-stress-64-1h-20261215033836",
+  "data_paths": ["/data/fyx/ssd/oceanbase/data/sstable","/data/fyx/ssd/oceanbase/data/slog"],
+  "disk_device": "dm-1",
+  "interval_sec": 10,
+  "started_at_ms": 1797305923441,
+  "stopped_at_ms": 1797309444061,
+  "bytes_before": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":249856,"_total":21475086336},
+  "bytes_after": {"/data/fyx/ssd/oceanbase/data/sstable":21474836480,"/data/fyx/ssd/oceanbase/data/slog":913408,"_total":21475749888},
+  "disk_read_bytes_total": 3887533966,
+  "disk_write_bytes_total": 70432817131
+}

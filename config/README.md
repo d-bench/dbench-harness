@@ -43,4 +43,4 @@ python3 scripts/lib/db_capabilities.py check --db postgresql --scene sysbench --
 python3 scripts/lib/db_capabilities.py check --db kaiwudb --scene tsbs --ha --goal disk_compression  # ALLOW
 ```
 
-配置生成（`habench-generate-config`）与 Java 预检会读取本文件并硬拒绝违规组合。
+配置生成（`dbench-harness-generate-config`）与 Java 预检会读取本文件并硬拒绝违规组合。

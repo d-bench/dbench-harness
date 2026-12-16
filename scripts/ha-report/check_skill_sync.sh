@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 canon_ha="${ROOT}/scripts/ha-report/generate_ha_report.py"
 canon_cmp="${ROOT}/scripts/ha-report/generate_compare_report.py"
-skill_ha="${ROOT}/.cursor/skills/habench-ha-report/scripts/generate_ha_report.py"
-skill_cmp="${ROOT}/.cursor/skills/habench-ha-report/scripts/generate_compare_report.py"
+skill_ha="${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts/generate_ha_report.py"
+skill_cmp="${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts/generate_compare_report.py"
 
 fail=0
 for pair in "${skill_ha}|${canon_ha}" "${skill_cmp}|${canon_cmp}"; do

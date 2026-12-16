@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_DIR = ROOT / "generated" / "compare" / "a-mock"
 COMPARE_SCRIPT = (
-    ROOT / ".cursor" / "skills" / "habench-ha-report" / "scripts" / "generate_compare_report.py"
+    ROOT / ".cursor" / "skills" / "dbench-harness-ha-report" / "scripts" / "generate_compare_report.py"
 )
 TZ8 = timezone(timedelta(hours=8))
 
@@ -380,7 +380,7 @@ def synthetic_report(dir_path: Path, label: str, driver: str) -> None:
     dir_path.mkdir(parents=True, exist_ok=True)
     now = datetime.now(TZ8).strftime("%Y-%m-%d %H:%M:%S %z")
     exp_id = dir_path.name
-    md = f"""# Habench 压力性能测试报告：{exp_id}
+    md = f"""# DbenchHarness 压力性能测试报告：{exp_id}
 
 - **生成时间**：{now}
 - **实验 ID**：`{exp_id}`

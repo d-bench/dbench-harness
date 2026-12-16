@@ -1,0 +1,13 @@
+{
+  "host": "server75",
+  "experiment_id": "sysbench-cockroachdb-stress-64-1h-20261215043820",
+  "data_paths": ["/data/fyx/ssd/cockroachdb"],
+  "disk_device": "sdc",
+  "interval_sec": 10,
+  "started_at_ms": 1797309540539,
+  "stopped_at_ms": 1797313061380,
+  "bytes_before": {"/data/fyx/ssd/cockroachdb":1133886307,"_total":1133886307},
+  "bytes_after": {"/data/fyx/ssd/cockroachdb":2025699255,"_total":2025699255},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 85604339597
+}

@@ -7,7 +7,7 @@ name="${1:?script basename, e.g. generate_compare_report.py}"
 
 for dir in \
   "${ROOT}/scripts/ha-report" \
-  "${ROOT}/.cursor/skills/habench-ha-report/scripts"; do
+  "${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts"; do
   if [[ -f "${dir}/${name}" ]]; then
     printf '%s\n' "${dir}/${name}"
     exit 0

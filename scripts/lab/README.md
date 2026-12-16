@@ -6,7 +6,7 @@ They assume lab JDBC endpoints, optional cgroup profiles, and write under
 
 ## Lab secrets (local only)
 
-Copy `config/lab.env.example` → `config/lab.env`（**gitignored**）and set `HAB_OB_PASSWORD` / `HAB_INFLUX_TOKEN`.
+Copy `config/lab.env.example` → `config/lab.env`（**gitignored**）and set `DBENCH_OB_PASSWORD` / `DBENCH_INFLUX_TOKEN`.
 Automation scripts (`check-*-lab.sh`, `run-a-suite.sh`, …) source `scripts/lab/lib/lab-env.sh`.
 To materialize passwords into YAML for a local run without committing:
 
@@ -22,7 +22,7 @@ python3 scripts/lab/inject-lab-secrets.py generated/compare/a8-ha-1h/
 python3 scripts/ci/check_no_secrets.py --all   # same check used by ci-gate
 ```
 
-These scripts are **not** required to build or run habench for a single target.
+These scripts are **not** required to build or run dbench-harness for a single target.
 
 ## Common entry points
 

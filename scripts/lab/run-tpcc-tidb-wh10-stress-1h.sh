@@ -19,7 +19,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/tpcc}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 NAME="tpcc-tidb-wh10-stress-1h"
 LABEL="TiDB"
@@ -80,8 +80,8 @@ if [[ ! -f "${RUN_DIR}/runExperiment.sh" ]]; then
   echo "ERROR: missing ${RUN_DIR}/runExperiment.sh — run: mvn -DskipTests package" >&2
   exit 1
 fi
-if [[ ! -f "${RUN_DIR}/../habench.jar" ]]; then
-  echo "ERROR: missing habench.jar — run: mvn -DskipTests package" >&2
+if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" ]]; then
+  echo "ERROR: missing dbench-harness.jar — run: mvn -DskipTests package" >&2
   exit 1
 fi
 
@@ -97,7 +97,7 @@ mysql_tidb() {
 kill_tidb_experiment() {
   log "stopping any running TiDB TPC-C experiment..."
   local pids
-  pids="$(pgrep -f "Habench --experiment .*${NAME}" 2>/dev/null || true)"
+  pids="$(pgrep -f "DbenchHarness --experiment .*${NAME}" 2>/dev/null || true)"
   if [[ -n "${pids}" ]]; then
     log "kill experiment java: ${pids}"
     # shellcheck disable=SC2086

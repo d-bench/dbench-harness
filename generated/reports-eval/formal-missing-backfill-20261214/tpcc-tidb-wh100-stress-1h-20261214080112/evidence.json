@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "exported_at": "2026-12-14T18:22:44.358197+08:00",
+  "tool": "habench",
+  "run_id": "tpcc-tidb-wh100-stress-1h-20261214080112",
+  "source_ref": "generated/compare/tpcc/tpcc-tidb-wh100-stress-1h.yaml",
+  "experiment_name": "tpcc-tidb-wh100-stress-1h",
+  "benchmark_scenario": "TPC-C · 压力 · wh=100",
+  "test_kind": "stress",
+  "driver_type": "tpcc",
+  "phase": "COMPLETED",
+  "test_started_at": "2026-12-14 17:24:15 +0800",
+  "test_ended_at": "2026-12-14 18:22:33 +0800",
+  "test_time_display": "2026-12-14 17:24:15 +0800 ~ 2026-12-14 18:22:33 +0800",
+  "test_time_source": "timeline",
+  "scenario": {
+    "label": "TPC-C · 压力 · wh=100",
+    "test_kind": "stress",
+    "driver_type": "tpcc",
+    "chaos_enabled": false,
+    "primary_metric": "tps",
+    "primary_metric_note": ""
+  },
+  "hardware": {
+    "database_name": "TiDB",
+    "database_version": "TiDB-v8.5.0",
+    "database_version_source": "collected",
+    "nodes": [
+      {
+        "host": "10.110.105.75",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 447.1G rota=0 SAMSUNG; sdb 447.1G rota=0 SAMSUNG; sdc 894.3G rota=0 Micron_5300_MTFD; sdd 7.3T rota=1 HGST; sde 3.6T rota=1 TOSHIBA; sdf 7.3T rota=1 HGST; sdg 7.3T rota=1 HGST; sdh 7.3T rota=1 HGST;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.76",
+        "cpu": "96C Intel(R) Xeon(R) Gold 5318Y CPU @ 2.10GHz",
+        "memory": "",
+        "disk": "sda 894.3G rota=0 INTEL; sdb 894.3G rota=0 Micron_5300_MTFD; sdc 3.6T rota=1 ST4000NM000A-2HZ; sdd 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      },
+      {
+        "host": "10.110.105.77",
+        "cpu": "64C Intel(R) Xeon(R) Gold 5218 CPU @ 2.30GHz",
+        "memory": "",
+        "disk": "sda 1.7T rota=0 INTEL; sdb 3.6T rota=1 ST4000NM000A-2HZ; sdc 447.1G rota=0 LOGICAL;",
+        "kernel": ""
+      }
+    ],
+    "node_count": 3
+  },
+  "client": {
+    "database_name": "TiDB",
+    "database_version": "TiDB-v8.5.0",
+    "database_version_source": "collected",
+    "connection_strategy": "round-robin",
+    "jdbc_url": "jdbc:mysql://10.110.105.75:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000",
+    "jdbc_driver_class": "com.mysql.cj.jdbc.Driver",
+    "jdbc_maven_coordinate": "mysql:mysql-connector-java:8.0.23",
+    "jdbc_group_id": "mysql",
+    "jdbc_artifact_id": "mysql-connector-java",
+    "jdbc_driver_version": "8.0.23",
+    "jdbc_protocol": "jdbc:mysql",
+    "jdbc_note": "",
+    "jdbc_version_source": "pom.xml"
+  },
+  "performance": {
+    "steady_tps": 293.6,
+    "tps_avg": 311.2642584644731,
+    "tps_max": 358.45000000000005,
+    "tps_min": 214.6,
+    "tps_success_avg": 315.8,
+    "tps_success_max": null,
+    "tpmc_avg": 8103.919575584167,
+    "tpmc_max": 9762.8,
+    "tpmc_success_avg": 8301.9,
+    "tpmc_overall": null,
+    "failed_transactions_driver": 1822,
+    "failed_transactions_measurement": null,
+    "statement_latency": {
+      "statement_count": 30,
+      "top_statements": [
+        {
+          "statement_type": "SELECT",
+          "count": 46152,
+          "failed": 0,
+          "service_lat_ms": 238.873,
+          "rows_mean": 1.0,
+          "query": "SELECT o_id, o_entry_d, o_carrier_id FROM bmsql_oorder WHERE o_w_id = ? AND o_d_id = ? AND o_c_id = ? ORDER BY o_id DESC LIMIT ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 45998,
+          "failed": 0,
+          "service_lat_ms": 199.997,
+          "rows_mean": 1.0,
+          "query": "SELECT count(*) AS low_stock FROM (SELECT s_w_id, s_i_id, s_quantity FROM bmsql_stock WHERE s_w_id = ? AND s_quantity < ? AND s_i_id IN (SELECT ol_i_id FROM ..."
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 108622,
+          "failed": 0,
+          "service_lat_ms": 48.107,
+          "rows_mean": 1.0,
+          "query": "UPDATE bmsql_oorder SET o_carrier_id = ? WHERE o_w_id = ? AND o_d_id = ? AND o_id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 483906,
+          "failed": 0,
+          "service_lat_ms": 41.972,
+          "rows_mean": 10.0,
+          "query": "UPDATE bmsql_stock SET s_quantity = ?, s_ytd = s_ytd + ?, s_order_cnt = s_order_cnt + ?, s_remote_cnt = s_remote_cnt + ? WHERE s_w_id = ? AND s_i_id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 108622,
+          "failed": 0,
+          "service_lat_ms": 27.978,
+          "rows_mean": 1.0,
+          "query": "SELECT no_o_id FROM bmsql_new_order WHERE no_w_id = ? AND no_d_id = ? ORDER BY no_o_id ASC"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 471825,
+          "failed": 0,
+          "service_lat_ms": 26.143,
+          "rows_mean": 1.0,
+          "query": "UPDATE bmsql_warehouse SET w_ytd = w_ytd + ? WHERE w_id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 483946,
+          "failed": 0,
+          "service_lat_ms": 24.468,
+          "rows_mean": 1.0,
+          "query": "SELECT c_discount, c_last, c_credit, w_tax FROM bmsql_customer JOIN bmsql_warehouse ON (w_id = c_w_id) WHERE c_w_id = ? AND c_d_id = ? AND c_id = ?"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 471827,
+          "failed": 0,
+          "service_lat_ms": 23.561,
+          "rows_mean": 1.0,
+          "query": "UPDATE bmsql_district SET d_ytd = d_ytd + ? WHERE d_w_id = ? AND d_id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 483947,
+          "failed": 0,
+          "service_lat_ms": 23.122,
+          "rows_mean": 1.0,
+          "query": "SELECT d_tax, d_next_o_id FROM bmsql_district WHERE d_w_id = ? AND d_id = ? FOR UPDATE"
+        },
+        {
+          "statement_type": "UPDATE",
+          "count": 108619,
+          "failed": 0,
+          "service_lat_ms": 18.144,
+          "rows_mean": 10.0,
+          "query": "UPDATE bmsql_order_line SET ol_delivery_d = ? WHERE ol_w_id = ? AND ol_d_id = ? AND ol_o_id = ?"
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 479173,
+          "failed": 0,
+          "service_lat_ms": 17.0,
+          "rows_mean": 1.0,
+          "query": "SELECT s_quantity, s_data, s_dist_01, s_dist_02, s_dist_03, s_dist_04, s_dist_05, s_dist_06, s_dist_07, s_dist_08, s_dist_09, s_dist_10 FROM bmsql_stock WHER..."
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 310818,
+          "failed": 0,
+          "service_lat_ms": 16.756,
+          "rows_mean": 2.5,
+          "query": "SELECT c_id FROM bmsql_customer WHERE c_w_id = ? AND c_d_id = ? AND c_last = ? ORDER BY c_first"
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 483904,
+          "failed": 0,
+          "service_lat_ms": 16.3,
+          "rows_mean": 0.0,
+          "query": "INSERT INTO bmsql_order_line (ol_o_id, ol_d_id, ol_w_id, ol_number, ol_i_id, ol_supply_w_id, ol_quantity, ol_amount, ol_dist_info) VALUES (?, ?, ?, ?, ?, ?, ..."
+        },
+        {
+          "statement_type": "SELECT",
+          "count": 46152,
+          "failed": 0,
+          "service_lat_ms": 13.055,
+          "rows_mean": 10.0,
+          "query": "SELECT ol_i_id, ol_supply_w_id, ol_quantity, ol_amount, ol_delivery_d FROM bmsql_order_line WHERE ol_w_id = ? AND ol_d_id = ? AND ol_o_id = ? ORDER BY ol_number"
+        },
+        {
+          "statement_type": "INSERT",
+          "count": 483944,
+          "failed": 0,
+          "service_lat_ms": 12.472,
+          "rows_mean": 1.0,
+          "query": "INSERT INTO bmsql_oorder (o_id, o_d_id, o_w_id, o_c_id, o_entry_d, o_ol_cnt, o_all_local) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        }
+      ],
+      "sql_ops_avg": null,
+      "sql_ops_max": null,
+      "sql_lat_max_avg_ms": null,
+      "sql_lat_max_peak_ms": null
+    }
+  },
+  "ha": {
+    "enabled": false,
+    "fault_type": "",
+    "chaos_mode": "noop",
+    "chaos_scenario": "kill-db-process",
+    "rto_ms": null,
+    "rto_worst_ms": null,
+    "node_restart_ms": null,
+    "cycle_rto_ms": [],
+    "cycle_node_restart_ms": [],
+    "rpo_requests": 0.0,
+    "rpo_data_rows": 0.0,
+    "rpo_window": "",
+    "accounted_inserts": 0.0,
+    "verify_passed": true,
+    "verify_message": "verify disabled",
+    "insert_ha_verify": false
+  },
+  "experiment_yaml_bundled": "experiment.yaml"
+}

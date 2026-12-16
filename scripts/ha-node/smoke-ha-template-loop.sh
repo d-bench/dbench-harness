@@ -14,7 +14,7 @@
 #   ./scripts/ha-node/smoke-ha-template-loop.sh --skip-kill --with-experiment
 #
 # Env:
-#   SSH_PORT=2233 SSH_USER=root HAB_REMOTE_DIR=/data/fyx/habench
+#   SSH_PORT=2233 SSH_USER=root DBENCH_REMOTE_DIR=/data/fyx/dbench-harness
 #   SKIP_INSTALL=1   # 传给 verify / run-ha-experiment
 #
 set -euo pipefail
@@ -150,7 +150,7 @@ if [[ "$SKIP_KILL" -eq 0 ]]; then
 fi
 
 if [[ "$WITH_EXPERIMENT" -eq 1 ]]; then
-  if [[ ! -x "$ROOT/target/run/runExperiment.sh" ]] && [[ ! -f "$ROOT/target/habench.jar" ]]; then
+  if [[ ! -x "$ROOT/target/run/runExperiment.sh" ]] && [[ ! -f "$ROOT/target/dbench-harness.jar" ]]; then
     fail "need mvn package (target/run/runExperiment.sh) for --with-experiment"
   fi
   for db in "${dbs[@]}"; do

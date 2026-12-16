@@ -1,0 +1,3 @@
+a2-miss	OceanBase-wh10	tpcc-oceanbase-wh10-stress-1h	FAIL
+a4-miss	OceanBase-wh100	tpcc-oceanbase-wh100-stress-1h	FAIL
+a4-miss	Yugabyte-wh100	tpcc-yugabyte-wh100-stress-1h	FAIL

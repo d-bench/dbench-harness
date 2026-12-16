@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""CI check: OceanBase node.env HAB_ROOTS must be shell-sourceable (quoted).
+"""CI check: OceanBase node.env DBENCH_ROOTS must be shell-sourceable (quoted).
 
-Regression: unquoted HAB_ROOTS=a;b;c makes `source node.env` execute host:port as a
+Regression: unquoted DBENCH_ROOTS=a;b;c makes `source node.env` execute host:port as a
 command → inject exit 127.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 def load_generator():
     root = Path(__file__).resolve().parents[2]
-    path = root / ".cursor" / "skills" / "habench-generate-config" / "scripts" / "generate_experiment.py"
+    path = root / ".cursor" / "skills" / "dbench-harness-generate-config" / "scripts" / "generate_experiment.py"
     if not path.is_file():
         print(f"FAIL: missing generator {path}", file=sys.stderr)
         sys.exit(1)
@@ -34,7 +34,7 @@ def main() -> int:
     endpoints = [
         ("10.110.105.75", 2881),
         ("10.110.105.76", 2881),
-        ("10.110.105.77", 2881),
+        ("10.110.105.67", 2881),
     ]
     text = gen.oceanbase_node_env(
         host="10.110.105.76",
@@ -46,15 +46,15 @@ def main() -> int:
         cluster="my_ob_cluster",
         cluster_id="1784102062",
     )
-    if "HAB_ROOTS=" not in text:
-        print("FAIL: HAB_ROOTS missing", file=sys.stderr)
+    if "DBENCH_ROOTS=" not in text:
+        print("FAIL: DBENCH_ROOTS missing", file=sys.stderr)
         return 1
-    roots_line = next(line for line in text.splitlines() if line.startswith("HAB_ROOTS="))
+    roots_line = next(line for line in text.splitlines() if line.startswith("DBENCH_ROOTS="))
     # Must quote because value contains ';'
     if ";" in roots_line and not (
-        roots_line.startswith("HAB_ROOTS='") or roots_line.startswith('HAB_ROOTS="')
+        roots_line.startswith("DBENCH_ROOTS='") or roots_line.startswith('DBENCH_ROOTS="')
     ):
-        print(f"FAIL: HAB_ROOTS not quoted: {roots_line}", file=sys.stderr)
+        print(f"FAIL: DBENCH_ROOTS not quoted: {roots_line}", file=sys.stderr)
         return 1
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -64,9 +64,9 @@ def main() -> int:
         script = f"""
 set -euo pipefail
 . {env_path}
-test -n "${{HAB_ROOTS}}"
-test "${{#HAB_ROOTS}}" -ge 60
-echo OK len=${{#HAB_ROOTS}}
+test -n "${{DBENCH_ROOTS}}"
+test "${{#DBENCH_ROOTS}}" -ge 60
+echo OK len=${{#DBENCH_ROOTS}}
 """
         proc = subprocess.run(
             ["bash", "-c", script],

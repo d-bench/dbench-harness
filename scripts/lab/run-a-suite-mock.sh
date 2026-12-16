@@ -19,37 +19,37 @@
 #   ./scripts/lab/run-a-suite-mock.sh --suite a1 --mode load   # optional short load
 #   ./scripts/lab/run-a-suite-mock.sh --suite a5 --no-ui
 #   ./scripts/lab/run-a-matrix-smoke.sh --no-ui          # cgroup + 7×TPC-C + 7×sysbench ~1min
-#   HAB_CGROUP_PROFILE=small-4c16g ./scripts/lab/run-a-suite-mock.sh --suite a1
+#   DBENCH_CGROUP_PROFILE=small-4c16g ./scripts/lab/run-a-suite-mock.sh --suite a1
 #
-# Tip: set HAB_CGROUP_PROFILE on DB hosts (via lab-start / db-start) before runs
+# Tip: set DBENCH_CGROUP_PROFILE on DB hosts (via lab-start / db-start) before runs
 # to exercise resource limits (A1≈4c16g, A2/A3/A5≈8c32g, A4≈16c64g).
 #
 # Data reinstall (default on, same as formal): each load-mode job wipes the
-# target DB datadir via isolate-round. Opt out: --no-reinstall / HAB_REINSTALL_DB=0.
+# target DB datadir via isolate-round. Opt out: --no-reinstall / DBENCH_REINSTALL_DB=0.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_SSH_USER="${HAB_SSH_USER:-root}"
-export HABENCH_MOCK_SMOKE=1
+export DBENCH_FLOW_ROOT="${ROOT}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_SSH_USER="${DBENCH_SSH_USER:-root}"
+export DBENCH_MOCK_SMOKE=1
 # Formal + smoke default: wipe datadir each round unless explicitly disabled.
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
-# Default mock skips host du (fast). Formal-gate smoke: HAB_SMOKE_HOST_METRICS=1.
-if [[ "${HAB_SMOKE_HOST_METRICS:-0}" == "1" ]]; then
-  export HABENCH_REPORT_COLLECT_HOST_METRICS=1
-  export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
+# Default mock skips host du (fast). Formal-gate smoke: DBENCH_SMOKE_HOST_METRICS=1.
+if [[ "${DBENCH_SMOKE_HOST_METRICS:-0}" == "1" ]]; then
+  export DBENCH_REPORT_COLLECT_HOST_METRICS=1
+  export DBENCH_REPORT_COLLECT_HW="${DBENCH_REPORT_COLLECT_HW:-0}"
 else
-  export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-0}"
-  export HABENCH_REPORT_COLLECT_HW="${HABENCH_REPORT_COLLECT_HW:-0}"
+  export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-0}"
+  export DBENCH_REPORT_COLLECT_HW="${DBENCH_REPORT_COLLECT_HW:-0}"
 fi
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/a-mock}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
 COMPARE_SCRIPT="${COMPARE_SCRIPT:-$("${ROOT}/scripts/resolve-ha-report.sh" generate_compare_report.py)}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 # Nested `exec > >(tee …)` under matrix/full-smoke can deliver SIGPIPE when a child
@@ -86,8 +86,8 @@ while [[ $# -gt 0 ]]; do
     --compare-only) COMPARE_ONLY=1; shift ;;
     --no-report-check) CHECK_REPORT=0; shift ;;
     --fail-fast) CONTINUE_ON_ERROR=0; shift ;;
-    --no-reinstall) export HAB_REINSTALL_DB=0; shift ;;
-    --reinstall) export HAB_REINSTALL_DB=1; shift ;;
+    --no-reinstall) export DBENCH_REINSTALL_DB=0; shift ;;
+    --reinstall) export DBENCH_REINSTALL_DB=1; shift ;;
     *)
       echo "Unknown arg: $1" >&2
       exit 2
@@ -176,7 +176,7 @@ exec > >(tee -a "${LOG_FILE}") 2>&1
 
 log "A-mock batch start id=${BATCH_ID} suite=${SUITE} dry_run=${DRY_RUN}"
 log "profiles=${PROFILE_DIR}"
-log "cgroup hint: HAB_CGROUP_PROFILE=${HAB_CGROUP_PROFILE:-<unset>}"
+log "cgroup hint: DBENCH_CGROUP_PROFILE=${DBENCH_CGROUP_PROFILE:-<unset>}"
 
 ui_alive() {
   curl -sf "${UI_URL}/api/experiments/status" 2>/dev/null \
@@ -312,7 +312,7 @@ run_one() {
   touch "${marker}"
   sleep 1
 
-  if ! hab_isolate_round "${name}" "${DRY_RUN}"; then
+  if ! dbench_isolate_round "${name}" "${DRY_RUN}"; then
     log "ERROR: isolate failed for ${name}"
     echo "${label}|${name}|FAIL|rc=1|" >>"${BATCH_DIR}/results.tsv"
     return 1

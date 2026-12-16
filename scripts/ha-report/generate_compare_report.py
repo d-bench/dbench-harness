@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate multiple single-experiment habench reports into a compare table + HTML.
+"""Aggregate multiple single-experiment dbench-harness reports into a compare table + HTML.
 
 Reads previously generated report directories (report.md + optional tps_series.json / *.png).
 Does not re-run load or re-fetch live experiments (thin aggregator).
@@ -1706,7 +1706,7 @@ def rewrite_md_links(md: str, reports: List[Dict[str, Any]], out_dir: Path) -> s
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="Compare multiple habench single-experiment reports")
+    ap = argparse.ArgumentParser(description="Compare multiple dbench-harness single-experiment reports")
     ap.add_argument(
         "--inputs",
         required=True,

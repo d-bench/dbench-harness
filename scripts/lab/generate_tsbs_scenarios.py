@@ -29,7 +29,7 @@ DBS = {
         driver="org.postgresql.Driver",
         url=(
             "jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,"
-            "10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true"
+            "10.110.105.67:26269/defaultdb?sslmode=disable&loadBalanceHosts=true"
             "&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30"
         ),
         user="root",
@@ -49,7 +49,7 @@ DBS = {
         partition=False,
         extra_conns=[
             ("db-n2", "jdbc:TAOS-RS://10.110.105.76:6042/", "replica"),
-            ("db-n3", "jdbc:TAOS-RS://10.110.105.77:6042/", "replica"),
+            ("db-n3", "jdbc:TAOS-RS://10.110.105.67:6042/", "replica"),
         ],
     ),
     "iotdb": dict(
@@ -65,7 +65,7 @@ DBS = {
         partition=False,
         extra_conns=[
             ("db-n2", "jdbc:iotdb://10.110.105.76:6667?sql_dialect=table", "standby"),
-            ("db-n3", "jdbc:iotdb://10.110.105.77:6667?sql_dialect=table", "standby"),
+            ("db-n3", "jdbc:iotdb://10.110.105.67:6667?sql_dialect=table", "standby"),
         ],
     ),
     "influxdb": dict(
@@ -109,7 +109,7 @@ def _load_lab_env_file() -> None:
 def _read_influx_token() -> str:
     _load_lab_env_file()
     env = (
-        os.environ.get("HAB_INFLUX_TOKEN")
+        os.environ.get("DBENCH_INFLUX_TOKEN")
         or os.environ.get("INFLUX_TOKEN")
         or ""
     ).strip()

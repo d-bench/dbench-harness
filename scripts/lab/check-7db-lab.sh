@@ -26,10 +26,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 
 SSH_USER="${SSH_USER:-root}"
-SSH_PORT="${SSH_PORT:-${HAB_SSH_PORT:-2233}}"
+SSH_PORT="${SSH_PORT:-${DBENCH_SSH_PORT:-2233}}"
 TCP_TIMEOUT_SEC="${TCP_TIMEOUT_SEC:-3}"
 SQL_TIMEOUT_SEC="${SQL_TIMEOUT_SEC:-8}"
 DO_TCP=1
@@ -39,7 +39,7 @@ DO_PROCESS=0
 DO_CLUSTER=0
 ONLY_DBS=""
 
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
+HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
 H75="10.110.105.75"
 
 MYSQL_USER="${MYSQL_USER:-root}"
@@ -47,7 +47,7 @@ MYSQL_PASS="${MYSQL_PASS:-root}"
 PG_USER="${PG_USER:-postgres}"
 PG_PASS="${PG_PASS:-postgres}"
 OB_USER="${OB_USER:-root@sys}"
-OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
+OB_PASS="${OB_PASS:-${DBENCH_OB_PASSWORD:-}}"
 YB_USER="${YB_USER:-yugabyte}"
 YB_PASS="${YB_PASS:-yugabyte}"
 
@@ -197,7 +197,7 @@ check_proc() {
 check_tidb_pd_stores() {
   local url="http://${H75}:2379/pd/api/v1/stores"
   local out up i
-  local wait_sec="${HAB_TIDB_STORE_CHECK_WAIT_SEC:-90}"
+  local wait_sec="${DBENCH_TIDB_STORE_CHECK_WAIT_SEC:-90}"
   if ! command -v curl >/dev/null 2>&1; then
     note "cluster tidb  curl missing"
     return 0

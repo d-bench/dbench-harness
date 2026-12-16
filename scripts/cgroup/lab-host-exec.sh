@@ -28,8 +28,8 @@ lab_ssh() {
   local host="$1"
   shift
   local ident=()
-  if [[ -n "${HAB_SSH_IDENTITY:-}" && -f "${HAB_SSH_IDENTITY}" ]]; then
-    ident=(-i "${HAB_SSH_IDENTITY}" -o IdentitiesOnly=yes)
+  if [[ -n "${DBENCH_SSH_IDENTITY:-}" && -f "${DBENCH_SSH_IDENTITY}" ]]; then
+    ident=(-i "${DBENCH_SSH_IDENTITY}" -o IdentitiesOnly=yes)
   fi
   ssh -p "${SSH_PORT}" "${ident[@]}" -o BatchMode=yes -o ConnectTimeout=15 -o StrictHostKeyChecking=accept-new \
     "${SSH_USER}@${host}" "$@"

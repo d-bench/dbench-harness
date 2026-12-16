@@ -1,4 +1,4 @@
-site_name: habench
+site_name: dbench-harness
 site_description: Independent HA validation platform with TPC-C / Sysbench / TSBS load and chaos orchestration
 nav:
     - Home: index.md

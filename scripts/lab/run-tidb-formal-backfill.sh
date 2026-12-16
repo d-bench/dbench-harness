@@ -12,17 +12,17 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_CGROUP_PROFILE_FORCE="${HAB_CGROUP_PROFILE_FORCE:-medium-8c32g}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
-export HAB_ISOLATE_DB=1
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_CGROUP_PROFILE_FORCE="${DBENCH_CGROUP_PROFILE_FORCE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
+export DBENCH_ISOLATE_DB=1
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
-export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-1}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_REPORT_FAIL_ON_ERROR="${DBENCH_REPORT_FAIL_ON_ERROR:-1}"
+export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-1}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
@@ -72,22 +72,22 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "${LOG}"; }
 
 wait_campaign_idle() {
-  log "waiting for a1-a8-formal / Habench to finish…"
+  log "waiting for a1-a8-formal / DbenchHarness to finish…"
   local i
   for ((i = 0; i < 200000; i++)); do
-    if ! pgrep -af 'run-a1-a8-formal|Habench --experiment' | grep -v pgrep >/dev/null; then
+    if ! pgrep -af 'run-a1-a8-formal|DbenchHarness --experiment' | grep -v pgrep >/dev/null; then
       # stale lock?
-      if [[ -f /tmp/habench-lab.lock ]]; then
+      if [[ -f /tmp/dbench-harness-lab.lock ]]; then
         local pid
-        pid="$(awk -F= '/^pid=/{print $2}' /tmp/habench-lab.lock | head -1 || true)"
+        pid="$(awk -F= '/^pid=/{print $2}' /tmp/dbench-harness-lab.lock | head -1 || true)"
         if [[ -n "${pid}" ]] && ! kill -0 "${pid}" 2>/dev/null; then
-          rm -f /tmp/habench-lab.lock
+          rm -f /tmp/dbench-harness-lab.lock
           log "cleared stale lab lock pid=${pid}"
         elif [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
           sleep 30
           continue
         else
-          rm -f /tmp/habench-lab.lock
+          rm -f /tmp/dbench-harness-lab.lock
         fi
       fi
       log "campaign idle after ${i} polls"
@@ -103,15 +103,15 @@ if [[ "${WAIT_CAMPAIGN}" -eq 1 ]]; then
   wait_campaign_idle
 fi
 
-if pgrep -af 'Habench --experiment|run-a1-a8-formal' | grep -v pgrep >/dev/null; then
+if pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal' | grep -v pgrep >/dev/null; then
   log "ERROR: lab busy — re-run with --wait-campaign or after formal ends"
   exit 1
 fi
 
-hab_lab_lock_acquire "tidb-formal-backfill:$$" || exit 1
-trap 'hab_lab_lock_release' EXIT
+dbench_lab_lock_acquire "tidb-formal-backfill:$$" || exit 1
+trap 'dbench_lab_lock_release' EXIT
 
-log "TiDB formal backfill start profile=${HAB_CGROUP_PROFILE} out=${OUT}"
+log "TiDB formal backfill start profile=${DBENCH_CGROUP_PROFILE} out=${OUT}"
 
 # Apply medium cgroup leaf for tidb family hosts (best-effort).
 set +e
@@ -152,7 +152,7 @@ for entry in "${JOBS[@]}"; do
   fi
 
   set +e
-  hab_bench_preflight --base --profile "${HAB_CGROUP_PROFILE}" --db tidb 2>&1 | tee -a "${LOG}"
+  dbench_bench_preflight --base --profile "${DBENCH_CGROUP_PROFILE}" --db tidb 2>&1 | tee -a "${LOG}"
   pf_rc=${PIPESTATUS[0]}
   set -e
   if [[ "${pf_rc}" -ne 0 ]]; then
@@ -188,7 +188,7 @@ for entry in "${JOBS[@]}"; do
   fi
   if [[ -n "${report}" ]]; then
     set +e
-    hab_report_l2_lite "${report}" "${name}" 1
+    dbench_report_l2_lite "${report}" "${name}" 1
     gate_rc=$?
     set -e
     if [[ "${gate_rc}" -ne 0 ]]; then

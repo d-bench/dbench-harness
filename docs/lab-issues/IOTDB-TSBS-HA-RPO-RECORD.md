@@ -76,7 +76,7 @@ Timecho / IoTDB 架构材料明确：IoTConsensus 面向 IoT 高可用（两副�
 - 元数据 / ConfigNode 默认用 Ratis，是强一致的。
 - 实验室当前配置 = **弱一致数据面（IoTConsensus）+ 2 数据副本 + 强一致读偏好**，与「节点进程被杀后允许短暂丢未同步写」兼容。
 
-若要用 habench 的 `accountingHa` / `maxRpoRequests=-1` 做「零丢点」验收，数据面需改为 **`RatisConsensus`**（并按官方要求配置合适的 `data_replication_factor`，通常奇数多数派），或放宽 RPO 门禁并在报告中声明「最终一致模型」。
+若要用 dbench-harness 的 `accountingHa` / `maxRpoRequests=-1` 做「零丢点」验收，数据面需改为 **`RatisConsensus`**（并按官方要求配置合适的 `data_replication_factor`，通常奇数多数派），或放宽 RPO 门禁并在报告中声明「最终一致模型」。
 
 ---
 

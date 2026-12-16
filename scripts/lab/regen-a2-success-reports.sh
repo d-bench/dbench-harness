@@ -4,10 +4,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 
 PY=scripts/ha-report/generate_ha_report.py
-LOG="${HABENCH_BENCHMARK_LOG:-target/run/benchmark.log}"
+LOG="${DBENCH_BENCHMARK_LOG:-target/run/benchmark.log}"
 [[ -f "$LOG" ]] || LOG=""
 
 declare -A YAML_MAP=(

@@ -1,4 +1,4 @@
-# habench Bench 工具缺陷分析与改进计划
+# dbench-harness Bench 工具缺陷分析与改进计划
 
 基于 A3–A6 实验室实测（75/76/77）与当前代码路径归纳。目标：减少「假成功 / 静默残缺 / 长跑不可恢复」。
 
@@ -85,7 +85,7 @@
 | C1 | **连接配置分层**：`prepare.jdbc` / `load.jdbc` / `run.jdbc`（或自动对 props.conn 在 prepare 期 rewrite） |
 | C2 | `sql.common` 按 dialect 拆：`indexDrops.mysql.sql` / `indexDrops.postgres.sql`；OB 走 mysql |
 | C3 | `inspectLoad` 增加 **主键/必要索引检查**；缺则 `ensureIndexes` 或强制 reload |
-| C4 | 生成器/`habench-generate-config`：大仓 TPC-C 默认 props `socketTimeout` 与 DDL 策略写进模板 |
+| C4 | 生成器/`dbench-harness-generate-config`：大仓 TPC-C 默认 props `socketTimeout` 与 DDL 策略写进模板 |
 | C5 | 预检插件：OB unit memory、磁盘余量、线程建议上限写入 preflight |
 
 ### Phase 2 — 批调度与矩阵（2–3 周）

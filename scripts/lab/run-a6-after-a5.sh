@@ -9,11 +9,11 @@
 #   --dry-run      pass --dry-run to A6
 #   --no-ui / --fail-fast
 #
-# Env: HAB_SSH_PORT / CONTINUE_ON_ERROR / START_UI (same as run-a-suite)
+# Env: DBENCH_SSH_PORT / CONTINUE_ON_ERROR / START_UI (same as run-a-suite)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 START_UI="${START_UI:-1}"
 POLL_SEC="${POLL_SEC:-60}"
@@ -64,7 +64,7 @@ else
   log "WARN: --now: starting A6 without waiting"
 fi
 
-export CONTINUE_ON_ERROR START_UI HAB_SSH_PORT
+export CONTINUE_ON_ERROR START_UI DBENCH_SSH_PORT
 set +e
 bash "${ROOT}/scripts/lab/run-a-suite.sh" --suite a6 "${SUITE_EXTRA[@]}"
 rc=$?

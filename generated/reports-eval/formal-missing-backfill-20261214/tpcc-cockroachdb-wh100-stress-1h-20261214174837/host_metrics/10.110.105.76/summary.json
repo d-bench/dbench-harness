@@ -1,0 +1,13 @@
+{
+  "host": "server76",
+  "experiment_id": "tpcc-cockroachdb-wh100-stress-1h-20261214174837",
+  "data_paths": ["/data/fyx/ssd/cockroachdb"],
+  "disk_device": "dm-0",
+  "interval_sec": 10,
+  "started_at_ms": 1797291764429,
+  "stopped_at_ms": 1797295326869,
+  "bytes_before": {"/data/fyx/ssd/cockroachdb":13932662707,"_total":13932662707},
+  "bytes_after": {"/data/fyx/ssd/cockroachdb":15770374801,"_total":15770374801},
+  "disk_read_bytes_total": 0,
+  "disk_write_bytes_total": 68900995090
+}

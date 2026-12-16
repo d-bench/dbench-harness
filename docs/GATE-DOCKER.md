@@ -1,18 +1,18 @@
-# habench 实验室门禁 Docker
+# dbench-harness 实验室门禁 Docker
 
 面向 **可用性 / 起门禁 / 多库 JDBC 联通冒烟**，**不是** dbench 性能报告基线。
 
 | 角色 | 是什么 | 容器 |
 |------|--------|------|
 | **Runner** | 跑 `ci-gate.sh` / Maven / 短实验 | `kaiwu_dev`（原 id `8dee81fb2586`） |
-| **Targets** | 旁挂 JDBC 目标库 | `habench-gate-*`（compose） |
+| **Targets** | 旁挂 JDBC 目标库 | `dbench-harness-gate-*`（compose） |
 
 ```text
 kaiwu_dev (JDK11 + Maven + 本仓库 + docker.sock)
         │  JDBC
-        ├── habench-gate-postgres :15432
-        ├── habench-gate-mysql    :13306
-        ├── habench-gate-tdengine :16041
+        ├── dbench-harness-gate-postgres :15432
+        ├── dbench-harness-gate-mysql    :13306
+        ├── dbench-harness-gate-tdengine :16041
         ├── [optional] tidb           :14000
         └── [optional] oceanbase      :12881
 KaiwuDB：用实验室已有集群（GATE_KAIWUDB_JDBC），不塞进本 compose
@@ -119,5 +119,5 @@ export GATE_KAIWUDB_JDBC='jdbc:postgresql://10.110.105.75:26267/...'
 ## 相关入口
 
 - CI：`scripts/ci-gate.sh`、`.github/workflows/ci-gate.yml`
-- 测试计划：`docs/habench-test-plan.md` §0.3
+- 测试计划：`docs/dbench-harness-test-plan.md` §0.3
 - Compose：`src/main/resources/deploy/docker/gate/docker-compose.gate.yml`

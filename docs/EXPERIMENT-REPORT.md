@@ -1,7 +1,7 @@
 # 实验结束后自动生成报告
 
 测试跑完（`COMPLETED`）后，默认调用
-`.cursor/skills/habench-ha-report/scripts/generate_ha_report.py`，
+`.cursor/skills/dbench-harness-ha-report/scripts/generate_ha_report.py`，
 在仓库下写出：
 
 ```text
@@ -26,7 +26,7 @@ experiment:
     # logicalDataBytes: 0  # 可选；压缩比 = logical / 目录 after
     # dataPaths: []        # 覆盖 db-capabilities.data_paths_hint
     onFailed: false        # true 时 FAILED 也出报告
-    uiUrl: ""              # 空则 HABENCH_UI_URL 或 http://127.0.0.1:8080
+    uiUrl: ""              # 空则 DBENCH_UI_URL 或 http://127.0.0.1:8080
     outDir: ""             # 空则 generated/reports/<experimentId>
     script: ""             # 空则自动定位 generate_ha_report.py
     python: python3
@@ -39,11 +39,11 @@ experiment:
 
 完整示例：[`../src/main/resources/profiles/experiment-report.example.yaml`](../src/main/resources/profiles/experiment-report.example.yaml)。
 
-`habench-generate-config` 生成的 YAML 会默认带上 `report.enabled: true`。
+`dbench-harness-generate-config` 生成的 YAML 会默认带上 `report.enabled: true`。
 
 ## 主机资源与目录占用（`collectHostMetrics`）
 
-有数字 cgroup 配额时，报告里的 CPU、内存以该配额为总量：CPU 的 100% 是叶子 `cpu.max`（`cpu.stat` 的 `usage_usec` 增量 ÷ 配额），内存的 100% 是 `memory.max`，用量是 `memory.current`。整机 `/proc/stat` 与 `MemTotal − MemAvailable` 另记在 `host_*` 列，不拿来和档位比较。「超过上限」只在 `memory.current` 大于数字 `memory.max` 时成立。叶子由实验名或 `databaseId` 对应 `/sys/fs/cgroup/habench/<db>`。
+有数字 cgroup 配额时，报告里的 CPU、内存以该配额为总量：CPU 的 100% 是叶子 `cpu.max`（`cpu.stat` 的 `usage_usec` 增量 ÷ 配额），内存的 100% 是 `memory.max`，用量是 `memory.current`。整机 `/proc/stat` 与 `MemTotal − MemAvailable` 另记在 `host_*` 列，不拿来和档位比较。「超过上限」只在 `memory.current` 大于数字 `memory.max` 时成立。叶子由实验名或 `databaseId` 对应 `/sys/fs/cgroup/dbench/<db>`。
 
 正式矩阵每个任务开跑前会停掉其它库（`scripts/lab/isolate-round-db.sh`），拉起被测库后核对 `cpu.max` / `memory.max`。数值档位会写到节点 stamp，并由 `limit-keeper.sh` 每隔几秒重写上限、把新进程拉回叶子。HA recover 不带 profile 时沿用这份 stamp，不会把上限清成 `max`。只有显式 `--profile unlimited` 才解除。
 
@@ -62,20 +62,20 @@ experiment:
 
 | 方式 | 关闭自动报告 | 打开采集硬件 | 打开主机资源采样 |
 |------|--------------|--------------|------------------|
-| 环境变量 | `HABENCH_REPORT_ENABLED=0` | `HABENCH_REPORT_COLLECT_HW=1` | `HABENCH_REPORT_COLLECT_HOST_METRICS=1` |
-| JVM 属性 | `-Dhabench.report.enabled=false` | `-Dhabench.report.collectHw=true` | `-Dhabench.report.collectHostMetrics=true` |
+| 环境变量 | `DBENCH_REPORT_ENABLED=0` | `DBENCH_REPORT_COLLECT_HW=1` | `DBENCH_REPORT_COLLECT_HOST_METRICS=1` |
+| JVM 属性 | `-Ddbench.report.enabled=false` | `-Ddbench.report.collectHw=true` | `-Ddbench.report.collectHostMetrics=true` |
 
 ## 依赖
 
 - 本机 `python3`，以及脚本依赖（`pyyaml`、`matplotlib`）
-- 仓库内 skill 脚本路径存在；或设置 `report.script` / `-Dhabench.report.script=...`
+- 仓库内 skill 脚本路径存在；或设置 `report.script` / `-Ddbench.report.script=...`
 - 有 Console 时优先走 `--ui-url` 拉 TPS/SQL 曲线；否则用 `--from-json` + `benchmark.log`
 - `collectHostMetrics`：本机 `ssh`/`scp` 可免密登录各节点
 
 手工补生成仍可用：
 
 ```bash
-python3 .cursor/skills/habench-ha-report/scripts/generate_ha_report.py \
+python3 .cursor/skills/dbench-harness-ha-report/scripts/generate_ha_report.py \
   --ui-url 'http://127.0.0.1:8080/#/experiment' \
   --experiment-yaml path/to/experiment.yaml \
   --collect-hw

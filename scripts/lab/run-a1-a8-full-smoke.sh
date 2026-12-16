@@ -5,32 +5,32 @@
 # Gate: data_paths non-empty, statements serviceLatMs>0 when count>0, tps_stats present.
 #
 # Usage (lab 75):
-#   HAB_CGROUP_PROFILE=medium-8c32g ./scripts/lab/run-a1-a8-full-smoke.sh
+#   DBENCH_CGROUP_PROFILE=medium-8c32g ./scripts/lab/run-a1-a8-full-smoke.sh
 #
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE:-medium-8c32g}"
-export HAB_SMOKE_HOST_METRICS=1
-export HABENCH_REPORT_COLLECT_HOST_METRICS=1
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_FLOW_ROOT="${ROOT}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE:-medium-8c32g}"
+export DBENCH_SMOKE_HOST_METRICS=1
+export DBENCH_REPORT_COLLECT_HOST_METRICS=1
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
 export CONTINUE_ON_ERROR=1
-# Default wipe+reinstall each round (same as formal). Opt out: HAB_REINSTALL_DB=0.
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
+# Default wipe+reinstall each round (same as formal). Opt out: DBENCH_REINSTALL_DB=0.
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
 # Flow smoke still isolates each round; shorten stop/start waits vs formal 1h runs.
-export HAB_ISOLATE_STOP_WAIT_SEC="${HAB_ISOLATE_STOP_WAIT_SEC:-15}"
-export HAB_ISOLATE_START_WAIT_SEC="${HAB_ISOLATE_START_WAIT_SEC:-90}"
-# Prefer habenchmark recover scripts that already have per-host node.env.
-export HAB_OB_START_SCRIPT="${HAB_OB_START_SCRIPT:-/data/fyx/habenchmark/oceanbase-recover.sh}"
+export DBENCH_ISOLATE_STOP_WAIT_SEC="${DBENCH_ISOLATE_STOP_WAIT_SEC:-15}"
+export DBENCH_ISOLATE_START_WAIT_SEC="${DBENCH_ISOLATE_START_WAIT_SEC:-90}"
+# Prefer dbench-harness recover scripts that already have per-host node.env.
+export DBENCH_OB_START_SCRIPT="${DBENCH_OB_START_SCRIPT:-/data/fyx/dbench-harness/oceanbase-recover.sh}"
 # Flow smoke still isolates each round; shorten stop/start waits vs formal 1h runs.
-export HAB_ISOLATE_STOP_WAIT_SEC="${HAB_ISOLATE_STOP_WAIT_SEC:-15}"
-export HAB_ISOLATE_START_WAIT_SEC="${HAB_ISOLATE_START_WAIT_SEC:-90}"
-# Prefer habenchmark recover scripts that already have per-host node.env.
-export HAB_OB_START_SCRIPT="${HAB_OB_START_SCRIPT:-/data/fyx/habenchmark/oceanbase-recover.sh}"
+export DBENCH_ISOLATE_STOP_WAIT_SEC="${DBENCH_ISOLATE_STOP_WAIT_SEC:-15}"
+export DBENCH_ISOLATE_START_WAIT_SEC="${DBENCH_ISOLATE_START_WAIT_SEC:-90}"
+# Prefer dbench-harness recover scripts that already have per-host node.env.
+export DBENCH_OB_START_SCRIPT="${DBENCH_OB_START_SCRIPT:-/data/fyx/dbench-harness/oceanbase-recover.sh}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
@@ -50,7 +50,7 @@ log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "$LOG"; }
 # Influx smoke YAML may hold a stale token. Always refresh from admin-token.txt after isolate.
 fill_influx_token() {
   local yaml="$ROOT/generated/compare/tsbs-scenarios/tsbs-influxdb-smoke-1m-write.yaml"
-  hab_fill_influx_yaml_token "${yaml}"
+  dbench_fill_influx_yaml_token "${yaml}"
 }
 
 run_yaml() {
@@ -67,7 +67,7 @@ run_yaml() {
   # so every TSBS preflight failed with connection refused / timeout.
   set +e
   # Isolate chatter belongs in the smoke log (was only in nohup launch log).
-  hab_isolate_round "${base%.yaml}" 0 2>&1 | tee -a "$LOG"
+  dbench_isolate_round "${base%.yaml}" 0 2>&1 | tee -a "$LOG"
   local iso_rc=${PIPESTATUS[0]}
   set -e
   if [[ "${iso_rc}" -ne 0 ]]; then
@@ -90,14 +90,14 @@ run_yaml() {
   return "${rc}"
 }
 
-if pgrep -af 'Habench --experiment' | grep -v pgrep >/dev/null; then
-  log "ERROR: lab not exclusive — Habench experiment already running"
+if pgrep -af 'DbenchHarness --experiment' | grep -v pgrep >/dev/null; then
+  log "ERROR: lab not exclusive — DbenchHarness experiment already running"
   exit 1
 fi
-hab_lab_lock_acquire "a1-a8-full-smoke:$$" || exit 1
-trap 'hab_lab_lock_release' EXIT
+dbench_lab_lock_acquire "a1-a8-full-smoke:$$" || exit 1
+trap 'dbench_lab_lock_release' EXIT
 
-log "full smoke start profile=$HAB_CGROUP_PROFILE host_metrics=1 out=$OUT"
+log "full smoke start profile=$DBENCH_CGROUP_PROFILE host_metrics=1 out=$OUT"
 
 set +e
 bash "$ROOT/scripts/lab/run-a-matrix-smoke.sh" --no-ui

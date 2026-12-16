@@ -81,7 +81,7 @@ class BenchmarkLogSeekTest(unittest.TestCase):
             )
             import os
 
-            os.environ["HABENCH_BENCHMARK_LOG_SEEK"] = "0"
+            os.environ["DBENCH_BENCHMARK_LOG_SEEK"] = "0"
             try:
                 start_ms = (
                     datetime(2026, 12, 8, 11, 0, 0, tzinfo=mod.TZ_LOCAL).timestamp()
@@ -91,7 +91,7 @@ class BenchmarkLogSeekTest(unittest.TestCase):
                     log, start_ms, start_ms + 1000.0
                 )
             finally:
-                os.environ.pop("HABENCH_BENCHMARK_LOG_SEEK", None)
+                os.environ.pop("DBENCH_BENCHMARK_LOG_SEEK", None)
             self.assertEqual(len(series), 1)
             self.assertAlmostEqual(series[0][1], 42.5)
 

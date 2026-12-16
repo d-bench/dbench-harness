@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build canonical habench experiment evidence for dbaMode / compare export.
+"""Build canonical dbench-harness experiment evidence for dbaMode / compare export.
 
 Writes evidence.json beside report.md with:
   run_id, source_ref, benchmark_scenario, performance (TPS + statement latency),
@@ -375,7 +375,7 @@ def build_evidence(
     return {
         "schema_version": SCHEMA_VERSION,
         "exported_at": datetime.now(TZ_LOCAL).isoformat(),
-        "tool": "habench",
+        "tool": "dbench-harness",
         "run_id": exp_id,
         "source_ref": source_ref,
         "experiment_name": name,

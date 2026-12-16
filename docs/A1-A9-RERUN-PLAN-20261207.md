@@ -1,6 +1,6 @@
 # A1–A9 重跑计划（2026-12-07）
 
-新批次追加，旧批次保留。habench 的 **A1 = TPC-C wh10 · 仅 PostgreSQL / MySQL**。站点上叫 A1 的 2026-07 Sysbench 64·1h **不是**这一套，禁止写进同一个对照。
+新批次追加，旧批次保留。dbench-harness 的 **A1 = TPC-C wh10 · 仅 PostgreSQL / MySQL**。站点上叫 A1 的 2026-07 Sysbench 64·1h **不是**这一套，禁止写进同一个对照。
 
 实验室独占 75/76/77。A6 / A9 的 8h 不与其它重负载并行。
 
@@ -8,11 +8,11 @@
 
 | 项 | 本轮 |
 |----|------|
-| 规格 | **8C32G · `HAB_CGROUP_PROFILE=medium-8c32g`** |
+| 规格 | **8C32G · `DBENCH_CGROUP_PROFILE=medium-8c32g`** |
 | 节点 | PostgreSQL / MySQL **×1**；其余 **×3**。这是规格差，报告里写明，不做同资源归一 |
 | 例外 | 代码默认 A1=`small-4c16g`、A4=`large-16c64g`。本轮 **显式覆盖为 medium**。若 A9 真用 `large-16c64g`，**单独成批**，不与 A5/A6 横比 |
 | 套件内 | 线程、混合比、仓数、预热、稳态时长不变。A5（1h）不代替 A6（8h）。参数或版本一变 → 新 `run_id` |
-| 跑法 | 先 3–5 分钟冒烟，再正式。每库开跑前**默认 wipe 数据目录并重装**（`HAB_REINSTALL_DB=1`）；保留历史数据时显式 `--no-reinstall`。`--resume`；失败留原因。不要留下只有 `datadir_size`、没有 `report.md` 的空目录 |
+| 跑法 | 先 3–5 分钟冒烟，再正式。每库开跑前**默认 wipe 数据目录并重装**（`DBENCH_REINSTALL_DB=1`）；保留历史数据时显式 `--no-reinstall`。`--resume`；失败留原因。不要留下只有 `datadir_size`、没有 `report.md` 的空目录 |
 | 对照 | 套件内该进的库都 COMPLETE 且过上传门禁后才生成。缺库不出「七库对照」 |
 
 ## 上架门禁（2026-12-15 后 `check-public` 不再豁免）
@@ -61,7 +61,7 @@ A8 关系侧本轮固定 **sysbench insert-only + accountingHa**（与现有 A8 
 环境动作（沿用已验证流程，写在对应套件前，不改负载定义）：
 
 - 默认每轮 `isolate-round --reinstall`：清目标库数据目录再拉起（见 `docs/lab-bench-preflight.md` §4）。不再依赖「手 DROP bmsql_*」来避开脏表；需要沿用旧仓时才 `--no-reinstall`。
-- CockroachDB wipe 后会 `init` + `CREATE USER habench` / `GRANT admin`。驱动堆 `-Xms1g -Xmx8g`（4g 曾在 wh100 OOM；8g 本轮已跑完）。
+- CockroachDB wipe 后会 `init` + `CREATE USER dbench-harness` / `GRANT admin`。驱动堆 `-Xms1g -Xmx8g`（4g 曾在 wh100 OOM；8g 本轮已跑完）。
 - 预检 `check-bench-preflight.sh --base --profile medium-8c32g`。TiDB `max_connections=0` 本轮被 `CONTINUE_ON_ERROR` 放过；正式批要修到 ≥ 线程数，或显式记录豁免。cgroup 未装齐时不要假装已限额。
 
 对照生成后、拷站前：

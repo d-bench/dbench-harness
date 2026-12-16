@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "generated" / "compare" / "a8-ha-1h"
-REMOTE = "/data/fyx/habenchmark"
+REMOTE = "/data/fyx/dbench-harness"
 
 
 def _load_lab_env_file() -> None:
@@ -39,7 +39,7 @@ def _load_lab_env_file() -> None:
 
 def _ob_password_yaml() -> str:
     _load_lab_env_file()
-    pw = (os.environ.get("HAB_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
+    pw = (os.environ.get("DBENCH_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
     if not pw:
         return '""'
     return '"' + pw.replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -68,7 +68,7 @@ def blade_targets(
     hosts = hosts or [
         ("10.110.105.75", port),
         ("10.110.105.76", port),
-        ("10.110.105.77", port),
+        ("10.110.105.67", port),
     ]
     lines = []
     for host, p in hosts:
@@ -301,7 +301,7 @@ experiment:
 
 # socketTimeout=180: RPO COUNT(*) under sustained TSBS can exceed 30s when writers just quiesced.
 KW_CONN = """    - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=180
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=180
       driver: org.postgresql.Driver
       user: root
       password: ""
@@ -324,7 +324,7 @@ TD_CONN = """    - name: db-n1
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:TAOS-RS://10.110.105.77:6042/
+      url: jdbc:TAOS-RS://10.110.105.67:6042/
       driver: com.taosdata.jdbc.rs.RestfulDriver
       user: root
       password: taosdata
@@ -346,7 +346,7 @@ IOTDB_CONN = """    - name: db-n1
       role: standby
       failover: on-error
     - name: db-n3
-      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      url: jdbc:iotdb://10.110.105.67:6667?sql_dialect=table
       driver: org.apache.iotdb.jdbc.IoTDBDriver
       user: root
       password: root
@@ -354,7 +354,7 @@ IOTDB_CONN = """    - name: db-n1
       failover: on-error"""
 
 def ob_conn_block() -> str:
-    """OceanBase JDBC block; password from config/lab.env (HAB_OB_PASSWORD)."""
+    """OceanBase JDBC block; password from config/lab.env (DBENCH_OB_PASSWORD)."""
     pw = _ob_password_yaml()
     return f"""    - name: db-n1
       url: jdbc:mysql://10.110.105.75:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
@@ -371,7 +371,7 @@ def ob_conn_block() -> str:
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+      url: jdbc:mysql://10.110.105.67:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
       password: {pw}
@@ -394,7 +394,7 @@ TIDB_CONN = """    - name: db-n1
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:mysql://10.110.105.77:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
+      url: jdbc:mysql://10.110.105.67:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root
       password: ""
@@ -402,9 +402,9 @@ TIDB_CONN = """    - name: db-n1
       failover: on-error"""
 
 CRDB_CONN = """    - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=300
+      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.67:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=300
       driver: org.postgresql.Driver
-      user: habench
+      user: dbench-harness
       password: ""
       role: primary
       failover: on-error"""
@@ -424,7 +424,7 @@ YB_CONN = """    - name: db-n1
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:postgresql://10.110.105.77:5433/yugabyte?sslmode=disable&connectTimeout=2&socketTimeout=30
+      url: jdbc:postgresql://10.110.105.67:5433/yugabyte?sslmode=disable&connectTimeout=2&socketTimeout=30
       driver: org.postgresql.Driver
       user: yugabyte
       password: yugabyte
@@ -476,7 +476,7 @@ def main() -> None:
             hosts=[
                 ("10.110.105.75", 26267),
                 ("10.110.105.76", 26268),
-                ("10.110.105.77", 26269),
+                ("10.110.105.67", 26269),
             ],
             extra_tsbs='      user: root\n      password: ""',
         ),
@@ -491,7 +491,7 @@ def main() -> None:
             hosts=[
                 ("10.110.105.75", 26267),
                 ("10.110.105.76", 26268),
-                ("10.110.105.77", 26269),
+                ("10.110.105.67", 26269),
             ],
         ),
         "sysbench-oceanbase-ha-1h-q500.yaml": sysbench_yaml(
@@ -523,7 +523,7 @@ def main() -> None:
             hosts=[
                 ("10.110.105.75", 26367),
                 ("10.110.105.76", 26368),
-                ("10.110.105.77", 26369),
+                ("10.110.105.67", 26369),
             ],
         ),
         "sysbench-yugabyte-ha-1h-q500.yaml": sysbench_yaml(

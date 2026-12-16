@@ -1,4 +1,4 @@
-# habench Architecture
+# dbench-harness Architecture
 
 This document is the source of truth for module layout and the HA experiment
 lifecycle. Code comments that refer to `ARCHITECTURE.md` mean this file.
@@ -7,24 +7,27 @@ lifecycle. Code comments that refer to `ARCHITECTURE.md` mean this file.
 
 | Item | Value |
 |------|--------|
-| Name | habench |
-| Maven | `com.github.habench:habench` |
-| JAR | `habench.jar` |
-| Entry | `com.github.habench.Habench` |
+| Product name | **dbench-harness** (HA experiment harness，不是 benchmark) |
+| Archive site | [dbench.cn](https://dbench.cn) |
+| Former name | `habench` |
+| Maven | `cn.dbench:dbench-harness` |
+| JAR | `dbench-harness.jar` |
+| Entry | `cn.dbench.harness.DbenchHarness` |
+| Env | `DBENCH_*` |
 | License | Apache License 2.0 (see `LICENSE`, `NOTICE`, [LICENSING.md](LICENSING.md)) |
 | Runtime | JDK 11+ |
 | UI | Embedded Jetty 9 + React (webpack bundle under `ui/`) |
-| Scope | Generic JDBC HA / load tool for **single-node or multi-node** targets |
+| Scope | JDBC **harness**: orchestrate upstream workloads + optional HA fault injection for **single-node or multi-node** targets |
 
-habench owns the experiment orchestration, Sysbench/TSBS drivers, chaos, verify,
-and UI. The in-process TPC-C timed driver is one workload among several; see
-[LICENSING.md](LICENSING.md) for license notes.
+dbench-harness owns experiment orchestration, wrapped Sysbench/TSBS/TPC-C
+drivers, chaos, verify, and UI — not the load-definition authority of those
+workloads. See [LICENSING.md](LICENSING.md) for license notes.
 
 ## 2. Package map
 
 ```
-com.github.habench
-├── Habench                 # --serve / --experiment entry
+cn.dbench.harness
+├── DbenchHarness                 # --serve / --experiment entry
 ├── bench
 │   ├── spi                     # LoadDriver, LoadContext, HaQuiesceable
 │   ├── tpcc                    # Classic TPC-C + loader
@@ -48,15 +51,15 @@ Front-end sources: `src/main/ui/` (built to `src/main/ui/dist`, packaged as `ui/
 
 ## 3. Runtime modes
 
-1. **UI process** — `Habench --serve`  
+1. **UI process** — `DbenchHarness --serve`  
    Starts Jetty, metrics recorder, and can start experiments in-process via
    `/api/experiments/start` or `/api/experiments/start-yaml`.
 
-2. **CLI experiment** — `Habench --experiment <yaml>`  
-   Runs orchestration in a standalone JVM. When `HABENCH_UI_URL` points at a
+2. **CLI experiment** — `DbenchHarness --experiment <yaml>`  
+   Runs orchestration in a standalone JVM. When `DBENCH_UI_URL` points at a
    live UI, `UiIngestClient` pushes metrics and experiment state over HTTP so the
    browser can show realtime charts without sharing a JVM.
-   Optional `HABENCH_EXPERIMENT_IN_UI=1` still submits into the UI process.
+   Optional `DBENCH_EXPERIMENT_IN_UI=1` still submits into the UI process.
 
 TPC-C / Sysbench / TSBS are started as `LoadDriver`s inside an experiment.
 
@@ -73,7 +76,7 @@ TPC-C / Sysbench / TSBS are started as `LoadDriver`s inside an experiment.
 
 ### 4.2 Docker
 
-Optional sample targets: `habench-db-node1/2/3` from
+Optional sample targets: `dbench-harness-db-node1/2/3` from
 `deploy/docker/docker-compose.sample-3node.yml` (PostgreSQL on 5432–5434;
 override image via `SAMPLE_DB_IMAGE`). Product-specific clusters live under
 `deploy/docker/vendor/`. Production use is any JDBC URL you configure.
@@ -165,9 +168,9 @@ compares against `phases.degradeTpmRatio` / `recoveryTpmRatio` /
   - `GET /api/cluster/ts/query` (optional cluster proxy)
 
 UI listens on `127.0.0.1` by default. Non-loopback bind requires `--token`;
-write APIs then need Bearer / `X-Habench-Token`. Experiment YAML via
-`start-yaml` is sandboxed under `habench.run.dir` (or
-`HABENCH_EXPERIMENT_ROOT`). Remote experiment JVMs push metrics/state to
+write APIs then need Bearer / `X-DbenchHarness-Token`. Experiment YAML via
+`start-yaml` is sandboxed under `dbench.run.dir` (or
+`DBENCH_EXPERIMENT_ROOT`). Remote experiment JVMs push metrics/state to
 `/api/metrics/ingest` and `/api/experiments/ingest`.
 
 ### React UI pages

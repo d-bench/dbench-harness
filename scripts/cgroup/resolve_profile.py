@@ -2,10 +2,10 @@
 """Resolve cgroup profile for a database from config/resource-profiles.yaml.
 
 Prints shell-friendly KEY=value lines for sourcing in bash:
-  HAB_CG_UNLIMITED=0|1
-  HAB_CG_CPU_MAX=max|<quota_us>
-  HAB_CG_MEMORY_MAX=max|<bytes>
-  HAB_CG_PROFILE=<name>
+  DBENCH_CG_UNLIMITED=0|1
+  DBENCH_CG_CPU_MAX=max|<quota_us>
+  DBENCH_CG_MEMORY_MAX=max|<bytes>
+  DBENCH_CG_PROFILE=<name>
 
 CLI:
   resolve_profile.py --db kaiwudb [--profile NAME] [--cpu N] [--memory 8G]
@@ -27,11 +27,11 @@ def repo_root() -> Path:
 def default_config_path() -> Path:
     import os
 
-    env = os.environ.get("HAB_CGROUP_CONFIG", "").strip()
+    env = os.environ.get("DBENCH_CGROUP_CONFIG", "").strip()
     if env:
         return Path(env)
     here = Path(__file__).resolve().parent
-    # Deployed copy lives in /data/fyx/habench/cgroup/ next to the yaml.
+    # Deployed copy lives in /data/fyx/dbench-harness/cgroup/ next to the yaml.
     # parents[2] from that directory is /data/fyx, not the repo root.
     sibling = here / "resource-profiles.yaml"
     if sibling.is_file():
@@ -100,9 +100,9 @@ def resolve(
     if not name:
         import os
 
-        name = os.environ.get("HAB_CGROUP_PROFILE", "").strip()
+        name = os.environ.get("DBENCH_CGROUP_PROFILE", "").strip()
     if not name:
-        enabled = os.environ.get("HAB_CGROUP_ENABLED", "").strip().lower()
+        enabled = os.environ.get("DBENCH_CGROUP_ENABLED", "").strip().lower()
         if enabled in ("1", "true", "yes", "on"):
             name = "medium-16c32g"
         else:
@@ -120,10 +120,10 @@ def resolve(
     unlimited = cpu_max == "max" and mem_max == "max"
 
     return {
-        "HAB_CG_UNLIMITED": "1" if unlimited else "0",
-        "HAB_CG_CPU_MAX": cpu_max,
-        "HAB_CG_MEMORY_MAX": mem_max,
-        "HAB_CG_PROFILE": name,
+        "DBENCH_CG_UNLIMITED": "1" if unlimited else "0",
+        "DBENCH_CG_CPU_MAX": cpu_max,
+        "DBENCH_CG_MEMORY_MAX": mem_max,
+        "DBENCH_CG_PROFILE": name,
     }
 
 

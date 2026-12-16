@@ -58,7 +58,7 @@
 - `runQueries: false`（write）/ `true`（read；仅 cpu-only）
 - `chaos.enabled: false`
 - 写路径：`snapshot` + 对账（`accountingHa` / TSBS 自动 insert-HA）建议 **默认开**，便于与 A8 口径衔接
-- cgroup：`medium-8c32g`（与 A2/A5 同档）。`run-a-suite.sh` 在 `HAB_CGROUP_PROFILE` 未设置时写入该档，覆盖 A7 与 a7s34
+- cgroup：`medium-8c32g`（与 A2/A5 同档）。`run-a-suite.sh` 在 `DBENCH_CGROUP_PROFILE` 未设置时写入该档，覆盖 A7 与 a7s34
 
 ### 产物（已落地）
 

@@ -15,12 +15,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/sysbench-stress}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
 COMPARE_SCRIPT="${COMPARE_SCRIPT:-$("${ROOT}/scripts/resolve-ha-report.sh" generate_compare_report.py)}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 SUITE="32-1h"
@@ -207,8 +207,8 @@ preflight() {
     echo "ERROR: missing ${RUN_DIR}/runExperiment.sh — run: mvn -DskipTests package" >&2
     exit 1
   fi
-  if [[ ! -f "${RUN_DIR}/../habench.jar" ]]; then
-    echo "ERROR: missing habench.jar — run: mvn -DskipTests package" >&2
+  if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" ]]; then
+    echo "ERROR: missing dbench-harness.jar — run: mvn -DskipTests package" >&2
     exit 1
   fi
   if [[ ! -f "${COMPARE_SCRIPT}" ]]; then
@@ -238,7 +238,7 @@ run_one() {
   touch "${marker}"
   sleep 1
 
-  if ! hab_isolate_round "${name}" "${DRY_RUN}"; then
+  if ! dbench_isolate_round "${name}" "${DRY_RUN}"; then
     log "ERROR: isolate failed for ${name}"
     echo "${label}|${name}|FAIL|rc=1|" >>"${BATCH_DIR}/results.tsv"
     return 1

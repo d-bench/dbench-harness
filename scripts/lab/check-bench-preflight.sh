@@ -17,7 +17,7 @@
 #   ./scripts/lab/check-bench-preflight.sh --strict-cgroup # FAIL if profile mismatch / procs=0
 #
 # Env:
-#   SSH_USER / SSH_PORT / HAB_CGROUP_PROFILE / HAB_CGROUP_REMOTE_DIR
+#   SSH_USER / SSH_PORT / DBENCH_CGROUP_PROFILE / DBENCH_CGROUP_REMOTE_DIR
 #   MYSQL_* / PG_* / OB_* / YB_* / CRDB_USER (default root)
 #   MIN_DISK_GB (default 80)
 #   Secrets: config/lab.env (see config/lab.env.example)
@@ -30,12 +30,12 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 BASE_CHECK="${ROOT}/scripts/lab/check-7db-lab.sh"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 
 SSH_USER="${SSH_USER:-root}"
-SSH_PORT="${SSH_PORT:-${HAB_SSH_PORT:-2233}}"
-REMOTE_CG="${HAB_CGROUP_REMOTE_DIR:-/data/fyx/habench/cgroup}"
-PROFILE="${HAB_CGROUP_PROFILE:-}"
+SSH_PORT="${SSH_PORT:-${DBENCH_SSH_PORT:-2233}}"
+REMOTE_CG="${DBENCH_CGROUP_REMOTE_DIR:-/data/fyx/dbench-harness/cgroup}"
+PROFILE="${DBENCH_CGROUP_PROFILE:-}"
 MIN_DISK_GB="${MIN_DISK_GB:-80}"
 SUT_THREADS_HINT="${SUT_THREADS_HINT:-80}"
 
@@ -43,7 +43,7 @@ DO_BASE=0
 STRICT_CGROUP=0
 ONLY_DBS=""
 
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
+HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
 H75="10.110.105.75"
 
 MYSQL_USER="${MYSQL_USER:-root}"
@@ -51,7 +51,7 @@ MYSQL_PASS="${MYSQL_PASS:-root}"
 PG_USER="${PG_USER:-postgres}"
 PG_PASS="${PG_PASS:-postgres}"
 OB_USER="${OB_USER:-root@sys}"
-OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
+OB_PASS="${OB_PASS:-${DBENCH_OB_PASSWORD:-}}"
 YB_USER="${YB_USER:-yugabyte}"
 YB_PASS="${YB_PASS:-yugabyte}"
 CRDB_USER="${CRDB_USER:-root}"
@@ -141,7 +141,7 @@ check_ssh_metrics() {
     return 1
   fi
   set +e
-  out=$(ssh_run "${host}" 'tmpdir=$(mktemp -d /tmp/habench-preflight.XXXXXX) && echo test >"$tmpdir/probe" && rm -rf "$tmpdir" && echo ok' 2>&1)
+  out=$(ssh_run "${host}" 'tmpdir=$(mktemp -d /tmp/dbench-harness-preflight.XXXXXX) && echo test >"$tmpdir/probe" && rm -rf "$tmpdir" && echo ok' 2>&1)
   set -e
   if [[ "${out}" == *ok* ]]; then
     pass "ssh/metrics  ${host} writable (/tmp probe)"
@@ -213,9 +213,9 @@ check_cgroup_db() {
   for host in "${hosts[@]}"; do
     set +e
     state=$(ssh_run "${host}" "
-      leaf='${REMOTE_CG%/}/../sys/fs/cgroup/habench/${db}'
+      leaf='${REMOTE_CG%/}/../sys/fs/cgroup/dbench/${db}'
       # deployed tree uses system cgroup; prefer standard leaf
-      for p in /sys/fs/cgroup/habench/${db} /sys/fs/cgroup/habench/${db}.scope; do
+      for p in /sys/fs/cgroup/dbench/${db} /sys/fs/cgroup/dbench/${db}.scope; do
         if [[ -d \"\$p\" ]]; then leaf=\"\$p\"; break; fi
       done
       if [[ ! -d \"\$leaf\" ]]; then echo MISSING; exit 0; fi

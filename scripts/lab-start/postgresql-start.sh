@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=_common.sh
 . "$ROOT/_common.sh"
 
-SERVICE="${HAB_PG_SERVICE:-postgresql}"
+SERVICE="${DBENCH_PG_SERVICE:-postgresql}"
 
 lab_start_db_start postgresql -- systemctl start "$SERVICE"
 lab_start_db_reattach postgresql

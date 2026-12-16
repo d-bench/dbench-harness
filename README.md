@@ -1,24 +1,30 @@
-# habench
+# dbench-harness
 
-JDBC 数据库的 **多场景发压 + HA 校验** 工具：用 YAML 编排持续负载（及可选故障注入），
-从压力端采集吞吐/错误/RTO/RPO，并通过嵌入式 UI 与结果落盘做报告。
+**HA experiment harness，不是 benchmark。**
 
-面向自动化测试：同一套引擎覆盖联通冒烟、稳态压测与高可用故障场景；目标库走标准
-JDBC，默认可对接 PostgreSQL，也可换驱动指向其他产品。
+用 YAML 编排标准/类标准负载（TPC-C、Sysbench 类 OLTP、TSBS）与可选故障注入，
+从压力端采集吞吐 / 错误 / RTO / RPO，并通过嵌入式 UI 与结果落盘做报告。
+负载语义归上游工具与规范；本仓库只负责执行条件、编排、监控与 HA 校验。
 
 | | |
 |--|--|
-| 坐标 | `com.github.habench:habench` |
-| 产物 | `habench.jar`（`target/run/` 下脚本可直接跑） |
+| **工具** | **dbench-harness**（本仓库；曾用名 `habench`） |
+| **站点** | **[dbench.cn](https://dbench.cn)** — 可核验实验档案与多库对照归档 |
+| 坐标 | `cn.dbench:dbench-harness` |
+| 产物 | `dbench-harness.jar`（`target/run/` 下脚本可直接跑） |
+| 入口 | `cn.dbench.harness.DbenchHarness` |
+| 环境变量 | `DBENCH_*`（实验室短变量原 `HAB_*` 现亦为 `DBENCH_*`） |
 | 许可 | 平台代码 [Apache-2.0](LICENSE)；内嵌 TPC-C 驱动含 **GPLv2** 历史代码 — **与专有产品合包前须单独法务评估**，见 [LICENSING](docs/LICENSING.md) |
 | 发布 | 打 `v*` 标签触发 Release 构建，见 [RELEASING](docs/RELEASING.md) |
-| 公开对照 | 实验室矩阵报告与多库对照归档见 **[dbench.cn](https://dbench.cn)**（本仓库是发压/HA 引擎；站点是可核验实验档案） |
+
+面向自动化测试：同一套引擎覆盖联通冒烟、稳态压测与高可用故障场景；目标库走标准
+JDBC，默认可对接 PostgreSQL，也可换驱动指向其他产品。
 
 ## 能做什么
 
 | 方向 | 说明 |
 |------|------|
-| 多场景发压 | TPC-C / Sysbench 类 OLTP / TSBS 时序写入；YAML 或 UI 选场景启动 |
+| 多场景发压 | 封装 TPC-C / Sysbench 类 OLTP / TSBS 时序写入；YAML 或 UI 选场景启动（不重新定义负载口径） |
 | 拓扑 | 单节点或多节点 `connections[]`（failover / round-robin / random） |
 | 故障（可选） | Docker 停容器、ChaosBlade、自定义命令，或 noop |
 | 压力端校验与报告 | 快照 / insert accounting、TPS 恢复测 RTO；UI 实时曲线 + 磁盘结果 |
@@ -53,7 +59,7 @@ Requirements: **JDK 11+**, **Maven 3**, **Node.js / npm**.
 
 Faster Java-only rebuild: `mvn -Dskip.ui=true package`
 
-Output: `target/habench.jar`, `target/lib/`, `target/run/`.
+Output: `target/dbench-harness.jar`, `target/lib/`, `target/run/`.
 
 See [docs/BUILDING.md](docs/BUILDING.md).
 
@@ -84,20 +90,20 @@ Optional multi-DB lab matrices: [scripts/lab/](scripts/lab/).
 ./target/run/runExperiment.sh profiles/experiment-tpcc-ha.example.yaml
 
 # Legacy: force experiment into the UI JVM
-HABENCH_EXPERIMENT_IN_UI=1 ./target/run/runExperiment.sh profiles/...
+DBENCH_EXPERIMENT_IN_UI=1 ./target/run/runExperiment.sh profiles/...
 ```
 
 YAML for `start-yaml` (IN_UI mode) must live under `target/run/` (sandbox). Non-loopback UI
-write/ingest APIs need `HABENCH_UI_TOKEN` / `--token` (Bearer header).
+write/ingest APIs need `DBENCH_UI_TOKEN` / `--token` (Bearer header).
 
 ### Entry point
 
 ```bash
-java -cp target/habench.jar:target/lib/* \
-  com.github.habench.Habench --serve [--port 8080] [--bind 127.0.0.1] [--token SECRET]
+java -cp target/dbench-harness.jar:target/lib/* \
+  cn.dbench.harness.DbenchHarness --serve [--port 8080] [--bind 127.0.0.1] [--token SECRET]
 
-java -cp target/habench.jar:target/lib/* \
-  com.github.habench.Habench --experiment path/to/experiment.yaml
+java -cp target/dbench-harness.jar:target/lib/* \
+  cn.dbench.harness.DbenchHarness --experiment path/to/experiment.yaml
 ```
 
 ## Example profiles
@@ -125,9 +131,11 @@ JDBC props examples: `props.postgresql.local.example`, `props.cluster.local.exam
 | [docs/TimedDriver.md](docs/TimedDriver.md) | TPC-C timed driver internals |
 | [docs/LICENSING.md](docs/LICENSING.md) | Apache 2.0 + TPC-C GPLv2; commercial packaging notes |
 | [docs/RELEASING.md](docs/RELEASING.md) | Tag / Release checklist |
+| [docs/MIGRATION-FROM-HABENCH.md](docs/MIGRATION-FROM-HABENCH.md) | habench → dbench-harness cutover |
 
-**habench** is an HA / multi-workload validation platform (YAML experiment
-orchestration, Sysbench/TSBS drivers, chaos, verify, Jetty+React UI). Historical
+**dbench-harness** is an HA experiment harness (YAML orchestration, wrapped
+Sysbench/TSBS/TPC-C drivers, chaos, verify, Jetty+React UI) — not a load
+benchmark standard. Public archives: [dbench.cn](https://dbench.cn). Historical
 Flask install notes (unrelated to the current UI) live under
 [docs/archive/upstream-flask](docs/archive/upstream-flask/). Licensing notes:
 [docs/LICENSING.md](docs/LICENSING.md).

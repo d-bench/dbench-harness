@@ -1,4 +1,4 @@
-# habench laboratory gate — JDBC target DBs (NOT for published perf reports).
+# dbench-harness laboratory gate — JDBC target DBs (NOT for published perf reports).
 #
 # Purpose: multi-vendor connectivity + short noop experiments so ci-gate / L2 smoke
 # can verify drivers and experiment YAML against real endpoints.
@@ -19,12 +19,12 @@
 # KaiwuDB is NOT in this compose (heavy / lab-specific). Point GATE_KAIWUDB_JDBC
 # at an existing cluster, or skip that check.
 
-name: habench-gate
+name: dbench-harness-gate
 
 services:
   gate-postgres:
     image: postgres:16
-    container_name: habench-gate-postgres
+    container_name: dbench-harness-gate-postgres
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -41,7 +41,7 @@ services:
 
   gate-mysql:
     image: mysql:8.0
-    container_name: habench-gate-mysql
+    container_name: dbench-harness-gate-mysql
     command:
       - --default-authentication-plugin=mysql_native_password
       - --character-set-server=utf8mb4
@@ -62,7 +62,7 @@ services:
 
   gate-tdengine:
     image: tdengine/tdengine:3.3.2.0
-    container_name: habench-gate-tdengine
+    container_name: dbench-harness-gate-tdengine
     environment:
       TAOS_FQDN: gate-tdengine
     ports:
@@ -80,7 +80,7 @@ services:
   gate-tidb:
     profiles: ["tidb"]
     image: pingcap/tidb:v7.5.1
-    container_name: habench-gate-tidb
+    container_name: dbench-harness-gate-tidb
     command: ["--store=unistore", "--path=/tmp/tidb", "-P", "4000"]
     ports:
       - "14000:4000"
@@ -98,7 +98,7 @@ services:
   gate-oceanbase:
     profiles: ["oceanbase"]
     image: oceanbase/oceanbase-ce:4.2.1-lts
-    container_name: habench-gate-oceanbase
+    container_name: dbench-harness-gate-oceanbase
     environment:
       MODE: mini
       OB_ROOT_PASSWORD: root

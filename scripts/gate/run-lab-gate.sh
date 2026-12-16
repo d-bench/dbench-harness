@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run habench gates against the laboratory runner + optional live targets.
+# Run dbench-harness gates against the laboratory runner + optional live targets.
 #
 # Modes:
 #   default           — ./scripts/ci-gate.sh (no live DB; L0 + HA/RPO unit + package)

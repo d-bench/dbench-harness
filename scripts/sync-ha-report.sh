@@ -9,7 +9,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="${ROOT}/scripts/ha-report"
-DST="${ROOT}/.cursor/skills/habench-ha-report/scripts"
+DST="${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts"
 CHECK=0
 CHECK_CANONICAL=0
 

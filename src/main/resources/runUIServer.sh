@@ -7,13 +7,13 @@ REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 if [[ -f "${REPO_ROOT}/scripts/check-java.sh" ]]; then
     # shellcheck source=/dev/null
     . "${REPO_ROOT}/scripts/check-java.sh"
-    hab_require_java 11 || exit 1
+    dbench_require_java 11 || exit 1
 fi
-JAVA_BIN="${HAB_JAVA:-java}"
+JAVA_BIN="${DBENCH_JAVA:-java}"
 
 PORT=8080
-BIND="${HABENCH_BIND:-127.0.0.1}"
-TOKEN="${HABENCH_UI_TOKEN:-}"
+BIND="${DBENCH_BIND:-127.0.0.1}"
+TOKEN="${DBENCH_UI_TOKEN:-}"
 while [ $# -gt 0 ] ; do
     case "$1" in
         --port)
@@ -37,12 +37,12 @@ done
 
 setCP() {
     # Do not prepend ./ — stray .class files under target/run break inner classes.
-    export myCP="../habench.jar:../lib/*"
+    export myCP="../dbench-harness.jar:../lib/*"
 }
 
 setCP || exit 1
 
-JAR="../habench.jar"
+JAR="../dbench-harness.jar"
 if [ ! -f "${JAR}" ] ; then
     echo "ERROR: missing ${JAR} — run './scripts/build.sh' or 'mvn package' from project root first" >&2
     exit 1
@@ -55,7 +55,7 @@ echo "Default bind is loopback-only. Non-loopback bind requires --token."
 echo "Realtime metrics: keep this process up, then ./runExperiment.sh <yaml>."
 echo "After rebuild you MUST restart this process."
 
-STAMP="${SCRIPT_DIR}/.habench-ui-jar.mtime"
+STAMP="${SCRIPT_DIR}/.dbench-harness-ui-jar.mtime"
 if [ -f "${STAMP}" ]; then
     PREV="$(cat "${STAMP}" 2>/dev/null || true)"
     CUR="$(stat -c '%Y' "${JAR}" 2>/dev/null || date -r "${JAR}" '+%s')"
@@ -83,5 +83,5 @@ if [ -n "${TOKEN}" ]; then
     EXTRA_ARGS+=(--token "${TOKEN}")
 fi
 
-exec "${JAVA_BIN}" -Dhabench.run.dir="${SCRIPT_DIR}" -cp "$myCP" \
-    com.github.habench.Habench "${EXTRA_ARGS[@]}"
+exec "${JAVA_BIN}" -Ddbench.run.dir="${SCRIPT_DIR}" -cp "$myCP" \
+    cn.dbench.harness.DbenchHarness "${EXTRA_ARGS[@]}"

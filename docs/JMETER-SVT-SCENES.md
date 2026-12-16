@@ -1,6 +1,6 @@
 # JMeter SVT 行业场景（kwjdbc-svt）
 
-habench 将五个行业时序场景作为一等公民 `driver.type`：
+dbench-harness 将五个行业时序场景作为一等公民 `driver.type`：
 
 `shig` · `baoguang` · `digital_ent` · `pipec` · `sgcc`
 
@@ -40,7 +40,7 @@ cd target/run
 
 ## 多节点 JDBC
 
-连接池在 JMeter 进程内；多主机依赖 KaiwuDB JDBC URL 写法，通过 `connections` 或 `driver.jmeter.props` 的 `-J` 覆盖传入（不做 habench 侧 `JdbcFailoverAware`）。
+连接池在 JMeter 进程内；多主机依赖 KaiwuDB JDBC URL 写法，通过 `connections` 或 `driver.jmeter.props` 的 `-J` 覆盖传入（不做 dbench-harness 侧 `JdbcFailoverAware`）。
 
 ## 结果目录
 

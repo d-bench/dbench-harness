@@ -10,8 +10,8 @@
 services:
   node1:
     image: ${SAMPLE_DB_IMAGE:-postgres:16}
-    container_name: habench-db-node1
-    hostname: habench-db-node1
+    container_name: dbench-harness-db-node1
+    hostname: dbench-harness-db-node1
     networks: [db-net]
     ports:
       - "5432:5432"
@@ -20,7 +20,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     volumes:
-      - habench-db-node1-data:/var/lib/postgresql/data
+      - dbench-harness-db-node1-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
@@ -29,8 +29,8 @@ services:
 
   node2:
     image: ${SAMPLE_DB_IMAGE:-postgres:16}
-    container_name: habench-db-node2
-    hostname: habench-db-node2
+    container_name: dbench-harness-db-node2
+    hostname: dbench-harness-db-node2
     networks: [db-net]
     depends_on: [node1]
     ports:
@@ -40,7 +40,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     volumes:
-      - habench-db-node2-data:/var/lib/postgresql/data
+      - dbench-harness-db-node2-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
@@ -49,8 +49,8 @@ services:
 
   node3:
     image: ${SAMPLE_DB_IMAGE:-postgres:16}
-    container_name: habench-db-node3
-    hostname: habench-db-node3
+    container_name: dbench-harness-db-node3
+    hostname: dbench-harness-db-node3
     networks: [db-net]
     depends_on: [node1]
     ports:
@@ -60,7 +60,7 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
     volumes:
-      - habench-db-node3-data:/var/lib/postgresql/data
+      - dbench-harness-db-node3-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
@@ -72,6 +72,6 @@ networks:
     driver: bridge
 
 volumes:
-  habench-db-node1-data:
-  habench-db-node2-data:
-  habench-db-node3-data:
+  dbench-harness-db-node1-data:
+  dbench-harness-db-node2-data:
+  dbench-harness-db-node3-data:

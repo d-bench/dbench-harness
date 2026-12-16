@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Follow-up queue (latest bench norms):
 #   1) A2 Yugabyte wh10 resume → refresh compare-a-a2 (7 OK)
-#   2) A4 CockroachDB wh100 resume (wipe+habench, -Xmx8g) → 7/7 then compare/gate
+#   2) A4 CockroachDB wh100 resume (wipe+dbench-harness, -Xmx8g) → 7/7 then compare/gate
 #   3) Phase2 durability short-window · IoTDB + TDengine · node-process · 1 inject each
 #   4) A6 sysbench 64×8h · 7 DBs
 #
-# Norms: HAB_SSH_PORT=2233 · check-bench-preflight --base · --require-report-gate ·
+# Norms: DBENCH_SSH_PORT=2233 · check-bench-preflight --base · --require-report-gate ·
 #        data_paths/host via suite · CONTINUE_ON_ERROR · no parallel suites ·
 #        A4 incomplete → do NOT publish as full seven-DB shelf · fault_type: node-process
 #
@@ -27,19 +27,19 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 export START_UI="${START_UI:-1}"
 # Driver heap: A4 CRDB previously OOM'd at 4g
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
 
-A2_RESUME_BATCH="${HAB_A2_RESUME_BATCH:-$ROOT/generated/batch/a-a2-20261203-093758}"
-A4_RESUME_BATCH="${HAB_A4_RESUME_BATCH:-$ROOT/generated/batch/a-a4-20261202-095707}"
+A2_RESUME_BATCH="${DBENCH_A2_RESUME_BATCH:-$ROOT/generated/batch/a-a2-20261203-093758}"
+A4_RESUME_BATCH="${DBENCH_A4_RESUME_BATCH:-$ROOT/generated/batch/a-a4-20261202-095707}"
 # Prefer newer incomplete A4 resume batch if present
 if [[ -f "$ROOT/generated/batch/a-a4-20261203-002842/results.tsv" ]]; then
-  A4_RESUME_BATCH="${HAB_A4_RESUME_BATCH:-$ROOT/generated/batch/a-a4-20261203-002842}"
+  A4_RESUME_BATCH="${DBENCH_A4_RESUME_BATCH:-$ROOT/generated/batch/a-a4-20261203-002842}"
 fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -78,7 +78,7 @@ log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "$MASTER_LOG"; }
 
 echo "$MASTER_LOG" >"$LOG_DIR/followup-1-4.latest-log"
 echo "$$" >"$LOG_DIR/followup-1-4.pid"
-log "followup-1-4 start from=$FROM skip_a6=$SKIP_A6 dry_run=$DRY_RUN java_opts=$HABENCH_JAVA_OPTS"
+log "followup-1-4 start from=$FROM skip_a6=$SKIP_A6 dry_run=$DRY_RUN java_opts=$DBENCH_JAVA_OPTS"
 log "a2_resume=$A2_RESUME_BATCH a4_resume=$A4_RESUME_BATCH state=$STATE_DIR"
 
 suite_extra_args() {
@@ -117,8 +117,8 @@ run_bench_preflight() {
   local rc=${PIPESTATUS[0]}
   set -e
   if [[ "$rc" -ne 0 ]]; then
-    log "WARN: preflight rc=$rc (continue; formal gate soft unless HAB_PREFLIGHT_HARD=1)"
-    if [[ "${HAB_PREFLIGHT_HARD:-0}" == "1" ]]; then
+    log "WARN: preflight rc=$rc (continue; formal gate soft unless DBENCH_PREFLIGHT_HARD=1)"
+    if [[ "${DBENCH_PREFLIGHT_HARD:-0}" == "1" ]]; then
       return "$rc"
     fi
   fi
@@ -148,7 +148,7 @@ drop_yb_bmsql() {
 
 step1_a2_yb() {
   log "==== STEP1 A2 Yugabyte wh10 resume ===="
-  export HAB_CGROUP_PROFILE=medium-8c32g
+  export DBENCH_CGROUP_PROFILE=medium-8c32g
   run_bench_preflight medium-8c32g yugabyte
   drop_yb_bmsql
   local extra=()
@@ -178,25 +178,25 @@ step1_a2_yb() {
 }
 
 crdb_wipe_reinit() {
-  log "==== CRDB wipe+init (license + habench) ===="
+  log "==== CRDB wipe+init (license + dbench-harness) ===="
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "DRY: wipe CRDB"
     return 0
   fi
   local h
   for h in 75 76 77; do
-    ssh -o BatchMode=yes -o ConnectTimeout=20 -p "$HAB_SSH_PORT" "root@10.110.105.$h" \
+    ssh -o BatchMode=yes -o ConnectTimeout=20 -p "$DBENCH_SSH_PORT" "root@10.110.105.$h" \
       'pkill -9 -x cockroach || true; sleep 1; pgrep -a cockroach || echo cockroach-down' \
       | tee -a "$MASTER_LOG" || true
   done
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data1; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data1; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data1'
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.76 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.76 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data2; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data2; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data2'
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.77 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.67 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data3; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data3; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data3'
   for h in 75 76 77; do
-    ssh -o BatchMode=yes -p "$HAB_SSH_PORT" "root@10.110.105.$h" \
+    ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" "root@10.110.105.$h" \
       'timeout 45 bash /data/fyx/cockroachdb/start.sh >/tmp/crdb-start-followup.log 2>&1; echo rc=$?; pgrep -a cockroach | head -1' \
       | tee -a "$MASTER_LOG"
   done
@@ -205,31 +205,31 @@ crdb_wipe_reinit() {
     ok=0
     timeout 1 bash -c 'echo >/dev/tcp/10.110.105.75/26367' 2>/dev/null && ok=$((ok + 1)) || true
     timeout 1 bash -c 'echo >/dev/tcp/10.110.105.76/26368' 2>/dev/null && ok=$((ok + 1)) || true
-    timeout 1 bash -c 'echo >/dev/tcp/10.110.105.77/26369' 2>/dev/null && ok=$((ok + 1)) || true
+    timeout 1 bash -c 'echo >/dev/tcp/10.110.105.67/26369' 2>/dev/null && ok=$((ok + 1)) || true
     log "CRDB ports up: $ok/3 (try $i)"
     [[ "$ok" -eq 3 ]] && break
     sleep 2
   done
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'cd /data/fyx/cockroachdb && ./cockroach init --insecure --host=10.110.105.75:26367' \
     | tee -a "$MASTER_LOG" || true
   sleep 4
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'cd /data/fyx/cockroachdb && ./cockroach sql --insecure --host=10.110.105.75:26367 -e "
-CREATE USER IF NOT EXISTS habench;
-GRANT admin TO habench;
+CREATE USER IF NOT EXISTS dbench-harness;
+GRANT admin TO dbench-harness;
 SHOW USERS;
-"' | tee -a "$MASTER_LOG" | tee "$STATE_DIR/crdb-habench.txt"
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
-    'cd /data/fyx/cockroachdb && ./cockroach sql --insecure --host=10.110.105.75:26367 --user=habench -e "SELECT 1 AS habench_ok;"' \
+"' | tee -a "$MASTER_LOG" | tee "$STATE_DIR/crdb-dbench-harness.txt"
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
+    'cd /data/fyx/cockroachdb && ./cockroach sql --insecure --host=10.110.105.75:26367 --user=dbench-harness -e "SELECT 1 AS dbench-harness_ok;"' \
     | tee -a "$MASTER_LOG"
   log "CRDB wipe+init done"
 }
 
 step2_a4_crdb() {
   log "==== STEP2 A4 CockroachDB wh100 resume ===="
-  export HAB_CGROUP_PROFILE=large-16c64g
-  export HAB_RESUME_SKIP_FAILED=0
+  export DBENCH_CGROUP_PROFILE=large-16c64g
+  export DBENCH_RESUME_SKIP_FAILED=0
   crdb_wipe_reinit
   run_bench_preflight large-16c64g cockroachdb
   local extra=()
@@ -355,7 +355,7 @@ run_one_phase2() {
 
 step3_phase2() {
   log "==== STEP3 Phase2 durability short (IoTDB + TDengine) ===="
-  export HAB_CGROUP_PROFILE=medium-8c32g
+  export DBENCH_CGROUP_PROFILE=medium-8c32g
   : >"$STATE_DIR/phase2-results.tsv"
   run_one_phase2 iotdb "$ROOT/generated/compare/a8-ha-1h/tsbs-iotdb-ha-1h.yaml"
   run_one_phase2 tdengine "$ROOT/generated/compare/a8-ha-1h/tsbs-tdengine-ha-1h.yaml"
@@ -368,7 +368,7 @@ step4_a6() {
     return 0
   fi
   log "==== STEP4 A6 sysbench 64×8h · 7 DBs ===="
-  export HAB_CGROUP_PROFILE=medium-8c32g
+  export DBENCH_CGROUP_PROFILE=medium-8c32g
   run_bench_preflight medium-8c32g postgresql mysql tidb kaiwudb oceanbase cockroachdb yugabyte
   local extra=()
   suite_extra_args extra

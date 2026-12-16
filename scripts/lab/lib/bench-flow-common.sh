@@ -9,71 +9,71 @@
 #   - Suite completeness helpers
 #
 # Env:
-#   HAB_LAB_LOCK_FILE   default /tmp/habench-lab.lock
-#   HAB_LAB_LOCK_HOLDER optional label written into lock file
+#   DBENCH_LAB_LOCK_FILE   default /tmp/dbench-harness-lab.lock
+#   DBENCH_LAB_LOCK_HOLDER optional label written into lock file
 
-hab_flow_stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
-hab_flow_log() { printf '[%s] %s\n' "$(hab_flow_stamp)" "$*"; }
+dbench_flow_stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
+dbench_flow_log() { printf '[%s] %s\n' "$(dbench_flow_stamp)" "$*"; }
 
-HAB_LAB_LOCK_FILE="${HAB_LAB_LOCK_FILE:-/tmp/habench-lab.lock}"
+DBENCH_LAB_LOCK_FILE="${DBENCH_LAB_LOCK_FILE:-/tmp/dbench-harness-lab.lock}"
 
-hab_lab_lock_acquire() {
-  local holder="${1:-habench-$$}"
+dbench_lab_lock_acquire() {
+  local holder="${1:-dbench-harness-$$}"
   local fd=9
-  eval "exec ${fd}>\"${HAB_LAB_LOCK_FILE}\""
+  eval "exec ${fd}>\"${DBENCH_LAB_LOCK_FILE}\""
   if ! flock -n "${fd}"; then
     local other
-    other="$(head -1 "${HAB_LAB_LOCK_FILE}" 2>/dev/null || echo unknown)"
-    hab_flow_log "ERROR: lab lock busy (${HAB_LAB_LOCK_FILE}); holder=${other}"
+    other="$(head -1 "${DBENCH_LAB_LOCK_FILE}" 2>/dev/null || echo unknown)"
+    dbench_flow_log "ERROR: lab lock busy (${DBENCH_LAB_LOCK_FILE}); holder=${other}"
     return 1
   fi
   printf '%s\npid=%s\nhost=%s\nstarted=%s\n' \
-    "${holder}" "$$" "$(hostname 2>/dev/null || echo ?)" "$(hab_flow_stamp)" \
-    >"${HAB_LAB_LOCK_FILE}"
-  hab_flow_log "lab lock acquired: ${HAB_LAB_LOCK_FILE} (${holder})"
+    "${holder}" "$$" "$(hostname 2>/dev/null || echo ?)" "$(dbench_flow_stamp)" \
+    >"${DBENCH_LAB_LOCK_FILE}"
+  dbench_flow_log "lab lock acquired: ${DBENCH_LAB_LOCK_FILE} (${holder})"
   # Keep fd open for duration of process; unlock on EXIT via trap in caller.
-  export HAB_LAB_LOCK_FD="${fd}"
+  export DBENCH_LAB_LOCK_FD="${fd}"
   return 0
 }
 
-hab_lab_lock_release() {
-  local fd="${HAB_LAB_LOCK_FD:-}"
+dbench_lab_lock_release() {
+  local fd="${DBENCH_LAB_LOCK_FD:-}"
   if [[ -n "${fd}" ]]; then
     eval "exec ${fd}>&-" || true
-    unset HAB_LAB_LOCK_FD
+    unset DBENCH_LAB_LOCK_FD
   fi
   # Best-effort remove empty/stale content (flock released when fd closed).
-  hab_flow_log "lab lock released: ${HAB_LAB_LOCK_FILE}"
+  dbench_flow_log "lab lock released: ${DBENCH_LAB_LOCK_FILE}"
 }
 
 # Run check-bench-preflight.sh. Args passed through.
-# Usage: hab_bench_preflight [--base] [--profile NAME] ...
-hab_bench_preflight() {
-  local root="${HAB_FLOW_ROOT:-}"
+# Usage: dbench_bench_preflight [--base] [--profile NAME] ...
+dbench_bench_preflight() {
+  local root="${DBENCH_FLOW_ROOT:-}"
   local script
   if [[ -z "${root}" ]]; then
     root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
   fi
   script="${root}/scripts/lab/check-bench-preflight.sh"
   if [[ ! -x "${script}" ]]; then
-    hab_flow_log "ERROR: missing ${script}"
+    dbench_flow_log "ERROR: missing ${script}"
     return 1
   fi
-  hab_flow_log "preflight: ${script} $*"
+  dbench_flow_log "preflight: ${script} $*"
   bash "${script}" "$@"
 }
 
 # L2-lite gate for a single report directory. Returns 0 if pass.
 # Checks: report.md, tps_series.json non-empty, datadir_size.json present (soft unless STRICT).
-hab_report_l2_lite() {
+dbench_report_l2_lite() {
   local report="$1"
   local name="${2:-}"
-  local strict="${3:-${HAB_REQUIRE_REPORT_GATE:-0}}"
+  local strict="${3:-${DBENCH_REQUIRE_REPORT_GATE:-0}}"
   local missing=()
   local soft=()
 
   [[ -d "${report}" ]] || {
-    hab_flow_log "REPORT GATE FAIL ${name}: missing dir ${report}"
+    dbench_flow_log "REPORT GATE FAIL ${name}: missing dir ${report}"
     return 1
   }
   [[ -f "${report}/report.md" ]] || missing+=("report.md")
@@ -213,23 +213,23 @@ PY
   fi
 
   if [[ "${#missing[@]}" -gt 0 ]]; then
-    hab_flow_log "REPORT GATE FAIL ${name}: missing ${missing[*]}"
+    dbench_flow_log "REPORT GATE FAIL ${name}: missing ${missing[*]}"
     return 1
   fi
   if [[ "${#soft[@]}" -gt 0 ]]; then
     if [[ "${strict}" == "1" || "${strict}" == "true" ]]; then
-      hab_flow_log "REPORT GATE FAIL ${name}: soft→strict ${soft[*]}"
+      dbench_flow_log "REPORT GATE FAIL ${name}: soft→strict ${soft[*]}"
       return 1
     fi
-    hab_flow_log "REPORT GATE WARN ${name}: ${soft[*]}"
+    dbench_flow_log "REPORT GATE WARN ${name}: ${soft[*]}"
   else
-    hab_flow_log "REPORT GATE OK ${name}"
+    dbench_flow_log "REPORT GATE OK ${name}"
   fi
   return 0
 }
 
 # Count expected vs OK rows in results.tsv. Echoes: expected ok fail other
-hab_suite_results_stats() {
+dbench_suite_results_stats() {
   local tsv="$1"
   local expected="$2"
   local ok=0 fail=0 other=0
@@ -249,7 +249,7 @@ hab_suite_results_stats() {
 }
 
 # Map an experiment yaml basename to the lab database id.
-hab_job_db_id() {
+dbench_job_db_id() {
   local name="$1"
   case "$name" in
     *postgresql*) printf '%s\n' postgresql ;;
@@ -268,8 +268,8 @@ hab_job_db_id() {
 
 # After Influx wipe+ensure-up, admin-token.txt is rotated. Experiment YAML must
 # carry the new bearer in password: "..." or Java preflight gets HTTP 401.
-# Usage: hab_fill_influx_yaml_token /path/to/experiment.yaml
-hab_fill_influx_yaml_token() {
+# Usage: dbench_fill_influx_yaml_token /path/to/experiment.yaml
+dbench_fill_influx_yaml_token() {
   local yaml="${1:-}"
   local token_file="${INFLUX_TOKEN_FILE:-/data/fyx/ssd/influxdb-data/admin-token.txt}"
   [[ -n "${yaml}" && -f "${yaml}" && -f "${token_file}" ]] || return 0
@@ -314,29 +314,29 @@ PY
 
 # Stop other lab databases and start this round's database.
 # dry=1 prints the plan and does not SSH.
-# HAB_REINSTALL_DB default 1: wipe target data dirs + re-bootstrap before ensure-up.
-hab_isolate_round() {
+# DBENCH_REINSTALL_DB default 1: wipe target data dirs + re-bootstrap before ensure-up.
+dbench_isolate_round() {
   local name="$1"
   local dry="${2:-0}"
-  case "${HAB_ISOLATE_DB:-1}" in
+  case "${DBENCH_ISOLATE_DB:-1}" in
     0|false|FALSE|no|NO) return 0 ;;
   esac
-  local root="${HAB_FLOW_ROOT:-}"
+  local root="${DBENCH_FLOW_ROOT:-}"
   if [[ -z "${root}" ]]; then
     root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
   fi
   local db
   local extra=()
-  db="$(hab_job_db_id "${name}")"
+  db="$(dbench_job_db_id "${name}")"
   if [[ -z "${db}" ]]; then
-    hab_flow_log "ERROR: cannot map ${name} to a database id for isolation"
+    dbench_flow_log "ERROR: cannot map ${name} to a database id for isolation"
     return 2
   fi
-  case "${HAB_REINSTALL_DB:-1}" in
+  case "${DBENCH_REINSTALL_DB:-1}" in
     0|false|FALSE|no|NO) extra+=(--no-reinstall) ;;
     *) extra+=(--reinstall) ;;
   esac
-  hab_flow_log "isolate round db=${db} reinstall=${HAB_REINSTALL_DB:-1}"
+  dbench_flow_log "isolate round db=${db} reinstall=${DBENCH_REINSTALL_DB:-1}"
   if [[ "${dry}" == "1" ]]; then
     bash "${root}/scripts/lab/isolate-round-db.sh" --db "${db}" --dry-run "${extra[@]}"
   else
@@ -346,11 +346,11 @@ hab_isolate_round() {
 
 # One suite → cgroup profile table. Per node, not summed across 75/76/77.
 # A1–A6 are exported by run-a-matrix-all.sh. A7 / a7s34 / a8 are exported by
-# run-a-suite.sh when HAB_CGROUP_PROFILE is unset.
-# Override all suites (A1–A8 campaign): HAB_CGROUP_PROFILE_FORCE=medium-8c32g
-hab_suite_cgroup_profile() {
-  if [[ -n "${HAB_CGROUP_PROFILE_FORCE:-}" ]]; then
-    printf '%s' "${HAB_CGROUP_PROFILE_FORCE}"
+# run-a-suite.sh when DBENCH_CGROUP_PROFILE is unset.
+# Override all suites (A1–A8 campaign): DBENCH_CGROUP_PROFILE_FORCE=medium-8c32g
+dbench_suite_cgroup_profile() {
+  if [[ -n "${DBENCH_CGROUP_PROFILE_FORCE:-}" ]]; then
+    printf '%s' "${DBENCH_CGROUP_PROFILE_FORCE}"
     return 0
   fi
   case "$1" in
@@ -364,11 +364,11 @@ hab_suite_cgroup_profile() {
   esac
 }
 
-hab_suite_is_complete() {
+dbench_suite_is_complete() {
   local tsv="$1"
   local expected="$2"
   local stats e ok fail other
-  stats="$(hab_suite_results_stats "${tsv}" "${expected}")"
+  stats="$(dbench_suite_results_stats "${tsv}" "${expected}")"
   read -r e ok fail other <<<"${stats}"
   [[ "${ok}" -eq "${expected}" && "${fail}" -eq 0 ]]
 }

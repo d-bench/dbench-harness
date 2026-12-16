@@ -2,16 +2,16 @@
 # KaiwuDB node start (cgroup entry). Uses node.env.kaiwudb when present.
 #
 # Deploy: /data/fyx/kaiwudb/start.sh
-# Or: bash /data/fyx/habench/lab-start/kaiwudb-start.sh
+# Or: bash /data/fyx/dbench-harness/lab-start/kaiwudb-start.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=_common.sh
 . "$ROOT/_common.sh"
 
-ENV_FILE="${HAB_NODE_ENV:-}"
+ENV_FILE="${DBENCH_NODE_ENV:-}"
 if [[ -z "$ENV_FILE" ]]; then
-  for cand in /data/fyx/habench/node.env.kaiwudb "$ROOT/../ha-node/node.env.kaiwudb"; do
+  for cand in /data/fyx/dbench-harness/node.env.kaiwudb "$ROOT/../ha-node/node.env.kaiwudb"; do
     if [[ -f "$cand" ]]; then
       ENV_FILE="$cand"
       break
@@ -26,28 +26,28 @@ if [[ -n "$ENV_FILE" && -f "$ENV_FILE" ]]; then
   set +a
 fi
 
-: "${HAB_HOST:?HAB_HOST required (from node.env.kaiwudb)}"
-: "${HAB_SQL_PORT:?HAB_SQL_PORT required}"
-: "${HAB_HTTP_PORT:?HAB_HTTP_PORT required}"
-: "${HAB_BRPC_PORT:?HAB_BRPC_PORT required}"
-: "${HAB_KWBASE_HOME:?HAB_KWBASE_HOME required}"
-: "${HAB_STORE:?HAB_STORE required}"
-: "${HAB_LOCALITY:?HAB_LOCALITY required}"
-: "${HAB_JOIN:?HAB_JOIN required}"
+: "${DBENCH_HOST:?DBENCH_HOST required (from node.env.kaiwudb)}"
+: "${DBENCH_SQL_PORT:?DBENCH_SQL_PORT required}"
+: "${DBENCH_HTTP_PORT:?DBENCH_HTTP_PORT required}"
+: "${DBENCH_BRPC_PORT:?DBENCH_BRPC_PORT required}"
+: "${DBENCH_KWBASE_HOME:?DBENCH_KWBASE_HOME required}"
+: "${DBENCH_STORE:?DBENCH_STORE required}"
+: "${DBENCH_LOCALITY:?DBENCH_LOCALITY required}"
+: "${DBENCH_JOIN:?DBENCH_JOIN required}"
 
-cd "$HAB_KWBASE_HOME"
-[[ -x ./kwbase ]] || { echo "missing $HAB_KWBASE_HOME/kwbase" >&2; exit 1; }
+cd "$DBENCH_KWBASE_HOME"
+[[ -x ./kwbase ]] || { echo "missing $DBENCH_KWBASE_HOME/kwbase" >&2; exit 1; }
 
-LOG="${HAB_KWBASE_START_LOG:-${HAB_KWBASE_HOME}/kwbase-start-${HAB_SQL_PORT}.log}"
+LOG="${DBENCH_KWBASE_START_LOG:-${DBENCH_KWBASE_HOME}/kwbase-start-${DBENCH_SQL_PORT}.log}"
 
 lab_start_db_start kaiwudb -- \
   setsid ./kwbase start --insecure \
-  --listen-addr="${HAB_HOST}:${HAB_SQL_PORT}" \
-  --http-addr="${HAB_HOST}:${HAB_HTTP_PORT}" \
-  --store="${HAB_STORE}" \
-  --join="${HAB_JOIN}" \
-  --locality="${HAB_LOCALITY}" \
-  --brpc-addr="${HAB_HOST}:${HAB_BRPC_PORT}" \
+  --listen-addr="${DBENCH_HOST}:${DBENCH_SQL_PORT}" \
+  --http-addr="${DBENCH_HOST}:${DBENCH_HTTP_PORT}" \
+  --store="${DBENCH_STORE}" \
+  --join="${DBENCH_JOIN}" \
+  --locality="${DBENCH_LOCALITY}" \
+  --brpc-addr="${DBENCH_HOST}:${DBENCH_BRPC_PORT}" \
   --background \
   >>"$LOG" 2>&1 </dev/null
 

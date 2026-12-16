@@ -1,0 +1,4 @@
+formal-missing-backfill done fails=3
+out=/data/fyx/habench/generated/batch/formal-missing-backfill-20261214-053157
+tidb_wh100_profile=medium-8c48g
+results=/data/fyx/habench/generated/batch/formal-missing-backfill-20261214-053157/results.tsv

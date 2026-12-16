@@ -20,13 +20,13 @@
 # If A5 is already running, chain A6 with: ./scripts/lab/run-a6-after-a5.sh
 #
 # Env:
-#   HAB_SSH_PORT / HABENCH_UI_URL / CONTINUE_ON_ERROR / START_UI
-#   HAB_CGROUP_PROFILE  tip: A4=large-16c64g  A5/A6=medium-8c32g
+#   DBENCH_SSH_PORT / DBENCH_UI_URL / CONTINUE_ON_ERROR / START_UI
+#   DBENCH_CGROUP_PROFILE  tip: A4=large-16c64g  A5/A6=medium-8c32g
 #   (optional full matrix+cgroup: ./scripts/lab/run-a-matrix-all.sh --from a4)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 START_UI="${START_UI:-1}"
 DRY_RUN=0
@@ -93,13 +93,13 @@ exec > >(tee -a "${MASTER_LOG}") 2>&1
 log "serial start suites=${suites[*]} dry_run=${DRY_RUN} continue_on_error=${CONTINUE_ON_ERROR} with_a6=${WITH_A6}"
 log "master_log=${MASTER_LOG}"
 
-export CONTINUE_ON_ERROR START_UI HAB_SSH_PORT
+export CONTINUE_ON_ERROR START_UI DBENCH_SSH_PORT
 total_fails=0
 for s in "${suites[@]}"; do
   log "==== suite ${s} ===="
   case "${s}" in
-    a4) log "tip: HAB_CGROUP_PROFILE=large-16c64g (optional)" ;;
-    a5|a6) log "tip: HAB_CGROUP_PROFILE=medium-8c32g (optional)" ;;
+    a4) log "tip: DBENCH_CGROUP_PROFILE=large-16c64g (optional)" ;;
+    a5|a6) log "tip: DBENCH_CGROUP_PROFILE=medium-8c32g (optional)" ;;
   esac
   set +e
   bash "${ROOT}/scripts/lab/run-a-suite.sh" --suite "${s}" "${SUITE_EXTRA[@]}"

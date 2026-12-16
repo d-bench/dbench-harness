@@ -5,7 +5,7 @@ Skips:
   - A7 InfluxDB (temporarily unused)
   - A4 OceanBase / CockroachDB / Yugabyte (not complete; do not touch)
 
-Usage (from habench root):
+Usage (from dbench-harness root):
   python3 scripts/ha-report/rewrite_lab_matrix_reports.py
 """
 

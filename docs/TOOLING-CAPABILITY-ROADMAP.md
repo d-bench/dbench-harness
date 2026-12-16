@@ -1,6 +1,6 @@
-# habench 工具能力评估与完善计划
+# dbench-harness 工具能力评估与完善计划
 
-> 评估基线：当前仓库 habench（JDBC 多场景发压 + HA/一致性编排）  
+> 评估基线：当前仓库 dbench-harness（JDBC 多场景发压 + HA/一致性编排）  
 > 评估日期：2026-08-03  
 > 目标范围：计划覆盖的数据库 × 业务场景 × 测试目标矩阵  
 > 规则真源：[`config/db-capabilities.yaml`](../config/db-capabilities.yaml)
@@ -26,7 +26,7 @@
 
 **硬约束提醒（不变）：** HA=仅分布式；TSBS=仅时序库；RPO 会计≠Jepsen；磁盘压缩对比≠HA 磁盘延迟故障。
 
-**报告数值诚实（已落地）：** `tps_series` 权威；禁止用 avg 填 peak；离线/对比报告拒不完整 `tps_stats`；`hab_report_l2_lite` 做 series↔stats 对齐（rel_tol 0.5%，有 series 必须有 stats）；对比表「仅成功」不被 raw series 覆盖；报告目录强制打包 `experiment.yaml`；formal 矩阵默认 `HABENCH_REPORT_FAIL_ON_ERROR=1`；skill 脚本 symlink 到 `scripts/ha-report/`（`check_skill_sync.sh`）；回归见 `scripts/ha-report/test_tps_stats_integrity.py`。
+**报告数值诚实（已落地）：** `tps_series` 权威；禁止用 avg 填 peak；离线/对比报告拒不完整 `tps_stats`；`dbench_report_l2_lite` 做 series↔stats 对齐（rel_tol 0.5%，有 series 必须有 stats）；对比表「仅成功」不被 raw series 覆盖；报告目录强制打包 `experiment.yaml`；formal 矩阵默认 `DBENCH_REPORT_FAIL_ON_ERROR=1`；skill 脚本 symlink 到 `scripts/ha-report/`（`check_skill_sync.sh`）；回归见 `scripts/ha-report/test_tps_stats_integrity.py`。
 
 **产品战略对齐（2026-11-26）：** 站点总纲  
 [`dbench.cn/docs/product-strategy.md`](../../dbench.cn/docs/product-strategy.md)  
@@ -36,7 +36,7 @@
 
 ## 1. 结论摘要
 
-habench 已是一套可用的 **关系型/NewSQL 性能 + 稳定性 + HA（ChaosBlade）+ 插入会计一致性（RPO）** 平台。对计划矩阵中的 **KaiwuDB / TiDB / Yugabyte / OceanBase / CockroachDB / PostgreSQL / MySQL**，在 **TPC-C、sysbench** 上支持较完整；**TSBS** 已覆盖时序产品 **KaiwuDB、TDengine**（另有 PostgreSQL 实现，但按计划口径**不纳入时序对比矩阵**）。
+dbench-harness 已是一套可用的 **关系型/NewSQL 性能 + 稳定性 + HA（ChaosBlade）+ 插入会计一致性（RPO）** 平台。对计划矩阵中的 **KaiwuDB / TiDB / Yugabyte / OceanBase / CockroachDB / PostgreSQL / MySQL**，在 **TPC-C、sysbench** 上支持较完整；**TSBS** 已覆盖时序产品 **KaiwuDB、TDengine**（另有 PostgreSQL 实现，但按计划口径**不纳入时序对比矩阵**）。
 
 **矩阵硬约束（计划口径）：**
 
@@ -120,7 +120,7 @@ habench 已是一套可用的 **关系型/NewSQL 性能 + 稳定性 + HA（Chaos
 | 重启 | 明确 restart，或「stop → start」标准写法 |
 | HA 恢复衔接 | **仅分布式库**：与 `scripts/ha-node/*-recover.sh` / `inject` 对齐的进程名与端口 |
 
-故障注入：ChaosBlade；标准故障类型见 `.cursor/skills/habench-fault-types/`：`node-process` / `network` / `disk` / `power-off`。
+故障注入：ChaosBlade；标准故障类型见 `.cursor/skills/dbench-harness-fault-types/`：`node-process` / `network` / `disk` / `power-off`。
 
 ---
 
@@ -162,7 +162,7 @@ habench 已是一套可用的 **关系型/NewSQL 性能 + 稳定性 + HA（Chaos
 | InfluxDB | n/a | n/a | — | — | n/a | 单机时序；缺 Loader/启停 |
 | IoTDB | n/a | n/a | — | — | — | 分布式时序；缺 Loader/启停/HA |
 
-配置生成 preset 见 `.cursor/skills/habench-generate-config/reference.md`。
+配置生成 preset 见 `.cursor/skills/dbench-harness-generate-config/reference.md`。
 
 ### 3.3 测试目标 × 覆盖情况
 
@@ -288,7 +288,7 @@ ChaosBlade 内置场景 ID（`ChaosScenarioCatalog`）：`kill-db-process`、`ki
 | 项 | 内容 | 说明 |
 |----|------|------|
 | P3-1 | **方案选型** | 复用 Jepsen（Clojure） vs 轻量 Elle/Knossos 风格 Java checker vs 调用外部 jepsen 作业 |
-| P3-2 | **与 Habench 集成边界** | 建议：**编排层复用**（节点列表、故障注入、报告入口），**负载与判定独立**；不要把 Jepsen client 塞进 TPC-C Worker |
+| P3-2 | **与 DbenchHarness 集成边界** | 建议：**编排层复用**（节点列表、故障注入、报告入口），**负载与判定独立**；不要把 Jepsen client 塞进 TPC-C Worker |
 | P3-3 | **首批用例** | 单键读写线性一致性；后续再扩 list-append / 银行转账等 |
 | P3-4 | **目标库优先级** | KaiwuDB → TiDB / Yugabyte / CockroachDB / OceanBase（分布式事务价值最高） |
 
@@ -346,12 +346,12 @@ ChaosBlade 内置场景 ID（`ChaosScenarioCatalog`）：`kill-db-process`、`ki
 | 主题 | 路径 |
 |------|------|
 | 架构 | `docs/ARCHITECTURE.md` |
-| 测试计划 | `docs/habench-test-plan.md` |
+| 测试计划 | `docs/dbench-harness-test-plan.md` |
 | 实验室启停 | `docs/lab-db-ops-runbook.md` |
 | HA 迁移 | `docs/ha-db-start-stop-migration.md` |
 | 报告 | `docs/EXPERIMENT-REPORT.md` |
-| 故障类型 | `.cursor/skills/habench-fault-types/` |
-| 配置生成 | `.cursor/skills/habench-generate-config/` |
+| 故障类型 | `.cursor/skills/dbench-harness-fault-types/` |
+| 配置生成 | `.cursor/skills/dbench-harness-generate-config/` |
 | Chaos 场景 | `src/main/java/.../chaos/ChaosScenarioCatalog.java` |
 | 驱动注册 | `src/main/java/.../bench/DriverRegistry.java` |
 | TSBS 边界 | `generated/compare/tsbs-write/README.md` |

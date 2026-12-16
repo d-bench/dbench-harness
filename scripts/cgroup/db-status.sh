@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 . "$ROOT/_common.sh"
 
 list_dbs() {
-  python3 - "$(hab_cgroup_config_path)" <<'PY'
+  python3 - "$(dbench_cgroup_config_path)" <<'PY'
 import sys
 from pathlib import Path
 try:
@@ -50,16 +50,16 @@ sample_cpu_pct() {
 show_one() {
   local db="$1" sample="${2:-0}"
   local leaf
-  leaf="$(hab_cgroup_leaf_path "$db")"
+  leaf="$(dbench_cgroup_leaf_path "$db")"
   echo "=== $db ==="
   local stamp keeper pid
-  stamp="$(hab_cgroup_read_stamp_profile "$db" || true)"
+  stamp="$(dbench_cgroup_read_stamp_profile "$db" || true)"
   if [[ -n "$stamp" ]]; then
     echo "  stamp: $stamp"
   else
     echo "  stamp: (none)"
   fi
-  keeper="$(hab_cgroup_keeper_pidfile "$db" 2>/dev/null || true)"
+  keeper="$(dbench_cgroup_keeper_pidfile "$db" 2>/dev/null || true)"
   if [[ -n "$keeper" && -f "$keeper" ]]; then
     pid="$(tr -d '[:space:]' <"$keeper" 2>/dev/null || true)"
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then

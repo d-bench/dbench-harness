@@ -35,19 +35,19 @@ RUN_SUITE="${ROOT}/scripts/lab/run-a-suite.sh"
 INSTALL_CG="${ROOT}/scripts/cgroup/install-to-lab.sh"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 # shellcheck source=cgroup/lab-host-exec.sh
 . "${ROOT}/scripts/cgroup/lab-host-exec.sh"
 # shellcheck source=cgroup/_common.sh
 . "${ROOT}/scripts/cgroup/_common.sh"
-SSH_USER="${HAB_SSH_USER:-root}"
-SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_SSH_PORT="${SSH_PORT}"
-REMOTE_CG="${HAB_CGROUP_REMOTE_DIR:-/data/fyx/habench/cgroup}"
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
+SSH_USER="${DBENCH_SSH_USER:-root}"
+SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${SSH_PORT}"
+REMOTE_CG="${DBENCH_CGROUP_REMOTE_DIR:-/data/fyx/dbench-harness/cgroup}"
+HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
 
 SUITE="${SUITE:-all}"
 FROM_SUITE=""
@@ -96,7 +96,7 @@ while [[ $# -gt 0 ]]; do
       DO_ROLLBACK=1
       SUITE_EXTRA+=(--preflight --require-report-gate --require-complete)
       # Bind Java auto-report soft-fail off for formal matrix (R3).
-      export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
+      export DBENCH_REPORT_FAIL_ON_ERROR="${DBENCH_REPORT_FAIL_ON_ERROR:-1}"
       shift
       ;;
     --lab-lock) DO_LOCK=1; shift ;;
@@ -118,7 +118,7 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*"; }
 
 suite_profile() {
-  hab_suite_cgroup_profile "$1"
+  dbench_suite_cgroup_profile "$1"
 }
 
 # Rollback OS caps to unlimited after a suite (flow step 9).
@@ -195,7 +195,7 @@ profile_limits() {
 
 remote_db_cgroup_state() {
   local host="$1" db="$2"
-  local script="leaf='/sys/fs/cgroup/habench/${db}'; \
+  local script="leaf='/sys/fs/cgroup/dbench/${db}'; \
     if [[ ! -d \"\${leaf}\" ]]; then echo MISSING; exit 0; fi; \
     echo cpu.max=\$(cat \"\${leaf}/cpu.max\" 2>/dev/null || echo '?'); \
     echo memory.max=\$(cat \"\${leaf}/memory.max\" 2>/dev/null || echo '?'); \
@@ -229,7 +229,7 @@ preflight_ssh_hint() {
     log "  fix: ssh-keygen -f \"\${HOME}/.ssh/known_hosts\" -R '[${host}]:${SSH_PORT}'"
     log "  then: ssh -p ${SSH_PORT} ${SSH_USER}@${host} true"
   elif grep -qE 'Permission denied' <<<"${out}"; then
-    log "  fix: ssh-copy-id -p ${SSH_PORT} ${SSH_USER}@${host}   # or set HAB_SSH_USER / key"
+    log "  fix: ssh-copy-id -p ${SSH_PORT} ${SSH_USER}@${host}   # or set DBENCH_SSH_USER / key"
   elif grep -qE 'Connection refused|Connection timed out|No route' <<<"${out}"; then
     log "  fix: check ${host}:${SSH_PORT} reachable from this host"
   fi
@@ -302,9 +302,9 @@ apply_cgroup_suite() {
 
   for host in "${HOSTS[@]}"; do
     log "cgroup apply host=${host} profile=${profile}"
-    local remote_cmd="export HAB_CGROUP_PROFILE='${profile}'; CG='${REMOTE_CG}';"
+    local remote_cmd="export DBENCH_CGROUP_PROFILE='${profile}'; CG='${REMOTE_CG}';"
     for db in "${dbs[@]}"; do
-      remote_cmd+=" bash \"\${CG}/db-reattach.sh\" '${db}' --profile \"\${HAB_CGROUP_PROFILE}\" || echo WARN: reattach ${db} failed;"
+      remote_cmd+=" bash \"\${CG}/db-reattach.sh\" '${db}' --profile \"\${DBENCH_CGROUP_PROFILE}\" || echo WARN: reattach ${db} failed;"
     done
     lab_exec_sh "${host}" "${remote_cmd}"
   done
@@ -322,8 +322,8 @@ verify_cgroup_suite() {
   fi
 
   eval "$(profile_limits "${profile}" "${dbs[0]}")"
-  expected_cpu="${HAB_CG_CPU_MAX}"
-  expected_mem="${HAB_CG_MEMORY_MAX}"
+  expected_cpu="${DBENCH_CG_CPU_MAX}"
+  expected_mem="${DBENCH_CG_MEMORY_MAX}"
 
   log "verify suite=${suite} profile=${profile} expect cpu.max=${expected_cpu} memory.max=${expected_mem}"
 
@@ -338,7 +338,7 @@ verify_cgroup_suite() {
       cpu="$(printf '%s\n' "${state}" | awk -F= '/^cpu.max=/{print $2}')"
       mem="$(printf '%s\n' "${state}" | awk -F= '/^memory.max=/{print $2}')"
       procs="$(printf '%s\n' "${state}" | awk -F= '/^procs=/{print $2}' | tr -d ' ')"
-      if ! hab_cgroup_cpu_max_matches "${cpu}" "${expected_cpu}" || [[ "${mem}" != "${expected_mem}" ]]; then
+      if ! dbench_cgroup_cpu_max_matches "${cpu}" "${expected_cpu}" || [[ "${mem}" != "${expected_mem}" ]]; then
         log "FAIL ${host} ${db}: cpu.max=${cpu} memory.max=${mem} (want ${expected_cpu} / ${expected_mem})"
         fails=$((fails + 1))
         continue
@@ -395,8 +395,8 @@ run_suites() {
   fi
 
   for s in "${suites[@]}"; do
-    HAB_CGROUP_PROFILE="$(suite_profile "${s}")"
-    export HAB_CGROUP_PROFILE
+    DBENCH_CGROUP_PROFILE="$(suite_profile "${s}")"
+    export DBENCH_CGROUP_PROFILE
     if [[ "${NO_CGROUP}" -ne 1 ]]; then
       apply_cgroup_suite "${s}"
       set +e
@@ -456,8 +456,8 @@ exec > >(tee -a "${MASTER_LOG}") 2>&1
 log "master_log=${MASTER_LOG} formal=${FORMAL} lock=${DO_LOCK} rollback=${DO_ROLLBACK}"
 
 if [[ "${DO_LOCK}" -eq 1 && "${DRY_RUN}" -ne 1 && "${VERIFY_CGROUP}" -ne 1 && "${APPLY_CGROUP}" -ne 1 ]]; then
-  hab_lab_lock_acquire "run-a-matrix-all:$$:${SUITE}" || exit 1
-  trap 'hab_lab_lock_release' EXIT
+  dbench_lab_lock_acquire "run-a-matrix-all:$$:${SUITE}" || exit 1
+  trap 'dbench_lab_lock_release' EXIT
 fi
 
 run_suites

@@ -1,9 +1,10 @@
-habench
-Copyright 2026 habench Contributors
+dbench-harness (historical identifier: dbench-harness)
+Copyright 2026 dbench-harness / dbench-harness Contributors
 
-This product includes software developed for HA validation (experiment
-orchestration, Sysbench/TSBS drivers, chaos integration, Jetty+React UI)
-licensed under the Apache License, Version 2.0.
+This product is an HA experiment harness (not a load benchmark). It includes
+software developed for experiment orchestration, Sysbench/TSBS drivers, chaos
+integration, and Jetty+React UI, licensed under the Apache License, Version 2.0.
+Public experiment archives: https://dbench.cn
 
 Parts of the in-process TPC-C load driver include historical code published
 under the GNU General Public License, version 2. Those authors and contributors

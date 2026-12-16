@@ -19,22 +19,22 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_CGROUP_PROFILE_FORCE="${HAB_CGROUP_PROFILE_FORCE:-medium-8c32g}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
-export HAB_CGROUP_CONFIG="${HAB_CGROUP_CONFIG:-${ROOT}/config/resource-profiles.yaml}"
-export HAB_CGROUP_DIR="${HAB_CGROUP_DIR:-/data/fyx/habench/cgroup}"
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
-export HAB_ISOLATE_DB=1
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_CGROUP_PROFILE_FORCE="${DBENCH_CGROUP_PROFILE_FORCE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
+export DBENCH_CGROUP_CONFIG="${DBENCH_CGROUP_CONFIG:-${ROOT}/config/resource-profiles.yaml}"
+export DBENCH_CGROUP_DIR="${DBENCH_CGROUP_DIR:-/data/fyx/dbench-harness/cgroup}"
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
+export DBENCH_ISOLATE_DB=1
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
-export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-1}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_REPORT_FAIL_ON_ERROR="${DBENCH_REPORT_FAIL_ON_ERROR:-1}"
+export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-1}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
@@ -42,7 +42,7 @@ FROM=""
 ONLY=""
 DRY_RUN=0
 
-# group|class|label|dbid|rel|name|profile(optional; default HAB_CGROUP_PROFILE_FORCE)
+# group|class|label|dbid|rel|name|profile(optional; default DBENCH_CGROUP_PROFILE_FORCE)
 # class: harness-fix | kernel-confirm
 # TiDB wh100: use medium-8c48g (32G OOM). Prefer run-formal-missing-backfill.sh for
 # full matrix gaps; this script keeps the original kernel-confirm path.
@@ -95,17 +95,17 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "${LOG}"; }
 
 # Ignore this process and its nohup parent; only block other campaign runners.
-if pgrep -af 'Habench --experiment|run-a1-a8-formal|run-tidb-formal|run-a-suite.sh' \
+if pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal|run-tidb-formal|run-a-suite.sh' \
   | grep -v pgrep | grep -v "run-formal-gap-rerun" >/dev/null; then
   log "ERROR: lab busy — stop other runners first"
-  pgrep -af 'Habench --experiment|run-a1-a8-formal|run-tidb-formal|run-a-suite.sh' | grep -v pgrep || true
+  pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal|run-tidb-formal|run-a-suite.sh' | grep -v pgrep || true
   exit 1
 fi
 
-hab_lab_lock_acquire "formal-gap-rerun:$$" || exit 1
-trap 'hab_lab_lock_release' EXIT
+dbench_lab_lock_acquire "formal-gap-rerun:$$" || exit 1
+trap 'dbench_lab_lock_release' EXIT
 
-log "formal gap re-run start profile=${HAB_CGROUP_PROFILE} out=${OUT}"
+log "formal gap re-run start profile=${DBENCH_CGROUP_PROFILE} out=${OUT}"
 log "analysis=${ANALYSIS_SRC}"
 log "order: influx(harness-fix) → tidb-wh100(kernel) → a8-tsbs(kernel)"
 
@@ -115,7 +115,7 @@ started=0
 
 for entry in "${JOBS[@]}"; do
   IFS='|' read -r group class label dbid rel name profile <<<"${entry}"
-  profile="${profile:-${HAB_CGROUP_PROFILE_FORCE}}"
+  profile="${profile:-${DBENCH_CGROUP_PROFILE_FORCE}}"
   if [[ -n "${ONLY}" && "${group}" != "${ONLY}" ]]; then
     continue
   fi
@@ -125,7 +125,7 @@ for entry in "${JOBS[@]}"; do
   started=1
 
   yaml="${ROOT}/generated/compare/${rel}/${name}.yaml"
-  export HAB_CGROUP_PROFILE="${profile}"
+  export DBENCH_CGROUP_PROFILE="${profile}"
   log "======== ${group}/${class} ${label} (${name}) db=${dbid} profile=${profile} ========"
   if [[ ! -f "${yaml}" ]]; then
     log "ERROR: missing ${yaml}"
@@ -151,7 +151,7 @@ for entry in "${JOBS[@]}"; do
   fi
 
   if [[ "${dbid}" == "influxdb" ]]; then
-    fill_msg="$(hab_fill_influx_yaml_token "${yaml}" 2>&1 || true)"
+    fill_msg="$(dbench_fill_influx_yaml_token "${yaml}" 2>&1 || true)"
     [[ -n "${fill_msg}" ]] && log "${fill_msg}"
   fi
 
@@ -160,7 +160,7 @@ for entry in "${JOBS[@]}"; do
   case "${dbid}" in
     postgresql|mysql|tidb|kaiwudb|oceanbase|cockroachdb|yugabyte) pf_args+=(--base) ;;
   esac
-  hab_bench_preflight "${pf_args[@]}" 2>&1 | tee -a "${LOG}"
+  dbench_bench_preflight "${pf_args[@]}" 2>&1 | tee -a "${LOG}"
   pf_rc=${PIPESTATUS[0]}
   set -e
   if [[ "${pf_rc}" -ne 0 ]]; then
@@ -198,7 +198,7 @@ for entry in "${JOBS[@]}"; do
 
   if [[ -n "${report}" ]]; then
     set +e
-    hab_report_l2_lite "${report}" "${name}" 1
+    dbench_report_l2_lite "${report}" "${name}" 1
     gate_rc=$?
     set -e
     if [[ "${gate_rc}" -ne 0 ]]; then

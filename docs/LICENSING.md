@@ -1,9 +1,9 @@
 # Licensing
 
-This page is the **public licensing statement** for habench. It does not
-replace legal advice. If you redistribute or combine this software with
-proprietary code, evaluate obligations for your own use case (and consult
-counsel when needed).
+This page is the **public licensing statement** for **dbench-harness**
+(historical identifier: dbench-harness). It does not replace legal advice. If you
+redistribute or combine this software with proprietary code, evaluate
+obligations for your own use case (and consult counsel when needed).
 
 ## Summary
 
@@ -12,18 +12,18 @@ counsel when needed).
 | This repository | Declared under the [Apache License 2.0](../LICENSE) |
 | Attribution | See [NOTICE](../NOTICE) |
 | TPC-C driver | Some in-process TPC-C driver code was historically published under **GPLv2** |
-| habench platform work | Experiment orchestration, Sysbench/TSBS drivers, chaos, verify, Jetty+React UI, and related docs — contributed under **Apache 2.0** |
+| dbench-harness platform work | Experiment orchestration, Sysbench/TSBS drivers, chaos, verify, Jetty+React UI, and related docs — contributed under **Apache 2.0** |
 
 ## What Apache 2.0 covers here
 
-The project’s `LICENSE` file is Apache License 2.0. New and habench-authored
+The project’s `LICENSE` file is Apache License 2.0. New and project-authored
 files use Apache 2.0 headers (see existing Java sources). Contributions are
 expected under the same terms unless a contribution agreement says otherwise
 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## TPC-C driver (GPLv2)
 
-habench keeps an in-process TPC-C `LoadDriver` that includes historical code
+dbench-harness keeps an in-process TPC-C `LoadDriver` that includes historical code
 published under the GNU General Public License, version 2. Original authors and
 contributors retain copyright in their respective contributions. Attribution
 and history pointers:
@@ -53,7 +53,7 @@ commercial exception or dual-license grant for the TPC-C driver.
 
 Practical options to discuss with counsel:
 
-1. Ship habench **as-is** under the notices in `LICENSE` + `NOTICE` (open use).
+1. Ship dbench-harness **as-is** under the notices in `LICENSE` + `NOTICE` (open use).
 2. Exclude or replace the TPC-C driver and ship only Apache-2.0-covered drivers
    (Sysbench / TSBS) if that meets your workload needs.
 3. Negotiate a separate license with copyright holders of the GPLv2 TPC-C code
@@ -61,7 +61,7 @@ Practical options to discuss with counsel:
 
 ## Practical guidance for users and redistributors
 
-1. **Using habench as-is** (run experiments, UI, reports): follow
+1. **Using dbench-harness as-is** (run experiments, UI, reports): follow
    `LICENSE` + `NOTICE`; keep NOTICE with redistributed binaries when required
    by Apache 2.0.
 2. **Combining with proprietary products**: see **Commercial / proprietary

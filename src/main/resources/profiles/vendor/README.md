@@ -1,7 +1,7 @@
 # Vendor / product-specific experiment profiles
 
 Optional examples that target a particular database product or lab layout.
-They are **not** the default path for habench.
+They are **not** the default path for dbench-harness.
 
 | Profile | Notes |
 |---------|-------|

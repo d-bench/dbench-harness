@@ -8,13 +8,13 @@ tidb-recover.sh  →  node.env.tidb
 kaiwudb-recover.sh → node.env.kaiwudb
 ```
 
-Override with `HAB_NODE_ENV=/path/to/file` if needed.
+Override with `DBENCH_NODE_ENV=/path/to/file` if needed.
 
 ```yaml
 bladeTargets:
   - targetHost: 10.110.105.75
-    injectCommand: bash /data/fyx/habench/<vendor>-inject.sh
-    recoverCommand: bash /data/fyx/habench/<vendor>-recover.sh
+    injectCommand: bash /data/fyx/dbench-harness/<vendor>-inject.sh
+    recoverCommand: bash /data/fyx/dbench-harness/<vendor>-recover.sh
 ```
 
 All five vendors use `injectCommand` for **node-process** (TiDB: tidb+tikv; Yugabyte: yugabyted+tserver+master).
@@ -22,7 +22,7 @@ All five vendors use `injectCommand` for **node-process** (TiDB: tidb+tikv; Yuga
 ## Layout on each DB host
 
 ```text
-/data/fyx/habench/
+/data/fyx/dbench-harness/
   _common.sh
   *-inject.sh / *-recover.sh
   node.env.kaiwudb | node.env.tidb | ...   # multi-db safe
@@ -64,7 +64,7 @@ SSH：脚本会在未设置 `SSH_AUTH_SOCK` 时自动使用 `/run/user/$UID/keyr
 # Install all DBs' envs from generated/ha-node-bundle/<db>/<host>/
 python3 scripts/ha-node/install_bundle.py \
   --bundle generated/ha-node-bundle \
-  --remote-dir /data/fyx/habench \
+  --remote-dir /data/fyx/dbench-harness \
   --ssh-user root --ssh-port 2233
 # Optional: per-DB cgroup wrappers + limits (default unlimited)
 #   --with-lab-start --with-cgroup
@@ -82,7 +82,7 @@ Installing `tidb` does **not** overwrite `node.env.kaiwudb`.
 
 Each script sources env via `_common.sh`:
 
-1. `HAB_NODE_ENV` if set  
+1. `DBENCH_NODE_ENV` if set  
 2. else `node.env.<db>` inferred from script name  
 3. else legacy `node.env` (single-db hosts only)
 

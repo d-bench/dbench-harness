@@ -91,7 +91,7 @@ class TpsStatsIntegrityTest(unittest.TestCase):
             self.assertIn("demo", dest.read_text(encoding="utf-8"))
 
     def test_l2_gate_requires_stats_when_series_present(self) -> None:
-        """Mirrors hab_report_l2_lite: series without stats → exit 6."""
+        """Mirrors dbench_report_l2_lite: series without stats → exit 6."""
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             series = [[i * 1000.0, float(10 + i)] for i in range(5)]

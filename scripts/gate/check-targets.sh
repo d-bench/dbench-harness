@@ -36,10 +36,10 @@ check_tcp postgres "$HOST" "${GATE_PG_PORT:-15432}" || fail=1
 check_tcp mysql "$HOST" "${GATE_MYSQL_PORT:-13306}" || fail=1
 check_tcp tdengine-rest "$HOST" "${GATE_TD_PORT:-16041}" || fail=1
 
-if docker inspect habench-gate-tidb >/dev/null 2>&1; then
+if docker inspect dbench-harness-gate-tidb >/dev/null 2>&1; then
   check_tcp tidb "$HOST" "${GATE_TIDB_PORT:-14000}" || fail=1
 fi
-if docker inspect habench-gate-oceanbase >/dev/null 2>&1; then
+if docker inspect dbench-harness-gate-oceanbase >/dev/null 2>&1; then
   check_tcp oceanbase "$HOST" "${GATE_OB_PORT:-12881}" || fail=1
 fi
 

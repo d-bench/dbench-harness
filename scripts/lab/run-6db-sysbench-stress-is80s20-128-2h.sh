@@ -21,8 +21,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PROFILE_DIR="${PROFILE_DIR:-${ROOT}/generated/compare/sysbench-stress}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/habench-ha-report/scripts/generate_compare_report.py}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+COMPARE_SCRIPT="${COMPARE_SCRIPT:-${ROOT}/.cursor/skills/dbench-harness-ha-report/scripts/generate_compare_report.py}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 # Default: keep going when one DB fails (override with --fail-fast or CONTINUE_ON_ERROR=0).
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
@@ -210,8 +210,8 @@ preflight() {
     echo "ERROR: missing ${RUN_DIR}/runExperiment.sh — run: mvn -DskipTests package" >&2
     exit 1
   fi
-  if [[ ! -f "${RUN_DIR}/../habench.jar" ]]; then
-    echo "ERROR: missing habench.jar — run: mvn -DskipTests package" >&2
+  if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" ]]; then
+    echo "ERROR: missing dbench-harness.jar — run: mvn -DskipTests package" >&2
     exit 1
   fi
   if [[ ! -f "${COMPARE_SCRIPT}" ]]; then

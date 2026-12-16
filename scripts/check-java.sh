@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Require Java 11+ for habench (bytecode 55). Auto-pick a suitable JVM when
+# Require Java 11+ for dbench-harness (bytecode 55). Auto-pick a suitable JVM when
 # the default `java` on PATH is too old (common on lab nodes with Java 8).
 #
 # Usage:
 #   ./scripts/check-java.sh              # exit 0 if Java 11+ found
 #   ./scripts/check-java.sh --print      # print selected java binary
-#   source ./scripts/check-java.sh && hab_require_java 11
+#   source ./scripts/check-java.sh && dbench_require_java 11
 set -euo pipefail
 
-_hab_java_major() {
+_dbench_java_major() {
   local jav="$1" line ver
   line="$("$jav" -version 2>&1 | head -1)"
   # java version "1.8.0_412"  → 8
@@ -24,9 +24,9 @@ _hab_java_major() {
   printf '%s' "${ver}"
 }
 
-_hab_java_candidates() {
+_dbench_java_candidates() {
   local j home
-  if [[ -n "${HAB_JAVA:-}" ]]; then printf '%s\n' "${HAB_JAVA}"; fi
+  if [[ -n "${DBENCH_JAVA:-}" ]]; then printf '%s\n' "${DBENCH_JAVA}"; fi
   if [[ -n "${JAVA_HOME:-}" && -x "${JAVA_HOME}/bin/java" ]]; then
     printf '%s\n' "${JAVA_HOME}/bin/java"
   fi
@@ -49,27 +49,27 @@ _hab_java_candidates() {
   fi
 }
 
-hab_pick_java() {
+dbench_pick_java() {
   local min="${1:-11}" jav major seen=""
   while IFS= read -r jav; do
     [[ -n "${jav}" && -x "${jav}" ]] || continue
     [[ " ${seen} " == *" ${jav} "* ]] && continue
     seen+=" ${jav}"
-    major="$(_hab_java_major "${jav}")" || continue
+    major="$(_dbench_java_major "${jav}")" || continue
     if [[ "${major}" -ge "${min}" ]]; then
       printf '%s' "${jav}"
       return 0
     fi
-  done < <(_hab_java_candidates | awk '!seen[$0]++')
+  done < <(_dbench_java_candidates | awk '!seen[$0]++')
   return 1
 }
 
-hab_require_java() {
+dbench_require_java() {
   local min="${1:-11}" jav major default_major=""
-  if ! jav="$(hab_pick_java "${min}")"; then
-    echo "ERROR: Java ${min}+ required (habench is bytecode 55 / Java 11)." >&2
+  if ! jav="$(dbench_pick_java "${min}")"; then
+    echo "ERROR: Java ${min}+ required (dbench-harness is bytecode 55 / Java 11)." >&2
     if command -v java >/dev/null 2>&1; then
-      default_major="$(_hab_java_major "$(command -v java)" 2>/dev/null || true)"
+      default_major="$(_dbench_java_major "$(command -v java)" 2>/dev/null || true)"
       default_major="${default_major:-unknown}"
       echo "  default java is version ${default_major:-unknown}" >&2
       java -version >&2 2>&1 || true
@@ -82,11 +82,11 @@ hab_require_java() {
     echo "  or rsync target/ from a machine that ran: mvn -DskipTests package" >&2
     return 1
   fi
-  major="$(_hab_java_major "${jav}")"
-  export HAB_JAVA="${jav}"
+  major="$(_dbench_java_major "${jav}")"
+  export DBENCH_JAVA="${jav}"
   export JAVA_HOME="$(cd "$(dirname "${jav}")/.." && pwd)"
   export PATH="${JAVA_HOME}/bin:${PATH}"
-  if [[ "${HAB_JAVA_QUIET:-0}" != "1" ]]; then
+  if [[ "${DBENCH_JAVA_QUIET:-0}" != "1" ]]; then
     echo "Using Java ${major}: ${jav}" >&2
   fi
   return 0
@@ -110,7 +110,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-hab_require_java "${MIN}"
+dbench_require_java "${MIN}"
 if [[ "${PRINT}" -eq 1 ]]; then
-  printf '%s\n' "${HAB_JAVA}"
+  printf '%s\n' "${DBENCH_JAVA}"
 fi

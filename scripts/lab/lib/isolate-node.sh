@@ -11,14 +11,14 @@
 #
 # primary: kept DB must be up, every other DB must be down.
 # peer:    every other DB must be down (kept DB is not hosted here).
-# wipe:    used by isolate-round when HAB_REINSTALL_DB=1 (default).
+# wipe:    used by isolate-round when DBENCH_REINSTALL_DB=1 (default).
 set -uo pipefail
 
 ACTION="${1:-}"
 DB="${2:-}"
 ROLE="${3:-primary}"
 # Graceful stop window before SIGKILL. Large engines need far more than a couple of seconds.
-STOP_WAIT="${HAB_ISOLATE_STOP_WAIT_SEC:-60}"
+STOP_WAIT="${DBENCH_ISOLATE_STOP_WAIT_SEC:-60}"
 
 ALL_DBS=(
   kaiwudb tidb postgresql mysql oceanbase tdengine
@@ -93,7 +93,7 @@ mysql_client_bin() {
 
 # Lab mysqld socket is not /tmp/mysql.sock — always pass my.cnf (see socket= under datadir).
 mysql_defaults() {
-  local myc="${HAB_MYSQL_DEFAULTS:-/data/fyx/mysql/my.cnf}"
+  local myc="${DBENCH_MYSQL_DEFAULTS:-/data/fyx/mysql/my.cnf}"
   if [[ -f "$myc" ]]; then
     printf '%s\n' "$myc"
     return 0
@@ -129,7 +129,7 @@ mysql_ping_ready() {
 db_ready() {
   case "$1" in
     tidb)
-      case "${HAB_TIDB_STAGE:-}" in
+      case "${DBENCH_TIDB_STAGE:-}" in
         pd)
           # PD client URL; process alone is not enough while etcd quorum forms.
           pgrep -x pd-server >/dev/null 2>&1 \
@@ -150,7 +150,7 @@ db_ready() {
         && ss -lntp 2>/dev/null | grep -qE ':(26267|26268|26269)\b'
       ;;
     iotdb)
-      case "${HAB_IOTDB_STAGE:-}" in
+      case "${DBENCH_IOTDB_STAGE:-}" in
         confignode)
           # Consensus port binds before internal RPC :10710 (needs Raft leader).
           pgrep -f '[o]rg.apache.iotdb.confignode.service.ConfigNode' >/dev/null 2>&1 \
@@ -165,14 +165,18 @@ db_ready() {
     tdengine)
       # TSBS JDBC uses jdbc:TAOS-RS://host:6042/ (adapter). Port listen alone is not
       # enough: smoke saw 75 :6042 up while Connection.isValid still failed.
+      # Under pipefail, `cmd | grep -q` → SIGPIPE (141) when grep exits early.
+      # Capture outputs first, then match with <<< (no pipe).
+      local _td_ss="" _td_rest=""
       pgrep -x taosd >/dev/null 2>&1 \
-        && ss -lntp 2>/dev/null | grep -qE ':(6030)\b' \
         && pgrep -x taosadapter >/dev/null 2>&1 \
-        && ss -lntp 2>/dev/null | grep -qE ':(6042)\b' \
-        && curl -fsS -m 2 -u 'root:taosdata' \
+        && _td_ss="$(ss -lntp 2>/dev/null || true)" \
+        && grep -qE ':(6030)\b' <<<"${_td_ss}" \
+        && grep -qE ':(6042)\b' <<<"${_td_ss}" \
+        && _td_rest="$(curl -fsS -m 2 -u 'root:taosdata' \
              "http://127.0.0.1:6042/rest/sql" \
-             -d 'select server_version()' 2>/dev/null \
-           | grep -qE '"code"[[:space:]]*:[[:space:]]*0'
+             -d 'select server_version()' 2>/dev/null || true)" \
+        && grep -qE '"code"[[:space:]]*:[[:space:]]*0' <<<"${_td_rest}"
       ;;
     influxdb)
       pgrep -f '[i]nfluxdb3' >/dev/null 2>&1 \
@@ -335,25 +339,25 @@ stop_one() {
 
 reattach() {
   local db="$1"
-  local cg="${HAB_CGROUP_DIR:-/data/fyx/habench/cgroup}/db-reattach.sh"
+  local cg="${DBENCH_CGROUP_DIR:-/data/fyx/dbench-harness/cgroup}/db-reattach.sh"
   [[ -x "$cg" ]] || return 0
-  if [[ -n "${HAB_CGROUP_PROFILE:-}" ]]; then
-    "$cg" "$db" --profile "${HAB_CGROUP_PROFILE}" >/dev/null 2>&1 || true
+  if [[ -n "${DBENCH_CGROUP_PROFILE:-}" ]]; then
+    "$cg" "$db" --profile "${DBENCH_CGROUP_PROFILE}" >/dev/null 2>&1 || true
   else
     "$cg" "$db" >/dev/null 2>&1 || true
   fi
 }
 
 # Repo layout is scripts/lab-start and scripts/ha-node. A flat
-# /data/fyx/habench/lab-start copy is optional and often absent.
+# /data/fyx/dbench-harness/lab-start copy is optional and often absent.
 find_start_script() {
   local db="$1" cand
   # Prefer the lab-owned /data/fyx/<db>/start.sh (already has host/ports).
   # lab-start wrappers need node.env.*; recover is a fallback for HA bundles.
   for cand in \
     "/data/fyx/${db}/start.sh" \
-    "/data/fyx/habench/scripts/lab-start/${db}-start.sh" \
-    "/data/fyx/habench/lab-start/${db}-start.sh"
+    "/data/fyx/dbench-harness/scripts/lab-start/${db}-start.sh" \
+    "/data/fyx/dbench-harness/lab-start/${db}-start.sh"
   do
     if [[ -f "$cand" ]]; then
       printf '%s\n' "$cand"
@@ -366,9 +370,9 @@ find_start_script() {
 find_recover_script() {
   local db="$1" cand
   for cand in \
-    "/data/fyx/habenchmark/${db}-recover.sh" \
-    "/data/fyx/habench/scripts/ha-node/${db}-recover.sh" \
-    "/data/fyx/habench/${db}-recover.sh"
+    "/data/fyx/dbench-harness/${db}-recover.sh" \
+    "/data/fyx/dbench-harness/scripts/ha-node/${db}-recover.sh" \
+    "/data/fyx/dbench-harness/${db}-recover.sh"
   do
     if [[ -f "$cand" ]]; then
       printf '%s\n' "$cand"
@@ -378,15 +382,15 @@ find_recover_script() {
   return 1
 }
 
-# recover/lab-start read node.env.<db> beside the script or under /data/fyx/habench.
+# recover/lab-start read node.env.<db> beside the script or under /data/fyx/dbench-harness.
 ensure_node_env_links() {
   local db="$1" src dest
-  src="/data/fyx/habenchmark/node.env.${db}"
+  src="/data/fyx/dbench-harness/node.env.${db}"
   [[ -f "$src" ]] || return 0
   for dest in \
-    "/data/fyx/habench/node.env.${db}" \
-    "/data/fyx/habench/scripts/ha-node/node.env.${db}" \
-    "/data/fyx/habench/scripts/lab-start/node.env.${db}"
+    "/data/fyx/dbench-harness/node.env.${db}" \
+    "/data/fyx/dbench-harness/scripts/ha-node/node.env.${db}" \
+    "/data/fyx/dbench-harness/scripts/lab-start/node.env.${db}"
   do
     mkdir -p "$(dirname "$dest")" 2>/dev/null || true
     if [[ ! -e "$dest" ]]; then
@@ -460,7 +464,7 @@ ensure_up() {
       fi
       ;;
     tidb)
-      local units=() u stage="${HAB_TIDB_STAGE:-full}"
+      local units=() u stage="${DBENCH_TIDB_STAGE:-full}"
       mapfile -t units < <(tidb_units)
       # run_pd.sh uses --initial-cluster of 3 PDs. After wipe, all three must
       # start before quorum/:2379 is stable; TiKV/tidb before that get no TSO.
@@ -471,7 +475,7 @@ ensure_up() {
           systemctl start --no-block "$u" >/dev/null 2>&1 || systemctl start "$u" >/dev/null 2>&1 || true
         done
         local _pd_i
-        for ((_pd_i = 0; _pd_i < "${HAB_ISOLATE_TIDB_PD_WAIT_SEC:-90}"; _pd_i++)); do
+        for ((_pd_i = 0; _pd_i < "${DBENCH_ISOLATE_TIDB_PD_WAIT_SEC:-90}"; _pd_i++)); do
           if pgrep -x pd-server >/dev/null 2>&1 \
             && ss -lntp 2>/dev/null | grep -qE ':(2379)\b'; then
             break
@@ -489,7 +493,7 @@ ensure_up() {
         done
         # tidb-recover.sh starts TiKV + tidb-server and waits for ports (not PD).
         if [[ -n "$rec" ]]; then
-          HAB_RECOVER_WAIT_SEC="${HAB_ISOLATE_TIDB_RECOVER_WAIT_SEC:-180}" \
+          DBENCH_RECOVER_WAIT_SEC="${DBENCH_ISOLATE_TIDB_RECOVER_WAIT_SEC:-180}" \
             bash "$rec" || true
         elif [[ -n "$lab" ]]; then
           # Prefer not "node" here: it would restart PD again. Start kv units only.
@@ -505,7 +509,7 @@ ensure_up() {
       systemctl start --no-block taosd 2>/dev/null || systemctl start taosd 2>/dev/null || true
       # recover returns early when taosd is already up and used to skip adapter.
       if [[ -n "$rec" ]]; then
-        HAB_START_ADAPTER=1 bash "$rec" || true
+        DBENCH_START_ADAPTER=1 bash "$rec" || true
       fi
       systemctl start --no-block taosadapter 2>/dev/null || systemctl start taosadapter 2>/dev/null || true
       # Port up is not enough: smoke saw :6042 listen while JDBC isValid(75) was
@@ -513,34 +517,36 @@ ensure_up() {
       local _ta_i _ta_host
       _ta_host="$(hostname -I 2>/dev/null | awk '{print $1}')"
       [[ -n "$_ta_host" ]] || _ta_host=127.0.0.1
-      for ((_ta_i = 0; _ta_i < "${HAB_ISOLATE_TD_JDBC_WAIT_SEC:-60}"; _ta_i++)); do
-        if ss -lntp 2>/dev/null | grep -qE ':(6042)\b' \
-          && curl -fsS -m 2 -u 'root:taosdata' \
-            "http://${_ta_host}:6042/rest/sql" \
-            -d 'select server_version()' 2>/dev/null \
-            | grep -qE '"code"[[:space:]]*:[[:space:]]*0|server_version|version'; then
+      for ((_ta_i = 0; _ta_i < "${DBENCH_ISOLATE_TD_JDBC_WAIT_SEC:-60}"; _ta_i++)); do
+        local _td_wait="" _td_ss=""
+        _td_ss="$(ss -lntp 2>/dev/null || true)"
+        _td_wait="$(curl -fsS -m 2 -u 'root:taosdata' \
+          "http://${_ta_host}:6042/rest/sql" \
+          -d 'select server_version()' 2>/dev/null || true)"
+        if grep -qE ':(6042)\b' <<<"${_td_ss}" \
+          && grep -qE '"code"[[:space:]]*:[[:space:]]*0|server_version|version' <<<"${_td_wait}"; then
           break
         fi
         sleep 1
       done
       ;;
     oceanbase)
-      # Prefer recover (rewrites habench-start-observer.sh from node.env). Wipe leaves
+      # Prefer recover (rewrites dbench-harness-start-observer.sh from node.env). Wipe leaves
       # empty datadir — observer often exits if ownership is wrong (see wipe chown).
       # Apply cgroup leaf as root first (cpu.max is root-owned). recover then starts
       # observer as fengyouxu inside/after the leaf; never start observer as root.
-      if [[ -x /data/fyx/habench/cgroup/db-start.sh && -n "${HAB_CGROUP_PROFILE:-}" \
-            && "${HAB_CGROUP_PROFILE}" != "unlimited" ]]; then
-        /data/fyx/habench/cgroup/db-start.sh oceanbase -- true 2>/dev/null || true
+      if [[ -x /data/fyx/dbench-harness/cgroup/db-start.sh && -n "${DBENCH_CGROUP_PROFILE:-}" \
+            && "${DBENCH_CGROUP_PROFILE}" != "unlimited" ]]; then
+        /data/fyx/dbench-harness/cgroup/db-start.sh oceanbase -- true 2>/dev/null || true
       fi
       if [[ -n "$rec" ]]; then
         bash "$rec" || true
       elif [[ -n "$lab" ]]; then
         # lab-start observer path also hits db-start; recover is preferred.
         bash "$lab" observer || true
-      elif [[ -x /data/fyx/oceanbase/habench-start-observer.sh || -f /data/fyx/oceanbase/habench-start-observer.sh ]]; then
+      elif [[ -x /data/fyx/oceanbase/dbench-harness-start-observer.sh || -f /data/fyx/oceanbase/dbench-harness-start-observer.sh ]]; then
         # Last resort: still must be fengyouxu, never root (uid check).
-        runuser -u fengyouxu -- bash /data/fyx/oceanbase/habench-start-observer.sh || true
+        runuser -u fengyouxu -- bash /data/fyx/oceanbase/dbench-harness-start-observer.sh || true
       else
         log "ensure-up: no start script for oceanbase"
         return 1
@@ -550,10 +556,10 @@ ensure_up() {
       # cockroach start --background can keep SSH/run_node attached for hours.
       # Always detach: prefer recover (timeout+bg), else setsid+timeout on start.sh.
       if [[ -n "$rec" ]]; then
-        timeout "${HAB_ISOLATE_CRDB_START_TIMEOUT:-60}" bash "$rec" \
+        timeout "${DBENCH_ISOLATE_CRDB_START_TIMEOUT:-60}" bash "$rec" \
           >/tmp/hab-crdb-ensure.log 2>&1 || true
       elif [[ -n "$lab" ]]; then
-        timeout "${HAB_ISOLATE_CRDB_START_TIMEOUT:-60}" \
+        timeout "${DBENCH_ISOLATE_CRDB_START_TIMEOUT:-60}" \
           setsid bash "$lab" </dev/null >/tmp/hab-crdb-ensure.log 2>&1 || true
       else
         log "ensure-up: no start script for cockroachdb"
@@ -563,10 +569,10 @@ ensure_up() {
     kaiwudb)
       # Same SSH-attach hazard as CRDB (kwbase start --background).
       if [[ -n "$rec" ]]; then
-        timeout "${HAB_ISOLATE_KW_START_TIMEOUT:-90}" bash "$rec" \
+        timeout "${DBENCH_ISOLATE_KW_START_TIMEOUT:-90}" bash "$rec" \
           >/tmp/hab-kw-ensure.log 2>&1 || true
       elif [[ -n "$lab" ]]; then
-        timeout "${HAB_ISOLATE_KW_START_TIMEOUT:-90}" \
+        timeout "${DBENCH_ISOLATE_KW_START_TIMEOUT:-90}" \
           setsid bash "$lab" </dev/null >/tmp/hab-kw-ensure.log 2>&1 || true
       else
         log "ensure-up: no start script for kaiwudb"
@@ -587,9 +593,9 @@ ensure_up() {
       # Persist the cap into conf/*-env.sh before start/recover.
       # MEMORY_SIZE is per-JVM. ConfigNode + DataNode share one cgroup on the node,
       # so medium-8c32g must stay well under 32G combined (12G → ~10.5G Xmx each).
-      iot_mem="${HAB_IOTDB_MEMORY_SIZE:-}"
+      iot_mem="${DBENCH_IOTDB_MEMORY_SIZE:-}"
       if [[ -z "$iot_mem" ]]; then
-        case "${HAB_CGROUP_PROFILE:-}" in
+        case "${DBENCH_CGROUP_PROFILE:-}" in
           small-*) iot_mem="6G" ;;
           large-*) iot_mem="24G" ;;
           medium-*|*) iot_mem="12G" ;;
@@ -602,11 +608,11 @@ ensure_up() {
           fi
         done
       fi
-      log "ensure-up: iotdb MEMORY_SIZE=${iot_mem} profile=${HAB_CGROUP_PROFILE:-<unset>} home=${iot_home:-<none>} stage=${HAB_IOTDB_STAGE:-full}"
+      log "ensure-up: iotdb MEMORY_SIZE=${iot_mem} profile=${DBENCH_CGROUP_PROFILE:-<unset>} home=${iot_home:-<none>} stage=${DBENCH_IOTDB_STAGE:-full}"
       # Raft peers are 75/76/77. isolate-round starts stage=confignode on all hosts
       # first (quorum), then stage=datanode. Single-host ensure-up still does both.
-      # Do NOT rely on HAB_START_CONFIGNODE via recover: node.env.iotdb sets it to 0.
-      local stage="${HAB_IOTDB_STAGE:-full}"
+      # Do NOT rely on DBENCH_START_CONFIGNODE via recover: node.env.iotdb sets it to 0.
+      local stage="${DBENCH_IOTDB_STAGE:-full}"
       if [[ "$stage" != "datanode" ]]; then
         if [[ -n "$iot_home" ]] \
           && ! pgrep -f '[o]rg.apache.iotdb.confignode.service.ConfigNode' >/dev/null 2>&1; then
@@ -617,7 +623,7 @@ ensure_up() {
         # Consensus :10720 binds before internal :10710 (needs quorum leader).
         if [[ "$stage" == "confignode" ]]; then
           local _cn_i
-          for ((_cn_i = 0; _cn_i < "${HAB_ISOLATE_IOTDB_CN_WAIT_SEC:-120}"; _cn_i++)); do
+          for ((_cn_i = 0; _cn_i < "${DBENCH_ISOLATE_IOTDB_CN_WAIT_SEC:-120}"; _cn_i++)); do
             if ss -lntp 2>/dev/null | grep -qE ':(10720)\b'; then
               break
             fi
@@ -627,8 +633,8 @@ ensure_up() {
       fi
       if [[ "$stage" != "confignode" ]]; then
         if [[ -n "$rec" ]]; then
-          timeout "${HAB_ISOLATE_IOTDB_START_TIMEOUT:-360}" \
-            env MEMORY_SIZE="$iot_mem" HAB_RECOVER_WAIT_SEC="${HAB_ISOLATE_IOTDB_WAIT_SEC:-300}" \
+          timeout "${DBENCH_ISOLATE_IOTDB_START_TIMEOUT:-360}" \
+            env MEMORY_SIZE="$iot_mem" DBENCH_RECOVER_WAIT_SEC="${DBENCH_ISOLATE_IOTDB_WAIT_SEC:-300}" \
             bash "$rec" >/tmp/hab-iotdb-ensure.log 2>&1 || true
         elif [[ -n "$iot_home" ]]; then
           setsid bash -c "cd '$iot_home' && ./sbin/start-datanode.sh -d" \
@@ -650,32 +656,32 @@ ensure_up() {
       fi
       ;;
   esac
-  local wait_sec="${HAB_ISOLATE_START_WAIT_SEC:-90}" i
+  local wait_sec="${DBENCH_ISOLATE_START_WAIT_SEC:-90}" i
   # Fresh Yugabyte seed (post-wipe) often needs >90s before yb-master/tserver are up.
-  if [[ "$db" == "yugabyte" && "${HAB_YB_SEED:-0}" == "1" ]]; then
-    wait_sec="${HAB_ISOLATE_YB_SEED_WAIT_SEC:-180}"
+  if [[ "$db" == "yugabyte" && "${DBENCH_YB_SEED:-0}" == "1" ]]; then
+    wait_sec="${DBENCH_ISOLATE_YB_SEED_WAIT_SEC:-180}"
   elif [[ "$db" == "yugabyte" ]]; then
-    wait_sec="${HAB_ISOLATE_YB_PEER_WAIT_SEC:-120}"
+    wait_sec="${DBENCH_ISOLATE_YB_PEER_WAIT_SEC:-120}"
   elif [[ "$db" == "mysql" ]]; then
     # initialize-insecure + first mysqld start can lag past process appearance.
-    wait_sec="${HAB_ISOLATE_MYSQL_WAIT_SEC:-120}"
+    wait_sec="${DBENCH_ISOLATE_MYSQL_WAIT_SEC:-120}"
   elif [[ "$db" == "tidb" ]]; then
-    wait_sec="${HAB_ISOLATE_TIDB_WAIT_SEC:-180}"
+    wait_sec="${DBENCH_ISOLATE_TIDB_WAIT_SEC:-180}"
   elif [[ "$db" == "oceanbase" ]]; then
     # Fresh bootstrap allocates log_disk (e.g. 24G) before :2881 listens.
-    wait_sec="${HAB_ISOLATE_OB_WAIT_SEC:-300}"
+    wait_sec="${DBENCH_ISOLATE_OB_WAIT_SEC:-300}"
   elif [[ "$db" == "cockroachdb" ]]; then
     # Process-only ready; SQL accepts after cluster-init on the orchestrator.
-    wait_sec="${HAB_ISOLATE_CRDB_WAIT_SEC:-60}"
+    wait_sec="${DBENCH_ISOLATE_CRDB_WAIT_SEC:-60}"
   elif [[ "$db" == "kaiwudb" ]]; then
-    wait_sec="${HAB_ISOLATE_KW_WAIT_SEC:-90}"
+    wait_sec="${DBENCH_ISOLATE_KW_WAIT_SEC:-90}"
   elif [[ "$db" == "iotdb" ]]; then
     # Large-heap DataNode cold start commonly exceeds 90s.
-    wait_sec="${HAB_ISOLATE_IOTDB_WAIT_SEC:-300}"
+    wait_sec="${DBENCH_ISOLATE_IOTDB_WAIT_SEC:-300}"
   elif [[ "$db" == "tdengine" ]]; then
-    wait_sec="${HAB_ISOLATE_TD_WAIT_SEC:-120}"
+    wait_sec="${DBENCH_ISOLATE_TD_WAIT_SEC:-120}"
   elif [[ "$db" == "influxdb" ]]; then
-    wait_sec="${HAB_ISOLATE_INFLUX_WAIT_SEC:-90}"
+    wait_sec="${DBENCH_ISOLATE_INFLUX_WAIT_SEC:-90}"
   fi
   for ((i = 0; i < wait_sec; i++)); do
     if db_ready "$db"; then
@@ -746,7 +752,7 @@ norm_cpu() {
 # After the round database is up: leaf exists, procs>0, and cpu/memory match the profile.
 verify_cgroup() {
   local db="$1"
-  local leaf="/sys/fs/cgroup/habench/${db}"
+  local leaf="/sys/fs/cgroup/dbench/${db}"
   local procs cpu mem profile resolver got line k v exp_cpu="" exp_mem=""
   if [[ ! -d "$leaf" ]]; then
     log "cgroup FAIL: leaf missing ${leaf}"
@@ -759,12 +765,12 @@ verify_cgroup() {
     log "cgroup FAIL: ${db} procs=0 cpu=${cpu} mem=${mem}"
     return 1
   fi
-  profile="${HAB_CGROUP_PROFILE:-}"
+  profile="${DBENCH_CGROUP_PROFILE:-}"
   if [[ -z "$profile" || "$profile" == "unlimited" ]]; then
     log "cgroup OK: ${db} procs=${procs} cpu=${cpu} mem=${mem} (no numeric profile)"
     return 0
   fi
-  resolver="${HAB_CGROUP_DIR:-/data/fyx/habench/cgroup}/resolve_profile.py"
+  resolver="${DBENCH_CGROUP_DIR:-/data/fyx/dbench-harness/cgroup}/resolve_profile.py"
   if [[ ! -f "$resolver" ]]; then
     log "cgroup FAIL: resolver missing ${resolver}"
     return 1
@@ -777,8 +783,8 @@ verify_cgroup() {
     k="${line%%=*}"
     v="${line#*=}"
     case "$k" in
-      HAB_CG_CPU_MAX) exp_cpu="$v" ;;
-      HAB_CG_MEMORY_MAX) exp_mem="$v" ;;
+      DBENCH_CG_CPU_MAX) exp_cpu="$v" ;;
+      DBENCH_CG_MEMORY_MAX) exp_mem="$v" ;;
     esac
   done <<<"$got"
   if [[ "$(norm_cpu "$cpu")" != "$(norm_cpu "$exp_cpu")" || "$mem" != "$exp_mem" ]]; then
@@ -786,11 +792,11 @@ verify_cgroup() {
     return 1
   fi
   local cgdir kpid pidfile
-  cgdir="${HAB_CGROUP_DIR:-/data/fyx/habench/cgroup}"
+  cgdir="${DBENCH_CGROUP_DIR:-/data/fyx/dbench-harness/cgroup}"
   if [[ -f "${cgdir}/limit-keeper.sh" ]]; then
     kpid=""
     for pidfile in \
-      "/var/lib/habench/cgroup-active/${db}.keeper.pid" \
+      "/var/lib/dbench/cgroup-active/${db}.keeper.pid" \
       "${cgdir}/active/${db}.keeper.pid"; do
       if [[ -f "$pidfile" ]]; then
         kpid="$(tr -d '[:space:]' <"$pidfile" 2>/dev/null || true)"
@@ -927,17 +933,17 @@ wipe_db() {
       ;;
     yugabyte)
       # Prefer node.env base dir; else wipe every local node* tree.
-      if [[ -f /data/fyx/habenchmark/node.env.yugabyte ]]; then
+      if [[ -f /data/fyx/dbench-harness/node.env.yugabyte ]]; then
         # shellcheck disable=SC1091
         set -a
         # shellcheck source=/dev/null
-        . /data/fyx/habenchmark/node.env.yugabyte
+        . /data/fyx/dbench-harness/node.env.yugabyte
         set +a
       fi
-      if [[ -n "${HAB_BASE_DIR:-}" && -d "${HAB_BASE_DIR}" ]]; then
-        wipe_paths "${HAB_BASE_DIR}"
-        mkdir -p "${HAB_BASE_DIR}"
-        chown -R "${HAB_YB_USER:-fengyouxu}:" "${HAB_BASE_DIR}" 2>/dev/null || true
+      if [[ -n "${DBENCH_BASE_DIR:-}" && -d "${DBENCH_BASE_DIR}" ]]; then
+        wipe_paths "${DBENCH_BASE_DIR}"
+        mkdir -p "${DBENCH_BASE_DIR}"
+        chown -R "${DBENCH_YB_USER:-fengyouxu}:" "${DBENCH_BASE_DIR}" 2>/dev/null || true
       else
         for d in /data/fyx/ssd/yugabyte/node*; do
           [[ -d "$d" ]] || continue
@@ -980,7 +986,7 @@ cluster_init_db() {
   case "$db" in
     oceanbase)
       # Fresh wipe clears etc+data: observers listen but RS catalogs are empty until
-      # ALTER SYSTEM BOOTSTRAP. Habench JDBC uses root@sys / jdbc:.../test.
+      # ALTER SYSTEM BOOTSTRAP. DbenchHarness JDBC uses root@sys / jdbc:.../test.
       local i ready=0 mysqlbin="" mypass=() out=""
       for mysqlbin in mysql obclient; do
         command -v "$mysqlbin" >/dev/null 2>&1 && break
@@ -990,7 +996,7 @@ cluster_init_db() {
         log "cluster-init oceanbase: mysql/obclient not found"
         return 1
       fi
-      # Prefer empty password (a-mock YAML); fall back to HAB_OB_OPTS admin_password.
+      # Prefer empty password (a-mock YAML); fall back to DBENCH_OB_OPTS admin_password.
       ob_mysql_try() {
         local pass="$1"; shift
         if [[ -n "$pass" ]]; then
@@ -1026,7 +1032,7 @@ cluster_init_db() {
       out="$(ob_mysql_cap -e "SHOW DATABASES;" || true)"
       if echo "$out" | grep -qiE "__all_database|not bootstrap|OB_NOT_INIT|doesn't exist"; then
         log "cluster-init oceanbase: running ALTER SYSTEM BOOTSTRAP (zone1/2/3)"
-        if ! ob_mysql -e "ALTER SYSTEM BOOTSTRAP ZONE 'zone1' SERVER '10.110.105.75:2882', ZONE 'zone2' SERVER '10.110.105.76:2882', ZONE 'zone3' SERVER '10.110.105.77:2882';"; then
+        if ! ob_mysql -e "ALTER SYSTEM BOOTSTRAP ZONE 'zone1' SERVER '10.110.105.75:2882', ZONE 'zone2' SERVER '10.110.105.76:2882', ZONE 'zone3' SERVER '10.110.105.67:2882';"; then
           log "cluster-init oceanbase: BOOTSTRAP failed"
           return 1
         fi
@@ -1159,7 +1165,7 @@ FLUSH PRIVILEGES;"
           return 1
         fi
       fi
-      # Prove TCP auth (what Habench JDBC uses), not only unix_socket.
+      # Prove TCP auth (what DbenchHarness JDBC uses), not only unix_socket.
       if ! mysql_cli mysql -uroot -proot -h127.0.0.1 -P3306 -e "SELECT 1" >/dev/null; then
         log "cluster-init mysql: TCP 127.0.0.1 root/root failed"
         return 1

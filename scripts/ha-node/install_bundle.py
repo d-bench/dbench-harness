@@ -3,7 +3,7 @@
 
 Remote layout (multi-db safe)::
 
-    /data/fyx/habench/
+    /data/fyx/dbench-harness/
       _common.sh
       tidb-inject.sh / tidb-recover.sh / ...
       node.env.tidb
@@ -19,7 +19,7 @@ Transport: **one SSH per host** — local ``tar`` streamed into remote extract
 
 Bundle layouts accepted:
 
-1. Single-DB: ``bundle/<host>/node.env``  (HAB_DB inside, or ``--db``)
+1. Single-DB: ``bundle/<host>/node.env``  (DBENCH_DB inside, or ``--db``)
 2. Multi-DB:  ``bundle/<db>/<host>/node.env``
 """
 
@@ -90,12 +90,12 @@ CGROUP_NAMES = (
     "README.md",
 )
 
-_HAB_DB_RE = re.compile(r"^HAB_DB=(.+)$", re.M)
+_DBENCH_DB_RE = re.compile(r"^DBENCH_DB=(.+)$", re.M)
 
 
-def read_hab_db(env_path: Path) -> Optional[str]:
+def read_dbench_db(env_path: Path) -> Optional[str]:
     text = env_path.read_text(encoding="utf-8")
-    m = _HAB_DB_RE.search(text)
+    m = _DBENCH_DB_RE.search(text)
     if not m:
         return None
     return m.group(1).strip().strip("\"'")
@@ -146,7 +146,7 @@ def discover_targets(
     for host_dir in sorted(bundle.iterdir()):
         if not host_dir.is_dir() or not (host_dir / "node.env").is_file():
             continue
-        db = db_arg or read_hab_db(host_dir / "node.env") or bundle.name
+        db = db_arg or read_dbench_db(host_dir / "node.env") or bundle.name
         if db_arg and db != db_arg:
             continue
         out.append((host_dir.name, host_dir, db))
@@ -213,7 +213,7 @@ def install_host_once(
         f"tar -xf - -C {remote_dir} && "
         f"chmod +x {remote_dir}/*.sh {remote_dir}/lab-start/*.sh {remote_dir}/cgroup/*.sh "
         f"{remote_dir}/cgroup/resolve_profile.py 2>/dev/null || true; "
-        f"echo HAB_INSTALL_OK host={host} dbs={','.join(dbs)}; "
+        f"echo DBENCH_INSTALL_OK host={host} dbs={','.join(dbs)}; "
         f"ls -1 {remote_dir}/node.env* 2>/dev/null || true"
     )
     cmd = ssh_base(ssh_user, ssh_port, identity) + [f"{ssh_user}@{host}", remote_cmd]
@@ -256,7 +256,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     p.add_argument(
         "--remote-dir",
-        default="/data/fyx/habench",
+        default="/data/fyx/dbench-harness",
         help="Target directory on each DB host (must match YAML --ha-script-dir)",
     )
     p.add_argument(
@@ -296,7 +296,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     by_host: Dict[str, List[Tuple[str, Path]]] = defaultdict(list)
     for host, host_dir, db in targets:
         if not db or db in (".", ".."):
-            raise SystemExit(f"cannot infer HAB_DB for {host_dir}/node.env (pass --db)")
+            raise SystemExit(f"cannot infer DBENCH_DB for {host_dir}/node.env (pass --db)")
         by_host[host].append((db, host_dir / "node.env"))
 
     templates = Path(__file__).resolve().parent

@@ -9,13 +9,13 @@
 #   ./scripts/lab/check-5db-distributed.sh --db tidb,oceanbase
 #
 # Exit 0 only when all selected checks pass.
-# Secrets: config/lab.env (HAB_OB_PASSWORD) — see config/lab.env.example
+# Secrets: config/lab.env (DBENCH_OB_PASSWORD) — see config/lab.env.example
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
@@ -26,9 +26,9 @@ DO_SQL=1
 DO_SSH=1
 ONLY_DBS=""
 OB_USER="${OB_USER:-root@sys}"
-OB_PASS="${OB_PASS:-${HAB_OB_PASSWORD:-}}"
+OB_PASS="${OB_PASS:-${DBENCH_OB_PASSWORD:-}}"
 
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
+HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
 
 usage() {
   sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'

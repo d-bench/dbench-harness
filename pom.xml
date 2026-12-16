@@ -2,10 +2,10 @@
 		 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 		 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>com.github.habench</groupId>
-	<artifactId>habench</artifactId>
+	<groupId>cn.dbench</groupId>
+	<artifactId>dbench-harness</artifactId>
 	<version>0.1.0-SNAPSHOT</version>
-	<name>habench</name>
+	<name>dbench-harness</name>
 	<description>Independent HA validation and multi-workload JDBC load platform (TPC-C / Sysbench / TSBS) with chaos orchestration, RTO/RPO verify, and embedded UI.</description>
 
 	<licenses>
@@ -13,7 +13,7 @@
 			<name>Apache License, Version 2.0</name>
 			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
 			<distribution>repo</distribution>
-			<comments>Primary license for habench platform code (orchestration, Sysbench/TSBS, chaos, UI, docs).</comments>
+			<comments>Primary license for dbench-harness platform code (orchestration, Sysbench/TSBS, chaos, UI, docs).</comments>
 		</license>
 		<license>
 			<name>GNU General Public License, version 2</name>
@@ -24,7 +24,7 @@
 	</licenses>
 
 	<!-- Project home -->
-	<url>https://gitee.com/micahfeng/habench</url>
+	<url>https://gitee.com/micahfeng/dbench-harness</url>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -309,10 +309,10 @@
 				<artifactId>maven-jar-plugin</artifactId>
 				<version>3.3.0</version>
 				<configuration>
-					<finalName>habench</finalName>
+					<finalName>dbench-harness</finalName>
 					<archive>
 						<manifestEntries>
-							<Implementation-Title>habench</Implementation-Title>
+							<Implementation-Title>dbench-harness</Implementation-Title>
 							<Implementation-Version>${project.version}</Implementation-Version>
 							<Build-Timestamp>${maven.build.timestamp}</Build-Timestamp>
 						</manifestEntries>
@@ -377,27 +377,27 @@
 	</build>
 
 	<organization>
-		<name>habench</name>
-		<url>https://gitee.com/micahfeng/habench</url>
+		<name>dbench-harness</name>
+		<url>https://gitee.com/micahfeng/dbench-harness</url>
 	</organization>
 
 	<issueManagement>
-		<url>https://gitee.com/micahfeng/habench/issues</url>
+		<url>https://gitee.com/micahfeng/dbench-harness/issues</url>
 		<system>Gitee</system>
 	</issueManagement>
 
 	<scm>
-		<url>https://gitee.com/micahfeng/habench</url>
-		<connection>scm:git:https://gitee.com/micahfeng/habench.git</connection>
-		<developerConnection>scm:git:https://gitee.com/micahfeng/habench.git</developerConnection>
+		<url>https://gitee.com/micahfeng/dbench-harness</url>
+		<connection>scm:git:https://gitee.com/micahfeng/dbench-harness.git</connection>
+		<developerConnection>scm:git:https://gitee.com/micahfeng/dbench-harness.git</developerConnection>
 	</scm>
 
-	<!-- Current maintainers of habench. Historical TPC-C driver contributors listed below for attribution. -->
+	<!-- Current maintainers of dbench-harness. Historical TPC-C driver contributors listed below for attribution. -->
 	<developers>
 		<developer>
 			<id>micahfeng</id>
-			<name>habench Maintainers</name>
-			<url>https://gitee.com/micahfeng/habench</url>
+			<name>dbench-harness Maintainers</name>
+			<url>https://gitee.com/micahfeng/dbench-harness</url>
 			<roles>
 				<role>maintainer</role>
 			</roles>

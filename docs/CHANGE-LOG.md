@@ -1,9 +1,16 @@
 # Change log
 
-## habench 0.1.x
+## dbench-harness (identity)
 
-* Product name **habench** (Apache License 2.0): HA / multi-workload JDBC
-  validation platform.
+* Renamed from **habench** → **dbench-harness** (HA experiment harness，不是
+  benchmark). Archive site: [dbench.cn](https://dbench.cn).
+* Maven `cn.dbench:dbench-harness`, package `cn.dbench.harness`, entry
+  `DbenchHarness`, JAR `dbench-harness.jar`, env `DBENCH_*`.
+* Lab defaults: `/data/fyx/dbench-harness`, cgroup root `/sys/fs/cgroup/dbench`.
+
+## dbench-harness 0.1.x
+
+* HA / multi-workload JDBC validation platform (Apache License 2.0).
 * HA experiment orchestration (YAML), Sysbench / TSBS drivers, ChaosBlade & Docker chaos.
 * Embedded Jetty + React UI.
 * Load runs only via experiment YAML / UI (no classic standalone TPC-C shell

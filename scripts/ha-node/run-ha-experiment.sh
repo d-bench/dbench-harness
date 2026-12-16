@@ -12,7 +12,7 @@
 #   ./scripts/ha-node/run-ha-experiment.sh --db all --suite-dir generated/compare/sysbench-ha-2h
 #
 # Env:
-#   SSH_PORT=2233 SSH_USER=root HAB_REMOTE_DIR=/data/fyx/habench
+#   SSH_PORT=2233 SSH_USER=root DBENCH_REMOTE_DIR=/data/fyx/dbench-harness
 #   SKIP_PREFLIGHT=1   # 跳过 kill 冒烟（不推荐）
 #   SKIP_INSTALL=1     # 跳过 bundle 安装
 #
@@ -36,8 +36,8 @@ fi
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
-REMOTE_DIR="${HAB_REMOTE_DIR:-/data/fyx/habench}"
-BUNDLE_ROOT="${HAB_BUNDLE_ROOT:-$ROOT/generated/ha-node-bundle}"
+REMOTE_DIR="${DBENCH_REMOTE_DIR:-/data/fyx/dbench-harness}"
+BUNDLE_ROOT="${DBENCH_BUNDLE_ROOT:-$ROOT/generated/ha-node-bundle}"
 SKIP_PREFLIGHT="${SKIP_PREFLIGHT:-0}"
 SKIP_INSTALL="${SKIP_INSTALL:-0}"
 
@@ -140,8 +140,8 @@ preflight_kill() {
   local host="$2"
   echo "======== [3/4] fault inject preflight (node-process kill) $db @ $host ========"
   local args=(--db "$db" --host "$host")
-  SSH_USER="$SSH_USER" SSH_PORT="$SSH_PORT" HAB_REMOTE_DIR="$REMOTE_DIR" \
-    HAB_BUNDLE_ROOT="$BUNDLE_ROOT" \
+  SSH_USER="$SSH_USER" SSH_PORT="$SSH_PORT" DBENCH_REMOTE_DIR="$REMOTE_DIR" \
+    DBENCH_BUNDLE_ROOT="$BUNDLE_ROOT" \
     bash "$ROOT/scripts/ha-node/verify-kill-recover.sh" "${args[@]}"
 }
 

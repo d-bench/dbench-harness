@@ -280,7 +280,7 @@ function DockerChaosFields({
         <label className="config-field">
           <span>目标容器</span>
           <input
-            value={exp.chaos.targetContainer ?? "habench-db-node1"}
+            value={exp.chaos.targetContainer ?? "dbench-harness-db-node1"}
             onChange={(e) =>
               update({ chaos: { ...exp.chaos, targetContainer: e.target.value } })
             }

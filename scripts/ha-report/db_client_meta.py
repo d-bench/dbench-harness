@@ -92,7 +92,7 @@ JDBC_BY_PRODUCT: Dict[str, Dict[str, str]] = {
     },
 }
 
-# Align with habench/pom.xml when pom cannot be read.
+# Align with dbench-harness/pom.xml when pom cannot be read.
 POM_FALLBACK_VERSIONS: Dict[Tuple[str, str], str] = {
     ("org.postgresql", "postgresql"): "42.7.1",
     ("mysql", "mysql-connector-java"): "8.0.23",

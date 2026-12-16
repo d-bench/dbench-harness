@@ -3,28 +3,28 @@
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "${SCRIPT_DIR}" || exit 1
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 if [[ -f "${REPO_ROOT}/scripts/check-java.sh" ]]; then
     # shellcheck source=/dev/null
     . "${REPO_ROOT}/scripts/check-java.sh"
-    hab_require_java 11 || exit 1
+    dbench_require_java 11 || exit 1
 fi
 # Prefer OpenJDK 17 when present — Java 25 ProcessBuilder has spawned "exec spawn helper"
 # failures for python3/report on some lab hosts.
-if [[ -z "${HAB_JAVA_FORCE:-}" ]]; then
+if [[ -z "${DBENCH_JAVA_FORCE:-}" ]]; then
   for cand in \
       /usr/lib/jvm/java-17-openjdk-amd64/bin/java \
       /usr/lib/jvm/java-17-openjdk/bin/java \
       /usr/lib/jvm/java-11-openjdk-amd64/bin/java; do
     if [[ -x "${cand}" ]]; then
-      export HAB_JAVA="${cand}"
+      export DBENCH_JAVA="${cand}"
       break
     fi
   done
 fi
-JAVA_BIN="${HAB_JAVA:-java}"
+JAVA_BIN="${DBENCH_JAVA:-java}"
 echo "Using Java: ${JAVA_BIN} ($("${JAVA_BIN}" -version 2>&1 | head -1))"
 
 if [ $# -lt 1 ] ; then
@@ -41,24 +41,24 @@ fi
 
 EXPERIMENT_ABS="$(cd "$(dirname "${EXPERIMENT}")" && pwd)/$(basename "${EXPERIMENT}")"
 
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
-TOKEN="${HABENCH_UI_TOKEN:-}"
-# Optional legacy path: run inside UI JVM (HABENCH_EXPERIMENT_IN_UI=1)
-IN_UI="${HABENCH_EXPERIMENT_IN_UI:-0}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
+TOKEN="${DBENCH_UI_TOKEN:-}"
+# Optional legacy path: run inside UI JVM (DBENCH_EXPERIMENT_IN_UI=1)
+IN_UI="${DBENCH_EXPERIMENT_IN_UI:-0}"
 
 setCP() {
-    export myCP="../habench.jar:../lib/*"
+    export myCP="../dbench-harness.jar:../lib/*"
 }
 
 setCP || exit 1
 
 # Fail fast if package is older than YAML fields (e.g. phases.rpoSettleSec).
-JAR_FILE="${SCRIPT_DIR}/../habench.jar"
+JAR_FILE="${SCRIPT_DIR}/../dbench-harness.jar"
 if [ ! -f "${JAR_FILE}" ]; then
     echo "ERROR: missing ${JAR_FILE}; run: mvn -Dskip.ui=true -DskipTests package" >&2
     exit 1
 fi
-if ! javap -classpath "${JAR_FILE}" com.github.habench.control.experiment.PhaseConfig 2>/dev/null \
+if ! javap -classpath "${JAR_FILE}" cn.dbench.harness.control.experiment.PhaseConfig 2>/dev/null \
     | grep -q 'setRpoSettleSec'; then
     echo "ERROR: ${JAR_FILE} is too old (no PhaseConfig.rpoSettleSec)." >&2
     echo "  Rebuild from repo root, then re-run:" >&2
@@ -82,14 +82,14 @@ fi
 if [ "${IN_UI}" = "1" ] && [ "${UI_UP}" = "1" ]; then
     REL_FILE="${EXPERIMENT_ABS#"${SCRIPT_DIR}/"}"
     if [ "${REL_FILE}" = "${EXPERIMENT_ABS}" ]; then
-        echo "ERROR: with HABENCH_EXPERIMENT_IN_UI=1, YAML must live under ${SCRIPT_DIR}" >&2
+        echo "ERROR: with DBENCH_EXPERIMENT_IN_UI=1, YAML must live under ${SCRIPT_DIR}" >&2
         exit 1
     fi
     AUTH_ARGS=()
     if [ -n "${TOKEN}" ]; then
         AUTH_ARGS=(-H "Authorization: Bearer ${TOKEN}")
     fi
-    echo "HABENCH_EXPERIMENT_IN_UI=1 — submitting into UI process: ${REL_FILE}"
+    echo "DBENCH_EXPERIMENT_IN_UI=1 — submitting into UI process: ${REL_FILE}"
     RESP="$(curl -sf -X POST "${UI_URL}/api/experiments/start-yaml" \
         -H "Content-Type: application/json" \
         "${AUTH_ARGS[@]}" \
@@ -112,16 +112,16 @@ if [ "${IN_UI}" = "1" ] && [ "${UI_UP}" = "1" ]; then
     done
 fi
 
-export HABENCH_UI_URL="${UI_URL}"
+export DBENCH_UI_URL="${UI_URL}"
 if [ -n "${TOKEN}" ]; then
-    export HABENCH_UI_TOKEN="${TOKEN}"
+    export DBENCH_UI_TOKEN="${TOKEN}"
 fi
-# Default ingest on when UI is up; set HABENCH_UI_INGEST=0 to disable.
-if [ -z "${HABENCH_UI_INGEST:-}" ]; then
+# Default ingest on when UI is up; set DBENCH_UI_INGEST=0 to disable.
+if [ -z "${DBENCH_UI_INGEST:-}" ]; then
     if [ "${UI_UP}" = "1" ]; then
-        export HABENCH_UI_INGEST=1
+        export DBENCH_UI_INGEST=1
     else
-        export HABENCH_UI_INGEST=0
+        export DBENCH_UI_INGEST=0
     fi
 fi
 
@@ -133,11 +133,11 @@ else
 fi
 
 # Prefer scripts/ha-report (lab nodes often lack .cursor/skills).
-REPORT_SCRIPT="${HABENCH_REPORT_SCRIPT:-}"
+REPORT_SCRIPT="${DBENCH_REPORT_SCRIPT:-}"
 if [ -z "${REPORT_SCRIPT}" ]; then
     for candidate in \
         "${SCRIPT_DIR}/../../scripts/ha-report/generate_ha_report.py" \
-        "${SCRIPT_DIR}/../../.cursor/skills/habench-ha-report/scripts/generate_ha_report.py"; do
+        "${SCRIPT_DIR}/../../.cursor/skills/dbench-harness-ha-report/scripts/generate_ha_report.py"; do
         if [ -f "${candidate}" ]; then
             REPORT_SCRIPT="${candidate}"
             break
@@ -146,16 +146,16 @@ if [ -z "${REPORT_SCRIPT}" ]; then
 fi
 JAVA_REPORT_ARGS=()
 if [ -n "${REPORT_SCRIPT}" ] && [ -f "${REPORT_SCRIPT}" ]; then
-    JAVA_REPORT_ARGS=(-Dhabench.report.script="${REPORT_SCRIPT}")
+    JAVA_REPORT_ARGS=(-Ddbench.report.script="${REPORT_SCRIPT}")
 fi
 
 # Heap default: raise for large TSBS loads. Note: "Requested array size exceeds VM limit"
 # is NOT fixed by -Xmx alone (Java array hard cap ~2GB); UiIngest + SQL fingerprinting
-# bound that path. Override with HABENCH_JAVA_OPTS.
+# bound that path. Override with DBENCH_JAVA_OPTS.
 DEFAULT_JAVA_OPTS="-Xms512m -Xmx4g"
-JAVA_OPTS="${HABENCH_JAVA_OPTS:-${DEFAULT_JAVA_OPTS}}"
+JAVA_OPTS="${DBENCH_JAVA_OPTS:-${DEFAULT_JAVA_OPTS}}"
 # shellcheck disable=SC2206
 JAVA_OPTS_ARR=( ${JAVA_OPTS} )
 
-"${JAVA_BIN}" "${JAVA_OPTS_ARR[@]}" -Dhabench.run.dir="${SCRIPT_DIR}" "${JAVA_REPORT_ARGS[@]}" \
-    -cp "$myCP" com.github.habench.Habench --experiment "${EXPERIMENT_ABS}"
+"${JAVA_BIN}" "${JAVA_OPTS_ARR[@]}" -Ddbench.run.dir="${SCRIPT_DIR}" "${JAVA_REPORT_ARGS[@]}" \
+    -cp "$myCP" cn.dbench.harness.DbenchHarness --experiment "${EXPERIMENT_ABS}"

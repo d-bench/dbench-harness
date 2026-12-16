@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export habench report dirs to evidence.json (dbaMode / dbench ingest).
+"""Export dbench-harness report dirs to evidence.json (dbaMode / dbench ingest).
 
 Usage:
   export_evidence.py /path/to/generated/reports/<experimentId>

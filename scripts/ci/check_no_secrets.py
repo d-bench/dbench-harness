@@ -101,8 +101,8 @@ PASSWORD_ALLOW = {
     "your-token",
     "<password>",
     "<token>",
-    "hab_ob_password",
-    "hab_influx_token",
+    "dbench_ob_password",
+    "dbench_influx_token",
     "ob_pass",
     "influx_token",
 }
@@ -281,7 +281,7 @@ def self_test() -> int:
         'password: ""\n'
         "password=\n"
         "uiEnabled=false\n"
-        "HAB_OB_PASSWORD=\n"
+        "DBENCH_OB_PASSWORD=\n"
         "INFLUX_TOKEN=\n"
         "token: Optional[str] = None\n"
         'f"  password: {yaml_quote(password)}"\n'

@@ -25,17 +25,17 @@
 #   ./scripts/lab/run-matrix-gap-serial.sh --no-health --no-ui
 #
 # Env:
-#   HAB_SSH_PORT / HABENCH_UI_URL / CONTINUE_ON_ERROR / START_UI
-#   SKIP_HEALTH=1  RESULTS_DIR=...  (default: target/run/habenchmark-results)
+#   DBENCH_SSH_PORT / DBENCH_UI_URL / CONTINUE_ON_ERROR / START_UI
+#   SKIP_HEALTH=1  RESULTS_DIR=...  (default: target/run/dbench-harness-results)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
-RESULTS_DIR="${RESULTS_DIR:-${RUN_DIR}/habenchmark-results}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+RESULTS_DIR="${RESULTS_DIR:-${RUN_DIR}/dbench-harness-results}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 
@@ -219,7 +219,7 @@ find_report_dir_after() {
   return 1
 }
 
-# Newest habenchmark-results dump whose basename starts with experiment name.
+# Newest dbench-harness-results dump whose basename starts with experiment name.
 latest_result_json() {
   local name="$1" d newest="" json
   shopt -s nullglob
@@ -361,8 +361,8 @@ require_runtime() {
     log "HINT: or set RUN_DIR=/path/to/target/run if runtime lives elsewhere"
     return 1
   fi
-  if [[ ! -f "${RUN_DIR}/../habench.jar" && ! -f "${RUN_DIR}/../HABenchmarkSQL.jar" ]]; then
-    log "ERROR: missing habench jar next to ${RUN_DIR} (../habench.jar or ../HABenchmarkSQL.jar)"
+  if [[ ! -f "${RUN_DIR}/../dbench-harness.jar" && ! -f "${RUN_DIR}/../HABenchmarkSQL.jar" ]]; then
+    log "ERROR: missing dbench-harness jar next to ${RUN_DIR} (../dbench-harness.jar or ../HABenchmarkSQL.jar)"
     log "HINT: mvn -DskipTests package  (needs Java 11+)"
     return 1
   fi

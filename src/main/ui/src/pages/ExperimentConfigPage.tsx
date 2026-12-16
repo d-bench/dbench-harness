@@ -168,7 +168,7 @@ export default function ExperimentConfigPage({ onStarted }: ExperimentConfigPage
         <div className="info-banner">
           一键启动需要先运行独立 UI 服务：
           <code> ./runUIServer.sh </code>
-          （或 <code>Habench --serve</code>）。请使用本项目的实验配置 UI / CLI 发起实验。
+          （或 <code>DbenchHarness --serve</code>）。请使用本项目的实验配置 UI / CLI 发起实验。
         </div>
       )}
 

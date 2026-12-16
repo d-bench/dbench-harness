@@ -3,7 +3,7 @@
 #
 # Usage:
 #   oceanbase-start.sh cluster    # obd cluster start (default cluster my_ob_cluster)
-#   oceanbase-start.sh observer   # habench-start-observer.sh on this node
+#   oceanbase-start.sh observer   # dbench-harness-start-observer.sh on this node
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -11,9 +11,9 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 . "$ROOT/_common.sh"
 
 MODE="${1:-observer}"
-CLUSTER="${HAB_OB_CLUSTER:-my_ob_cluster}"
-OBD_USER="${HAB_OB_USER:-fengyouxu}"
-START_SH="${HAB_OB_START:-/data/fyx/oceanbase/habench-start-observer.sh}"
+CLUSTER="${DBENCH_OB_CLUSTER:-my_ob_cluster}"
+OBD_USER="${DBENCH_OB_USER:-fengyouxu}"
+START_SH="${DBENCH_OB_START:-/data/fyx/oceanbase/dbench-harness-start-observer.sh}"
 
 case "$MODE" in
   cluster)

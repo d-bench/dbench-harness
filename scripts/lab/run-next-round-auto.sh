@@ -6,24 +6,24 @@
 #   2) Write/refresh A8 conclusion snapshot under generated/batch/
 #   3) Wave0: check-7db-lab.sh --process --cluster
 #   4) Optional CRDB wipe+init (license window for A4)
-#   5) run-a4.sh with CONTINUE_ON_ERROR=1, HAB_CGROUP_PROFILE=large-16c64g
+#   5) run-a4.sh with CONTINUE_ON_ERROR=1, DBENCH_CGROUP_PROFILE=large-16c64g
 #   6) Gate file: forbid blind A5 if A4 incomplete
 #
-# Usage (on lab 75 or from repo with HABENCH_ROOT):
+# Usage (on lab 75 or from repo with DBENCH_ROOT):
 #   ./scripts/lab/run-next-round-auto.sh
 #   ./scripts/lab/run-next-round-auto.sh --skip-wait          # A8 already done
 #   ./scripts/lab/run-next-round-auto.sh --phase0-only        # wait+conclude only
 #   ./scripts/lab/run-next-round-auto.sh --from-wave0         # skip wait/conclude
 #   ./scripts/lab/run-next-round-auto.sh --dry-run
-#   HAB_AUTO_CRDB_WIPE=0 ./scripts/lab/run-next-round-auto.sh
-#   HAB_WAVE0_SOFT=1 ./scripts/lab/run-next-round-auto.sh    # warn-only on check fail
+#   DBENCH_AUTO_CRDB_WIPE=0 ./scripts/lab/run-next-round-auto.sh
+#   DBENCH_WAVE0_SOFT=1 ./scripts/lab/run-next-round-auto.sh    # warn-only on check fail
 #
 # Env:
-#   HAB_SSH_PORT (default 2233)
-#   HAB_WAIT_A8_PID_FILE  default generated/batch/a8-ha-1h.pid
-#   HAB_WAIT_A8_BATCH     default generated/batch/a-a8-20261202-082755
-#   HAB_AUTO_CRDB_WIPE    default 1
-#   HAB_WAVE0_SOFT        default 0 (nonzero exit aborts before A4)
+#   DBENCH_SSH_PORT (default 2233)
+#   DBENCH_WAIT_A8_PID_FILE  default generated/batch/a8-ha-1h.pid
+#   DBENCH_WAIT_A8_BATCH     default generated/batch/a-a8-20261202-082755
+#   DBENCH_AUTO_CRDB_WIPE    default 1
+#   DBENCH_WAVE0_SOFT        default 0 (nonzero exit aborts before A4)
 #   CONTINUE_ON_ERROR     default 1 for A4
 #
 set -euo pipefail
@@ -31,16 +31,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE:-large-16c64g}"
-export HAB_AUTO_CRDB_WIPE="${HAB_AUTO_CRDB_WIPE:-1}"
-export HAB_WAVE0_SOFT="${HAB_WAVE0_SOFT:-0}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE:-large-16c64g}"
+export DBENCH_AUTO_CRDB_WIPE="${DBENCH_AUTO_CRDB_WIPE:-1}"
+export DBENCH_WAVE0_SOFT="${DBENCH_WAVE0_SOFT:-0}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
-PID_FILE="${HAB_WAIT_A8_PID_FILE:-$ROOT/generated/batch/a8-ha-1h.pid}"
-A8_BATCH="${HAB_WAIT_A8_BATCH:-$ROOT/generated/batch/a-a8-20261202-082755}"
+PID_FILE="${DBENCH_WAIT_A8_PID_FILE:-$ROOT/generated/batch/a8-ha-1h.pid}"
+A8_BATCH="${DBENCH_WAIT_A8_BATCH:-$ROOT/generated/batch/a-a8-20261202-082755}"
 LOG_DIR="$ROOT/generated/batch"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 MASTER_LOG="$LOG_DIR/next-round-auto-$STAMP.log"
@@ -62,7 +62,7 @@ while [[ $# -gt 0 ]]; do
     --phase0-only) PHASE0_ONLY=1; shift ;;
     --from-wave0) FROM_WAVE0=1; SKIP_WAIT=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
-    --no-crdb-wipe) HAB_AUTO_CRDB_WIPE=0; shift ;;
+    --no-crdb-wipe) DBENCH_AUTO_CRDB_WIPE=0; shift ;;
     *)
       echo "Unknown arg: $1" >&2
       exit 2
@@ -75,7 +75,7 @@ log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "$MASTER_LOG"; }
 
 echo "$MASTER_LOG" >"$LOG_DIR/next-round-auto.latest-log"
 echo "$$" >"$LOG_DIR/next-round-auto.pid"
-log "next-round-auto start root=$ROOT dry_run=$DRY_RUN skip_wait=$SKIP_WAIT phase0_only=$PHASE0_ONLY from_wave0=$FROM_WAVE0 crdb_wipe=$HAB_AUTO_CRDB_WIPE"
+log "next-round-auto start root=$ROOT dry_run=$DRY_RUN skip_wait=$SKIP_WAIT phase0_only=$PHASE0_ONLY from_wave0=$FROM_WAVE0 crdb_wipe=$DBENCH_AUTO_CRDB_WIPE"
 log "master_log=$MASTER_LOG state=$STATE_DIR"
 
 wait_a8() {
@@ -177,8 +177,8 @@ wave0() {
   set -e
   if [[ "$rc" -ne 0 ]]; then
     log "Wave0 FAILED rc=$rc"
-    if [[ "$HAB_WAVE0_SOFT" == "1" ]]; then
-      log "HAB_WAVE0_SOFT=1 — continue to A4 anyway"
+    if [[ "$DBENCH_WAVE0_SOFT" == "1" ]]; then
+      log "DBENCH_WAVE0_SOFT=1 — continue to A4 anyway"
       return 0
     fi
     return "$rc"
@@ -187,8 +187,8 @@ wave0() {
 }
 
 crdb_wipe_reinit() {
-  if [[ "$HAB_AUTO_CRDB_WIPE" != "1" ]]; then
-    log "skip CRDB wipe (HAB_AUTO_CRDB_WIPE=$HAB_AUTO_CRDB_WIPE)"
+  if [[ "$DBENCH_AUTO_CRDB_WIPE" != "1" ]]; then
+    log "skip CRDB wipe (DBENCH_AUTO_CRDB_WIPE=$DBENCH_AUTO_CRDB_WIPE)"
     return 0
   fi
   log "==== CRDB wipe+init on 75/76/77 (license window) ===="
@@ -198,18 +198,18 @@ crdb_wipe_reinit() {
   fi
   local h
   for h in 75 76 77; do
-    ssh -o BatchMode=yes -o ConnectTimeout=20 -p "$HAB_SSH_PORT" "root@10.110.105.$h" \
+    ssh -o BatchMode=yes -o ConnectTimeout=20 -p "$DBENCH_SSH_PORT" "root@10.110.105.$h" \
       'pkill -9 -x cockroach || true; sleep 1; pgrep -a cockroach || echo cockroach-down' \
       | tee -a "$MASTER_LOG" || true
   done
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data1; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data1; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data1'
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.76 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.76 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data2; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data2; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data2'
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.77 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.67 \
     'rm -rf /data/fyx/ssd/cockroachdb/cockroachdb-data3; mkdir -p /data/fyx/ssd/cockroachdb/cockroachdb-data3; chown -R root:root /data/fyx/ssd/cockroachdb/cockroachdb-data3'
   for h in 75 76 77; do
-    ssh -o BatchMode=yes -p "$HAB_SSH_PORT" "root@10.110.105.$h" \
+    ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" "root@10.110.105.$h" \
       'timeout 45 bash /data/fyx/cockroachdb/start.sh >/tmp/crdb-start-auto.log 2>&1; echo rc=$?; pgrep -a cockroach | head -1' \
       | tee -a "$MASTER_LOG"
   done
@@ -218,34 +218,34 @@ crdb_wipe_reinit() {
     ok=0
     timeout 1 bash -c 'echo >/dev/tcp/10.110.105.75/26367' 2>/dev/null && ok=$((ok + 1)) || true
     timeout 1 bash -c 'echo >/dev/tcp/10.110.105.76/26368' 2>/dev/null && ok=$((ok + 1)) || true
-    timeout 1 bash -c 'echo >/dev/tcp/10.110.105.77/26369' 2>/dev/null && ok=$((ok + 1)) || true
+    timeout 1 bash -c 'echo >/dev/tcp/10.110.105.67/26369' 2>/dev/null && ok=$((ok + 1)) || true
     log "CRDB ports up: $ok/3 (try $i)"
     [[ "$ok" -eq 3 ]] && break
     sleep 2
   done
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'cd /data/fyx/cockroachdb && ./cockroach init --insecure --host=10.110.105.75:26367' \
     | tee -a "$MASTER_LOG" || true
   sleep 4
-  # A4/TPC-C YAML uses user=habench (empty password, insecure). Wipe resets users.
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
+  # A4/TPC-C YAML uses user=dbench-harness (empty password, insecure). Wipe resets users.
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
     'cd /data/fyx/cockroachdb && ./cockroach sql --insecure --host=10.110.105.75:26367 -e "
-CREATE USER IF NOT EXISTS habench;
-GRANT admin TO habench;
+CREATE USER IF NOT EXISTS dbench-harness;
+GRANT admin TO dbench-harness;
 SHOW USERS;
 SHOW CLUSTER SETTING enterprise.license;
 SHOW CLUSTER SETTING server.max_open_transactions_per_gateway;
 "' \
-    | tee -a "$MASTER_LOG" | tee "$STATE_DIR/crdb-habench-user.txt"
-  ssh -o BatchMode=yes -p "$HAB_SSH_PORT" root@10.110.105.75 \
-    'cd /data/fyx/cockroachdb && ./cockroach node status --insecure --host=10.110.105.75:26367 && ./cockroach sql --insecure --host=10.110.105.75:26367 --user=habench -e "SELECT 1 AS habench_ok;"' \
+    | tee -a "$MASTER_LOG" | tee "$STATE_DIR/crdb-dbench-harness-user.txt"
+  ssh -o BatchMode=yes -p "$DBENCH_SSH_PORT" root@10.110.105.75 \
+    'cd /data/fyx/cockroachdb && ./cockroach node status --insecure --host=10.110.105.75:26367 && ./cockroach sql --insecure --host=10.110.105.75:26367 --user=dbench-harness -e "SELECT 1 AS dbench-harness_ok;"' \
     | tee -a "$MASTER_LOG" | tee "$STATE_DIR/crdb-status.txt"
-  log "CRDB wipe+init done (habench user ready)"
+  log "CRDB wipe+init done (dbench-harness user ready)"
 }
 
 run_a4() {
   log "==== A4 TPC-C wh100 seven-DB (NO auto A5) ===="
-  log "HAB_CGROUP_PROFILE=$HAB_CGROUP_PROFILE CONTINUE_ON_ERROR=$CONTINUE_ON_ERROR"
+  log "DBENCH_CGROUP_PROFILE=$DBENCH_CGROUP_PROFILE CONTINUE_ON_ERROR=$CONTINUE_ON_ERROR"
   if [[ "$DRY_RUN" -eq 1 ]]; then
     log "DRY: would run run-a4.sh"
     return 0

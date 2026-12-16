@@ -5,7 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 COMPOSE_FILE="${SAMPLE_DOCKER_COMPOSE:-${SCRIPT_DIR}/docker-compose.sample-3node.yml}"
-PROJECT="${SAMPLE_DOCKER_PROJECT:-habench-db}"
+PROJECT="${SAMPLE_DOCKER_PROJECT:-dbench-harness-db}"
 IMAGE="${SAMPLE_DB_IMAGE:-postgres:16}"
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -29,8 +29,8 @@ done
 # Optional vendor cluster init (KaiwuDB / CRDB-style). Empty = skip (PostgreSQL sample).
 INIT_BIN="${SAMPLE_DB_INIT_BINARY:-}"
 if [[ -n "${INIT_BIN}" ]]; then
-  INIT_HOST="${SAMPLE_DB_INIT_HOST:-habench-db-node1:26257}"
-  docker exec habench-db-node1 "${INIT_BIN}" init --insecure \
+  INIT_HOST="${SAMPLE_DB_INIT_HOST:-dbench-harness-db-node1:26257}"
+  docker exec dbench-harness-db-node1 "${INIT_BIN}" init --insecure \
     --host="${INIT_HOST}" 2>/dev/null || true
 fi
 

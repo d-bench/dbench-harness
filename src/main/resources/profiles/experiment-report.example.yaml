@@ -1,16 +1,16 @@
 # Auto-generated experiment report (HTML/Markdown)
 #
-# After COMPLETED (default), Habench shells out to
-# `.cursor/skills/habench-ha-report/scripts/generate_ha_report.py` and writes:
+# After COMPLETED (default), DbenchHarness shells out to
+# `.cursor/skills/dbench-harness-ha-report/scripts/generate_ha_report.py` and writes:
 #   <repo>/generated/reports/<experimentId>/report.html
 #
 # Disable: report.enabled: false
-#   or HABENCH_REPORT_ENABLED=0 / -Dhabench.report.enabled=false
+#   or DBENCH_REPORT_ENABLED=0 / -Ddbench.report.enabled=false
 # Collect node HW via SSH: report.collectHw: true
-#   or HABENCH_REPORT_COLLECT_HW=1
+#   or DBENCH_REPORT_COLLECT_HW=1
 # Host CPU/mem/disk IO + data-dir size (upload script, fetch after run):
 #   report.collectHostMetrics: true
-#   or HABENCH_REPORT_COLLECT_HOST_METRICS=1
+#   or DBENCH_REPORT_COLLECT_HOST_METRICS=1
 #   Optional: logicalDataBytes (for compression_ratio), dataPaths (override registry)
 #
 experiment:

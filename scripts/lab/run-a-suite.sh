@@ -26,15 +26,15 @@
 # Resource caps:
 #   A1–A6 are applied by run-a-matrix-all.sh / run-bench-flow.sh
 #     A1 small-4c16g; A2/A3/A5/A6 medium-8c32g; A4 large-16c64g
-#   A7 and a7s34 set HAB_CGROUP_PROFILE=medium-8c32g when it is unset
+#   A7 and a7s34 set DBENCH_CGROUP_PROFILE=medium-8c32g when it is unset
 #
 # Round isolation (default on): before each job, stop every other lab database
 # and start this job's database so host memory is not shared across products.
-#   --no-isolate or HAB_ISOLATE_DB=0 keeps co-resident databases running.
+#   --no-isolate or DBENCH_ISOLATE_DB=0 keeps co-resident databases running.
 #
 # Data reinstall (default on): each job wipes the target DB data directories and
 # re-bootstraps so warehouse / sbtest / TSBS history cannot leak across runs.
-#   --no-reinstall or HAB_REINSTALL_DB=0 skips wipe (keep existing datadir).
+#   --no-reinstall or DBENCH_REINSTALL_DB=0 skips wipe (keep existing datadir).
 #
 # Flow gates (align docs/database-bench.excalidraw + single-run-automation-flow):
 #   --preflight              after each job's isolate/ensure-up, run
@@ -51,16 +51,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
-# Lab SSH listens on 2233; host metrics + collect-hw read HAB_SSH_PORT / chaos.sshPort.
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
+export DBENCH_FLOW_ROOT="${ROOT}"
+# Lab SSH listens on 2233; host metrics + collect-hw read DBENCH_SSH_PORT / chaos.sshPort.
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 RUN_DIR="${RUN_DIR:-${ROOT}/target/run}"
 REPORTS_DIR="${REPORTS_DIR:-${ROOT}/generated/reports}"
 COMPARE_SCRIPT="${COMPARE_SCRIPT:-$("${ROOT}/scripts/resolve-ha-report.sh" generate_compare_report.py)}"
-UI_URL="${HABENCH_UI_URL:-http://127.0.0.1:8080}"
+UI_URL="${DBENCH_UI_URL:-http://127.0.0.1:8080}"
 START_UI="${START_UI:-1}"
 CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
 SUITE="${SUITE:-all}"
@@ -68,15 +68,15 @@ DRY_RUN=0
 NO_COMPARE=0
 COMPARE_ONLY=0
 RESUME_BATCH=""
-DO_PREFLIGHT="${HAB_BENCH_PREFLIGHT:-0}"
-REQUIRE_REPORT_GATE="${HAB_REQUIRE_REPORT_GATE:-0}"
-REQUIRE_COMPLETE="${HAB_REQUIRE_COMPLETE:-0}"
-PREFLIGHT_PROFILE="${HAB_CGROUP_PROFILE:-}"
-case "${HAB_ISOLATE_DB:-1}" in
+DO_PREFLIGHT="${DBENCH_BENCH_PREFLIGHT:-0}"
+REQUIRE_REPORT_GATE="${DBENCH_REQUIRE_REPORT_GATE:-0}"
+REQUIRE_COMPLETE="${DBENCH_REQUIRE_COMPLETE:-0}"
+PREFLIGHT_PROFILE="${DBENCH_CGROUP_PROFILE:-}"
+case "${DBENCH_ISOLATE_DB:-1}" in
   0|false|FALSE|no|NO) ISOLATE_DB=0 ;;
   *) ISOLATE_DB=1 ;;
 esac
-case "${HAB_REINSTALL_DB:-1}" in
+case "${DBENCH_REINSTALL_DB:-1}" in
   0|false|FALSE|no|NO) REINSTALL_DB=0 ;;
   *) REINSTALL_DB=1 ;;
 esac
@@ -126,13 +126,13 @@ esac
 # A7/A8 plan cap. A1–A6 keep whatever the caller exported (matrix / bench-flow).
 case "${SUITE}" in
   a7|a7s34|a8)
-    if [[ -z "${HAB_CGROUP_PROFILE:-}" ]]; then
-      HAB_CGROUP_PROFILE="$(hab_suite_cgroup_profile "${SUITE}")"
-      export HAB_CGROUP_PROFILE
+    if [[ -z "${DBENCH_CGROUP_PROFILE:-}" ]]; then
+      DBENCH_CGROUP_PROFILE="$(dbench_suite_cgroup_profile "${SUITE}")"
+      export DBENCH_CGROUP_PROFILE
     fi
     ;;
 esac
-PREFLIGHT_PROFILE="${HAB_CGROUP_PROFILE:-}"
+PREFLIGHT_PROFILE="${DBENCH_CGROUP_PROFILE:-}"
 
 # Map an experiment yaml basename to the lab database id used by isolate-round-db.sh.
 job_db_id() {
@@ -369,9 +369,9 @@ check_report_artifacts() {
   log "REPORT OK ${name}: md/html/tps present"
   # Flow L2-lite (optional / formal)
   if [[ "${REQUIRE_REPORT_GATE}" == "1" ]]; then
-    hab_report_l2_lite "${report}" "${name}" 1 || return 1
+    dbench_report_l2_lite "${report}" "${name}" 1 || return 1
   else
-    hab_report_l2_lite "${report}" "${name}" 0 || true
+    dbench_report_l2_lite "${report}" "${name}" 0 || true
   fi
   return 0
 }
@@ -420,10 +420,10 @@ run_one() {
       return 0
     fi
     # Optional: skip prior FAIL so the suite can continue remaining DBs without re-running
-    # a known failure (HAB_RESUME_SKIP_FAILED=1).
-    if [[ "${HAB_RESUME_SKIP_FAILED:-0}" == "1" ]] \
+    # a known failure (DBENCH_RESUME_SKIP_FAILED=1).
+    if [[ "${DBENCH_RESUME_SKIP_FAILED:-0}" == "1" ]] \
         && grep -qE "^${label}\|${name}\|FAIL\|" "${RESUME_BATCH}/results.tsv" 2>/dev/null; then
-      log "==== SKIP ${label} (resume prior FAIL; HAB_RESUME_SKIP_FAILED=1) ===="
+      log "==== SKIP ${label} (resume prior FAIL; DBENCH_RESUME_SKIP_FAILED=1) ===="
       echo "${label}|${name}|FAIL|rc=1|resume-skipped:${RESUME_BATCH}" >>"${BATCH_DIR}/results.tsv"
       return 0
     fi
@@ -444,10 +444,10 @@ run_one() {
     fi
     if [[ "${REINSTALL_DB}" == "1" ]]; then
       iso_args+=(--reinstall)
-      export HAB_REINSTALL_DB=1
+      export DBENCH_REINSTALL_DB=1
     else
       iso_args+=(--no-reinstall)
-      export HAB_REINSTALL_DB=0
+      export DBENCH_REINSTALL_DB=0
     fi
     log "isolate round db=${dbid} reinstall=${REINSTALL_DB} (stop others; wipe datadir when reinstall=1)"
     if [[ "${DRY_RUN}" -eq 1 ]]; then
@@ -465,7 +465,7 @@ run_one() {
     # (smoke already did this — without it Java preflight gets HTTP 401).
     if [[ "${dbid}" == "influxdb" && "${DRY_RUN}" -ne 1 ]]; then
       local fill_msg
-      fill_msg="$(hab_fill_influx_yaml_token "${yaml}" 2>&1 || true)"
+      fill_msg="$(dbench_fill_influx_yaml_token "${yaml}" 2>&1 || true)"
       [[ -n "${fill_msg}" ]] && log "${fill_msg}"
     fi
   fi
@@ -492,7 +492,7 @@ run_one() {
     # Stay set +e through preflight failure: re-enabling set -e before
     # "return 1" aborts the suite job loop (CONTINUE_ON_ERROR broken).
     set +e
-    hab_bench_preflight "${pf_args[@]}"
+    dbench_bench_preflight "${pf_args[@]}"
     pfrc=$?
     if [[ "${pfrc}" -ne 0 ]]; then
       log "ERROR: bench preflight failed for ${dbid} — refuse job ${label}"
@@ -534,10 +534,10 @@ run_one() {
   else
     # Offline regen fallback when auto report failed (e.g. JVM spawn helper).
     local rj gen outdir
-    rj="$(ls -dt "${RUN_DIR}"/habench-results/"${name}"-_*/report.json 2>/dev/null | head -1 || true)"
+    rj="$(ls -dt "${RUN_DIR}"/dbench-harness-results/"${name}"-_*/report.json 2>/dev/null | head -1 || true)"
     # also match timestamp suffix pattern
     if [[ -z "${rj}" ]]; then
-      rj="$(ls -dt "${RUN_DIR}"/habench-results/"${name}"*_*/report.json 2>/dev/null | head -1 || true)"
+      rj="$(ls -dt "${RUN_DIR}"/dbench-harness-results/"${name}"*_*/report.json 2>/dev/null | head -1 || true)"
     fi
     gen="$("${ROOT}/scripts/resolve-ha-report.sh" generate_ha_report.py 2>/dev/null || true)"
     if [[ -n "${rj}" && -f "${rj}" && -n "${gen}" && -f "${gen}" ]]; then
@@ -661,7 +661,7 @@ run_suite_once() {
   : >"${BATCH_DIR}/results.tsv"
 
   log "---- suite ${suite_name}: ${#JOBS[@]} jobs → ${BATCH_DIR} ----"
-  log "cgroup_profile=${HAB_CGROUP_PROFILE:-<unset>} isolate=${ISOLATE_DB} reinstall=${REINSTALL_DB}"
+  log "cgroup_profile=${DBENCH_CGROUP_PROFILE:-<unset>} isolate=${ISOLATE_DB} reinstall=${REINSTALL_DB}"
   log "continue_on_error=${CONTINUE_ON_ERROR} resume_batch=${RESUME_BATCH:--} preflight=${DO_PREFLIGHT} report_gate=${REQUIRE_REPORT_GATE} require_complete=${REQUIRE_COMPLETE}"
   preflight_jobs
   # Suite-level multi-DB preflight removed: under isolate other DBs are DOWN.
@@ -714,7 +714,7 @@ run_suite_once() {
   if [[ "${fails}" -gt 0 || "${cmp_rc}" -ne 0 ]]; then
     return 1
   fi
-  if [[ "${REQUIRE_COMPLETE}" == "1" ]] && ! hab_suite_is_complete "${BATCH_DIR}/results.tsv" "${#JOBS[@]}"; then
+  if [[ "${REQUIRE_COMPLETE}" == "1" ]] && ! dbench_suite_is_complete "${BATCH_DIR}/results.tsv" "${#JOBS[@]}"; then
     return 1
   fi
   return 0

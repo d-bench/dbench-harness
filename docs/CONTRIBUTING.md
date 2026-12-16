@@ -1,9 +1,17 @@
-# Contributing to habench
+# Contributing to dbench-harness
 
 ## Identity
 
-This repository is **habench** (`com.github.habench:habench`).
-Please use that name in docs, issues, and commit messages.
+| | |
+|--|--|
+| **Product name** | **dbench-harness** — HA experiment harness，不是 benchmark |
+| **Archive site** | [dbench.cn](https://dbench.cn) |
+| **Maven** | `cn.dbench:dbench-harness` |
+| **Java package** | `cn.dbench.harness` |
+| **Entry / JAR** | `cn.dbench.harness.DbenchHarness` / `dbench-harness.jar` |
+| **Env** | `DBENCH_*` |
+
+Use **dbench-harness** in docs, issues, and commit messages.
 
 ## Licensing for contributors
 

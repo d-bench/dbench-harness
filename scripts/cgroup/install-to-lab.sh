@@ -5,14 +5,14 @@
 #   ./scripts/cgroup/install-to-lab.sh --host 10.110.105.75 --dry-run
 #
 # When run ON a lab node (e.g. server75), that host is updated locally (no SSH loopback).
-# Remote layout: /data/fyx/habench/cgroup/
+# Remote layout: /data/fyx/dbench-harness/cgroup/
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$ROOT/../.." && pwd)"
-REMOTE_DIR="${HAB_CGROUP_REMOTE_DIR:-/data/fyx/habench/cgroup}"
-SSH_USER="${HAB_SSH_USER:-root}"
-SSH_PORT="${HAB_SSH_PORT:-2233}"
+REMOTE_DIR="${DBENCH_CGROUP_REMOTE_DIR:-/data/fyx/dbench-harness/cgroup}"
+SSH_USER="${DBENCH_SSH_USER:-root}"
+SSH_PORT="${DBENCH_SSH_PORT:-2233}"
 HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
 DRY_RUN=0
 

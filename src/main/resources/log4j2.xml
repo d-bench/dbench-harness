@@ -20,19 +20,19 @@
 		<Root level="info">
 			<AppenderRef ref="Console" />
 		</Root>
-		<Logger name="com.github.habench" level="info"
+		<Logger name="cn.dbench.harness" level="info"
 			additivity="false">
 			<AppenderRef ref="Console" />
 			<AppenderRef ref="BenchmarkLog" />
 		</Logger>
-		<Logger name="com.github.habench.bench.tpcc.jTPCCMonkey.terminalIO" level="info"
+		<Logger name="cn.dbench.harness.bench.tpcc.jTPCCMonkey.terminalIO" level="info"
 			additivity="false">
 			<AppenderRef ref="TerminalIO" />
 		</Logger>
 		<!-- Other loggers could be (each of the packages):-->
-		<!-- com.github.habench.bench.tpcc.application -->
-		<!-- com.github.habench.bench.util.jdbc -->
-		<!-- com.github.habench.bench.tpcc -->
-		<!-- com.github.habench.bench.tpcc.loader -->
+		<!-- cn.dbench.harness.bench.tpcc.application -->
+		<!-- cn.dbench.harness.bench.util.jdbc -->
+		<!-- cn.dbench.harness.bench.tpcc -->
+		<!-- cn.dbench.harness.bench.tpcc.loader -->
 	</Loggers>
 </Configuration>

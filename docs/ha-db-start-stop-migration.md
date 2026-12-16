@@ -5,7 +5,7 @@
 
 > 基准环境（2026-07-24）：库机 `10.110.105.75/76/77`，SSH `root@host -p 2233`  
 > 各库**完整安装部署**见 [lab-db-ops-runbook.md](lab-db-ops-runbook.md)  
-> 各库**日常启停命令**见本文 §6；故障类型定义见 skill `habench-fault-types`
+> 各库**日常启停命令**见本文 §6；故障类型定义见 skill `dbench-harness-fault-types`
 
 **推荐阅读顺序（迁移当天）**
 
@@ -29,16 +29,16 @@
 | `DATA_USER` | `fengyouxu` | OB / YB / tiup 数据目录属主 |
 | `BIN_ROOT` | `/data/fyx` | 二进制与配置 |
 | `SSD_ROOT` | `/data/fyx/ssd` | 数据盘 |
-| `HA_DIR` | `/data/fyx/habench` | inject/recover + `node.env.<db>` |
+| `HA_DIR` | `/data/fyx/dbench-harness` | inject/recover + `node.env.<db>` |
 | `OB_PASSWORD` | （见现网 `node.env` / 保密） | OceanBase `root@sys` |
 
 ```bash
 export N1=10.110.105.75 N2=10.110.105.76 N3=10.110.105.77
 export SSH_PORT=2233 SSH_USER=root
-export HA_DIR=/data/fyx/habench
+export HA_DIR=/data/fyx/dbench-harness
 # 仓库根目录（压测机）
-export HAB_REPO=~/habench   # 或实际 clone 路径
-cd "$HAB_REPO"
+export DBENCH_REPO=~/dbench-harness   # 或实际 clone 路径
+cd "$DBENCH_REPO"
 ```
 
 ---
@@ -60,7 +60,7 @@ sudo apt install -y \
 
 | 包 / 命令 | 用途 |
 |-----------|------|
-| JDK 11+、`mvn` | 编译与运行 habench |
+| JDK 11+、`mvn` | 编译与运行 dbench-harness |
 | `psql` | 冒烟探活 Kaiwu / CRDB / YB |
 | `mysql` | 冒烟探活 TiDB / OceanBase |
 | `ssh` / `scp` | 下发脚本、远程 inject/recover |
@@ -77,10 +77,10 @@ java -version    # ≥ 11
 ### 1.2 拉取代码并编译
 
 ```bash
-cd "$HAB_REPO"
+cd "$DBENCH_REPO"
 mvn -Dskip.ui=true -DskipTests package
 # 成功标志：
-test -f target/habench.jar && test -x target/run/runExperiment.sh && echo OK
+test -f target/dbench-harness.jar && test -x target/run/runExperiment.sh && echo OK
 ```
 
 可选 UI（图表）：另开终端 `./target/run/runUIServer.sh`（非发压必需）。
@@ -199,7 +199,7 @@ ${HA_DIR}/
 ### 4.2 生成 bundle（若仓库尚无或 IP 已变）
 
 ```bash
-GEN=.cursor/skills/habench-generate-config/scripts/generate_experiment.py
+GEN=.cursor/skills/dbench-harness-generate-config/scripts/generate_experiment.py
 
 # 示例：只刷 YB 的 node.env（五库都要时对每个 --db 跑一遍，或沿用 generated/ha-node-bundle）
 python3 "$GEN" --db yugabyte --protocol pg --ha true --scene sysbench --duration 10m \
@@ -209,7 +209,7 @@ python3 "$GEN" --db yugabyte --protocol pg --ha true --scene sysbench --duration
   -o /tmp/yb-ha-smoke.yaml
 ```
 
-生成器已为五库写出完整 `node.env`（含 YB 的 `HAB_ADVERTISE` / `HAB_BASE_DIR` / `HAB_SQL_PORT`，CRDB 的 `HAB_SQL_PORT` / `HAB_CRDB_START`）。  
+生成器已为五库写出完整 `node.env`（含 YB 的 `DBENCH_ADVERTISE` / `DBENCH_BASE_DIR` / `DBENCH_SQL_PORT`，CRDB 的 `DBENCH_SQL_PORT` / `DBENCH_CRDB_START`）。  
 **不要**留下仅一行注释的占位文件。
 
 现网模板目录：`generated/ha-node-bundle/<db>/<host>/node.env`。
@@ -230,7 +230,7 @@ python3 scripts/ha-node/install_bundle.py \
 
 ```bash
 ssh -p "$SSH_PORT" "$SSH_USER@$N1" \
-  'grep -E "^(HAB_DB|HAB_SQL_PORT|HAB_ADVERTISE)=" '"$HA_DIR"'/node.env.yugabyte; ls '"$HA_DIR"'/*-inject.sh'
+  'grep -E "^(DBENCH_DB|DBENCH_SQL_PORT|DBENCH_ADVERTISE)=" '"$HA_DIR"'/node.env.yugabyte; ls '"$HA_DIR"'/*-inject.sh'
 ```
 
 ---
@@ -249,7 +249,7 @@ YAML 要求：每个 `bladeTarget` 有 **`injectCommand` + `recoverCommand`**（
 ### 5.2 自行生成示例
 
 ```bash
-python3 .cursor/skills/habench-generate-config/scripts/generate_experiment.py \
+python3 .cursor/skills/dbench-harness-generate-config/scripts/generate_experiment.py \
   --db kaiwudb --protocol pg \
   --endpoints "${N1}:26267,${N2}:26268,${N3}:26269" \
   --duration 2h --scene sysbench --ha true \
@@ -306,7 +306,7 @@ bash ${HA_DIR}/oceanbase-inject.sh
 ### 6.4 CockroachDB
 
 ```bash
-bash ${HA_DIR}/cockroachdb-recover.sh      # 调 HAB_CRDB_START（默认 start.sh）
+bash ${HA_DIR}/cockroachdb-recover.sh      # 调 DBENCH_CRDB_START（默认 start.sh）
 pkill -9 -x cockroach || true
 ```
 
@@ -336,7 +336,7 @@ bash ${HA_DIR}/yugabyte-inject.sh          # 先杀 yugabyted，再 tserver/mast
 - [ ] `mvn package` 产物存在；`psql` / `mysql` 可用  
 - [ ] 三台 `ssh -o BatchMode=yes -p $SSH_PORT` 成功  
 - [ ] 五库 SQL `SELECT 1` 成功  
-- [ ] `${HA_DIR}` 有五套 inject/recover + 完整 `node.env.*`（YB 含 `HAB_ADVERTISE`/`HAB_BASE_DIR`/`HAB_SQL_PORT`）  
+- [ ] `${HA_DIR}` 有五套 inject/recover + 完整 `node.env.*`（YB 含 `DBENCH_ADVERTISE`/`DBENCH_BASE_DIR`/`DBENCH_SQL_PORT`）  
 - [ ] `target/run/props.*.local`（含 oceanbase）存在  
 - [ ] 对照 YAML 每目标有 `injectCommand`  
 - [ ] `verify-kill-recover --db all` → **ALL PASSED**  
@@ -344,7 +344,7 @@ bash ${HA_DIR}/yugabyte-inject.sh          # 先杀 yugabyted，再 tserver/mast
 ### 7.2 一键冒烟
 
 ```bash
-cd "$HAB_REPO"
+cd "$DBENCH_REPO"
 # 若刚 install_bundle，可加 --skip-sync 加快
 ./scripts/ha-node/verify-kill-recover.sh --db all
 
@@ -383,7 +383,7 @@ cd "$HAB_REPO"
 
 环境变量：`SKIP_PREFLIGHT=1` / `SKIP_INSTALL=1`（不推荐跳过冒烟）。
 
-报告：实验结束后见 `generated/reports/` 或 UI `#/experiment`；HA 报告 skill：`habench-ha-report`。
+报告：实验结束后见 `generated/reports/` 或 UI `#/experiment`；HA 报告 skill：`dbench-harness-ha-report`。
 
 ---
 
@@ -413,6 +413,6 @@ cd "$HAB_REPO"
 | 发压入口 | `scripts/ha-node/run-ha-experiment.sh` |
 | 现网 node.env | `generated/ha-node-bundle/` |
 | 2h 对照套件 | `generated/compare/sysbench-ha-2h/` |
-| 配置生成 | `.cursor/skills/habench-generate-config/` |
+| 配置生成 | `.cursor/skills/dbench-harness-generate-config/` |
 | 完整库安装运维 | `docs/lab-db-ops-runbook.md` |
 | 本手册 | `docs/ha-db-start-stop-migration.md` |

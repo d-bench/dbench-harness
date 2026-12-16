@@ -1,4 +1,4 @@
-# kwjdbc-svt (vendored for habench)
+# kwjdbc-svt (vendored for dbench-harness)
 
 Industry JMeter scenes from [kwjdbc-svt](ssh://git@10.110.105.65:2233/kaiwuDB-Developer/kwjdbc-svt.git):
 

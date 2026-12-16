@@ -1,5 +1,5 @@
 {
-  "name": "habench-ui",
+  "name": "dbench-harness-ui",
   "version": "1.0.0",
   "private": true,
   "scripts": {

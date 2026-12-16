@@ -1,6 +1,6 @@
 # 实验室数据库安装 / 部署 / 启停运维手册
 
-面向 habench 压测环境：把 **KaiwuDB / TiDB / PostgreSQL / MySQL / OceanBase / TDengine /
+面向 dbench-harness 压测环境：把 **KaiwuDB / TiDB / PostgreSQL / MySQL / OceanBase / TDengine /
 CockroachDB / Yugabyte** 的安装布局、端口、启停与清空重建命令整理在一处，便于迁到新机器后复现测试。
 
 > 文档基准时间：2026-07-24。以现网 `10.110.105.75/76/77`（SSH `:2233`）实测为准。
@@ -34,7 +34,7 @@ CockroachDB / Yugabyte** 的安装布局、端口、启停与清空重建命令�
 |------|------|------|
 | 安装 / 二进制 / 配置 | `/data/fyx/<db>/` | 可放任意盘 |
 | 数据目录（建议 SSD） | `/data/fyx/ssd/<db>/...` | 压测数据、WAL/clog |
-| HA 恢复脚本 | `/data/fyx/habench/` | 见仓库 `scripts/ha-node/` |
+| HA 恢复脚本 | `/data/fyx/dbench-harness/` | 见仓库 `scripts/ha-node/` |
 
 SSH：`root@<host> -p 2233`（部分组件用 `fengyouxu` 跑 tiup/obd）。
 
@@ -77,13 +77,13 @@ SSH：`root@<host> -p 2233`（部分组件用 `fengyouxu` 跑 tiup/obd）。
 | TiDB | `root` | （空） | `test` | `com.mysql.cj.jdbc.Driver` · `jdbc:mysql://h:4000/test?...` |
 | PostgreSQL | `postgres` | `postgres`（按你们账号策略） | `postgres` | `org.postgresql.Driver` · `jdbc:postgresql://h:5432/postgres?sslmode=disable` |
 | MySQL | `root` | `root` | `test` | `com.mysql.cj.jdbc.Driver` · `jdbc:mysql://h:3306/test?...` |
-| OceanBase | `root@sys` | 见 obd `root_password`（本地 `config/lab.env` → `HAB_OB_PASSWORD`，勿入库） | `test` | MySQL Driver · `jdbc:mysql://h:2881/test?...` |
+| OceanBase | `root@sys` | 见 obd `root_password`（本地 `config/lab.env` → `DBENCH_OB_PASSWORD`，勿入库） | `test` | MySQL Driver · `jdbc:mysql://h:2881/test?...` |
 | TDengine | `root` | `taosdata` | `benchmark` | `com.taosdata.jdbc.TSDBDriver` · `jdbc:TAOS-WS://h:6042/` |
 
 生成实验 YAML：
 
 ```bash
-python3 .cursor/skills/habench-generate-config/scripts/generate_experiment.py \
+python3 .cursor/skills/dbench-harness-generate-config/scripts/generate_experiment.py \
   --db <kaiwudb|tidb|postgresql|mysql|oceanbase|tdengine> \
   --endpoints '...' --duration 10m --scene sysbench --ha false \
   -o generated/experiment-xxx.yaml
@@ -101,7 +101,7 @@ python3 .cursor/skills/habench-generate-config/scripts/generate_experiment.py \
 | 二进制 | `/data/fyx/kaiwudb/kwbase`（各节点一份） |
 | 数据 | `/data/fyx/ssd/kaiwudb/kwbase-data{1,2,3}` |
 | 配置脚本 | `/data/fyx/kaiwudb/start.sh`、`init.sh` |
-| HA recover | `/data/fyx/habench/kaiwudb-recover.sh` + `node.env` |
+| HA recover | `/data/fyx/dbench-harness/kaiwudb-recover.sh` + `node.env` |
 
 | 节点 | listen | http | store | locality |
 |------|--------|------|-------|----------|
@@ -115,15 +115,15 @@ python3 .cursor/skills/habench-generate-config/scripts/generate_experiment.py \
 
 1. 拷贝 `kwbase` 二进制与 `lib/` 到 `/data/fyx/kaiwudb/`
 2. `mkdir -p /data/fyx/ssd/kaiwudb/kwbase-dataN`
-3. 写好各节点 `start.sh`（或部署 `habench/node.env` + `kaiwudb-recover.sh`）
+3. 写好各节点 `start.sh`（或部署 `dbench-harness/node.env` + `kaiwudb-recover.sh`）
 
 ### 4.3 启动（首次 / 日常）
 
 ```bash
 # 三节点分别执行（示例 n1）— 推荐 cgroup 入口（默认不限）：
-bash /data/fyx/habench/lab-start/kaiwudb-start.sh
+bash /data/fyx/dbench-harness/lab-start/kaiwudb-start.sh
 # 或 symlink：/data/fyx/kaiwudb/start.sh -> .../lab-start/kaiwudb-start.sh
-# 或：bash /data/fyx/habench/kaiwudb-recover.sh
+# 或：bash /data/fyx/dbench-harness/kaiwudb-recover.sh
 ```
 
 **仅首次空目录初始化（在 n1 执行一次）：**
@@ -177,7 +177,7 @@ rm -rf /data/fyx/ssd/kaiwudb/kwbase-dataN/*   # 或整目录重建
 | Deploy | `/data/fyx/tidb/deploy/{pd-2379,tikv-20160,tidb-4000}` |
 | Data | `/data/fyx/ssd/tidb_data/{pd-2379,tikv-20160}` |
 | systemd | `pd-2379` / `tikv-20160` / `tidb-4000` |
-| HA recover | `/data/fyx/habench/tidb-recover.sh` |
+| HA recover | `/data/fyx/dbench-harness/tidb-recover.sh` |
 
 ### 5.2 安装（新机器）
 
@@ -198,14 +198,14 @@ sudo -u fengyouxu -H bash -lc '
 
 ```bash
 # 推荐：整集群（cgroup 入口，默认不限）
-sudo -u fengyouxu -H bash -lc 'bash /data/fyx/habench/lab-start/tidb-start.sh cluster'
+sudo -u fengyouxu -H bash -lc 'bash /data/fyx/dbench-harness/lab-start/tidb-start.sh cluster'
 
 # 或 tiup 直启 + reattach
 sudo -u fengyouxu -H bash -lc 'export PATH=$HOME/.tiup/bin:$PATH; tiup cluster start fyx-tidb'
-/data/fyx/habench/cgroup/db-reattach.sh tidb
+/data/fyx/dbench-harness/cgroup/db-reattach.sh tidb
 
 # 单节点 systemd（HA recover 用）
-bash /data/fyx/habench/lab-start/tidb-start.sh node
+bash /data/fyx/dbench-harness/lab-start/tidb-start.sh node
 ```
 
 启动顺序建议：`pd` → `tikv` → `tidb`。
@@ -398,7 +398,7 @@ mysql -h10.110.105.75 -P3306 -uroot -proot -e 'SELECT VERSION();'
 | home_path | `/data/fyx/oceanbase/observer`（三节点相同） |
 | data_dir | `/data/fyx/ssd/oceanbase/data` |
 | redo_dir | `/data/fyx/ssd/oceanbase/logs` |
-| HA 脚本 | `/data/fyx/oceanbase/habench-start-observer.sh`、`/data/fyx/habench/oceanbase-*.sh` |
+| HA 脚本 | `/data/fyx/oceanbase/dbench-harness-start-observer.sh`、`/data/fyx/dbench-harness/oceanbase-*.sh` |
 
 Zone：`.75=zone1`，`.76=zone2`，`.77=zone3`。
 
@@ -425,7 +425,7 @@ sudo -u fengyouxu -H bash -lc '
 # 推荐
 obd cluster start my_ob_cluster
 # 单节点故障恢复（现网脚本）
-bash /data/fyx/oceanbase/habench-start-observer.sh
+bash /data/fyx/oceanbase/dbench-harness-start-observer.sh
 # 或
 obd cluster start my_ob_cluster -t 10.110.105.75
 ```
@@ -558,7 +558,7 @@ curl -u root:taosdata -d 'show dnodes' http://10.110.105.75:6042/rest/sql
 ```bash
 # 各节点
 bash /data/fyx/cockroachdb/start.sh
-# 或：bash /data/fyx/habench/cockroachdb-recover.sh
+# 或：bash /data/fyx/dbench-harness/cockroachdb-recover.sh
 
 pkill -9 -x cockroach || true
 ```
@@ -589,7 +589,7 @@ psql -h 10.110.105.75 -p 26367 -U root -d defaultdb -c 'SELECT 1'
 
 ```bash
 # 推荐走 recover（会清 root shm、chown、用 fengyouxu 启）
-bash /data/fyx/habench/yugabyte-recover.sh
+bash /data/fyx/dbench-harness/yugabyte-recover.sh
 
 # 手动（示例 N1 join N2）
 runuser -u fengyouxu -- bash -lc '
@@ -645,7 +645,7 @@ PGPASSWORD=yugabyte psql -h 10.110.105.75 -p 5433 -U yugabyte -d yugabyte -c 'SE
 4. **用户**：`fengyouxu`（tiup/obd/YB）、`mysql`、`postgres`、`root`。
 5. **按库安装**：复制二进制或用 tiup/obd/官方包；**数据目录一律落 SSD**。
 6. **账号与库**：建好 `test` / `benchmark` / `defaultdb` / `yugabyte` 等；改密码则同步实验 YAML。
-7. **HA 脚本**：`python3 scripts/ha-node/install_bundle.py ...` 下发 `/data/fyx/habench/`（`node.env.<db>`）；可选 `--with-lab-start --with-cgroup`。
+7. **HA 脚本**：`python3 scripts/ha-node/install_bundle.py ...` 下发 `/data/fyx/dbench-harness/`（`node.env.<db>`）；可选 `--with-lab-start --with-cgroup`。
 8. **cgroup（可选）**：见 §14；默认不限速，配置见 `config/resource-profiles.yaml`。
 9. **验证**：每库「连通性」+ `./scripts/ha-node/verify-kill-recover.sh --db <db>`。
 10. **发压机**：Console 能 SSH 到 DB 节点（HA）；入口 `run-ha-experiment.sh`。
@@ -668,8 +668,8 @@ PGPASSWORD=yugabyte psql -h 10.110.105.75 -p 5433 -U yugabyte -d yugabyte -c 'SE
 | 项 | 路径 |
 |----|------|
 | 配置 | 仓库 `config/resource-profiles.yaml` |
-| 远端工具 | `/data/fyx/habench/cgroup/` |
-| 启动入口 | `/data/fyx/habench/lab-start/<db>-start.sh` |
+| 远端工具 | `/data/fyx/dbench-harness/cgroup/` |
+| 启动入口 | `/data/fyx/dbench-harness/lab-start/<db>-start.sh` |
 
 ### 14.1 部署（压测空闲时）
 
@@ -677,24 +677,24 @@ PGPASSWORD=yugabyte psql -h 10.110.105.75 -p 5433 -U yugabyte -d yugabyte -c 'SE
 # 方式 A：随 HA bundle 下发
 python3 scripts/ha-node/install_bundle.py \
   --bundle generated/ha-node-bundle \
-  --remote-dir /data/fyx/habench \
+  --remote-dir /data/fyx/dbench-harness \
   --ssh-port 2233 --with-lab-start --with-cgroup
 
 # 方式 B：仅 cgroup
 ./scripts/cgroup/install-to-lab.sh
 
 # 各节点一次性（root）
-ssh -p 2233 root@10.110.105.75 'bash /data/fyx/habench/cgroup/setup-cgroup2.sh'
+ssh -p 2233 root@10.110.105.75 'bash /data/fyx/dbench-harness/cgroup/setup-cgroup2.sh'
 ```
 
 ### 14.2 启用限制
 
 ```bash
 # 会话级
-export HAB_CGROUP_PROFILE=medium-16c32g
+export DBENCH_CGROUP_PROFILE=medium-16c32g
 
 # 或单次
-/data/fyx/habench/cgroup/db-start.sh kaiwudb --profile small-4c8g -- /data/fyx/kaiwudb/start-inner.sh
+/data/fyx/dbench-harness/cgroup/db-start.sh kaiwudb --profile small-4c8g -- /data/fyx/kaiwudb/start-inner.sh
 
 # 或改 resource-profiles.yaml 里 db_defaults.kaiwudb
 ```
@@ -705,7 +705,7 @@ Profile：`small-4c8g` / `medium-16c32g` / `large-32c64g` / `unlimited`（默认
 
 | 库 | 命令 |
 |----|------|
-| KaiwuDB | `bash /data/fyx/habench/lab-start/kaiwudb-start.sh`（可 symlink 为 `kaiwudb/start.sh`） |
+| KaiwuDB | `bash /data/fyx/dbench-harness/lab-start/kaiwudb-start.sh`（可 symlink 为 `kaiwudb/start.sh`） |
 | TiDB | `bash .../lab-start/tidb-start.sh node` 或 `cluster` |
 | PostgreSQL | `bash .../lab-start/postgresql-start.sh` |
 | MySQL | `bash .../lab-start/mysql-start.sh` |
@@ -716,12 +716,12 @@ Profile：`small-4c8g` / `medium-16c32g` / `large-32c64g` / `unlimited`（默认
 
 HA recover 脚本在检测到 `cgroup/` 后会自动 `db-reattach`。不带 `--profile` 时沿用该库上次写下的 stamp，并继续由 `limit-keeper.sh` 保持上限；只有 `--profile unlimited` 会清掉上限。
 
-正式矩阵在**开启该轮次数据库之前**会停掉同机其它库（`scripts/lab/isolate-round-db.sh`，由 `run-a-suite.sh` 默认调用）。有数字配额时，报告里的 CPU、内存以 `cpu.max` / `memory.max` 为总量。跳过独占：`--no-isolate` 或 `HAB_ISOLATE_DB=0`。
+正式矩阵在**开启该轮次数据库之前**会停掉同机其它库（`scripts/lab/isolate-round-db.sh`，由 `run-a-suite.sh` 默认调用）。有数字配额时，报告里的 CPU、内存以 `cpu.max` / `memory.max` 为总量。跳过独占：`--no-isolate` 或 `DBENCH_ISOLATE_DB=0`。
 
 ### 14.4 状态
 
 ```bash
-/data/fyx/habench/cgroup/db-status.sh kaiwudb
+/data/fyx/dbench-harness/cgroup/db-status.sh kaiwudb
 ```
 
 ---
@@ -753,6 +753,6 @@ done
 
 - HA 五库迁移手册：[ha-db-start-stop-migration.md](ha-db-start-stop-migration.md)
 - HA 节点脚本：[`scripts/ha-node/README.md`](../scripts/ha-node/README.md)
-- 实验配置生成：`.cursor/skills/habench-generate-config/SKILL.md`
-- 故障类型：`.cursor/skills/habench-fault-types/SKILL.md`
+- 实验配置生成：`.cursor/skills/dbench-harness-generate-config/SKILL.md`
+- 故障类型：`.cursor/skills/dbench-harness-fault-types/SKILL.md`
 - JDBC properties 说明：[PROPERTIES.md](PROPERTIES.md)

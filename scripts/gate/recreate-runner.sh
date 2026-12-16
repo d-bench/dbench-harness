@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Recreate kaiwu_dev as habench gate runner (preserves gitee.com bind).
+# Recreate kaiwu_dev as dbench-harness gate runner (preserves gitee.com bind).
 #
 # Adds:
-#   - /home/inspur/src/github.com  (habench + siblings)
+#   - /home/inspur/src/github.com  (dbench-harness + siblings)
 #   - /var/run/docker.sock         (L1 Testcontainers / compose from inside)
 #
 # Usage (on host with docker):

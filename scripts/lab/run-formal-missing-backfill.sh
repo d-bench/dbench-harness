@@ -23,29 +23,29 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 # shellcheck source=lib/lab-env.sh
 . "${ROOT}/scripts/lab/lib/lab-env.sh"
-hab_load_lab_env
+dbench_load_lab_env
 # shellcheck source=lib/bench-flow-common.sh
 . "${ROOT}/scripts/lab/lib/bench-flow-common.sh"
-export HAB_FLOW_ROOT="${ROOT}"
+export DBENCH_FLOW_ROOT="${ROOT}"
 
-export HAB_SSH_PORT="${HAB_SSH_PORT:-2233}"
-export HAB_CGROUP_PROFILE_FORCE="${HAB_CGROUP_PROFILE_FORCE:-medium-8c32g}"
-export HAB_CGROUP_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
-# Prefer repo/lab deployed yaml (resolve_profile parents[] can miss on /data/fyx/habench/cgroup).
-export HAB_CGROUP_CONFIG="${HAB_CGROUP_CONFIG:-${ROOT}/config/resource-profiles.yaml}"
-export HAB_CGROUP_DIR="${HAB_CGROUP_DIR:-/data/fyx/habench/cgroup}"
-export HAB_REINSTALL_DB="${HAB_REINSTALL_DB:-1}"
-export HAB_ISOLATE_DB=1
+export DBENCH_SSH_PORT="${DBENCH_SSH_PORT:-2233}"
+export DBENCH_CGROUP_PROFILE_FORCE="${DBENCH_CGROUP_PROFILE_FORCE:-medium-8c32g}"
+export DBENCH_CGROUP_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
+# Prefer repo/lab deployed yaml (resolve_profile parents[] can miss on /data/fyx/dbench-harness/cgroup).
+export DBENCH_CGROUP_CONFIG="${DBENCH_CGROUP_CONFIG:-${ROOT}/config/resource-profiles.yaml}"
+export DBENCH_CGROUP_DIR="${DBENCH_CGROUP_DIR:-/data/fyx/dbench-harness/cgroup}"
+export DBENCH_REINSTALL_DB="${DBENCH_REINSTALL_DB:-1}"
+export DBENCH_ISOLATE_DB=1
 export CONTINUE_ON_ERROR="${CONTINUE_ON_ERROR:-1}"
-export HABENCH_JAVA_OPTS="${HABENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
-export HABENCH_REPORT_FAIL_ON_ERROR="${HABENCH_REPORT_FAIL_ON_ERROR:-1}"
-export HABENCH_REPORT_COLLECT_HOST_METRICS="${HABENCH_REPORT_COLLECT_HOST_METRICS:-1}"
+export DBENCH_JAVA_OPTS="${DBENCH_JAVA_OPTS:--Xms1g -Xmx8g}"
+export DBENCH_REPORT_FAIL_ON_ERROR="${DBENCH_REPORT_FAIL_ON_ERROR:-1}"
+export DBENCH_REPORT_COLLECT_HOST_METRICS="${DBENCH_REPORT_COLLECT_HOST_METRICS:-1}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/java-17-openjdk-amd64}"
 export PATH="${JAVA_HOME}/bin:${PATH}"
 
 # TiDB wh100 LoadData needs >32G; override via env if needed.
 TIDB_WH100_PROFILE="${TIDB_WH100_PROFILE:-medium-8c48g}"
-DEFAULT_PROFILE="${HAB_CGROUP_PROFILE_FORCE}"
+DEFAULT_PROFILE="${DBENCH_CGROUP_PROFILE_FORCE}"
 
 FROM=""
 ONLY=""
@@ -108,19 +108,19 @@ stamp() { date '+%Y-%m-%d %H:%M:%S %z'; }
 log() { printf '[%s] %s\n' "$(stamp)" "$*" | tee -a "${LOG}"; }
 
 wait_lab_idle() {
-  log "waiting for gap-rerun / formal / Habench to finish…"
+  log "waiting for gap-rerun / formal / DbenchHarness to finish…"
   local i
   for ((i = 0; i < 200000; i++)); do
-    if ! pgrep -af 'Habench --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' \
+    if ! pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' \
       | grep -v pgrep | grep -v "run-formal-missing-backfill" >/dev/null; then
-      if [[ -f /tmp/habench-lab.lock ]]; then
+      if [[ -f /tmp/dbench-harness-lab.lock ]]; then
         local pid
-        pid="$(awk -F= '/^pid=/{print $2}' /tmp/habench-lab.lock | head -1 || true)"
+        pid="$(awk -F= '/^pid=/{print $2}' /tmp/dbench-harness-lab.lock | head -1 || true)"
         if [[ -n "${pid}" ]] && kill -0 "${pid}" 2>/dev/null; then
           sleep 30
           continue
         fi
-        rm -f /tmp/habench-lab.lock
+        rm -f /tmp/dbench-harness-lab.lock
       fi
       log "lab idle after ${i} polls"
       return 0
@@ -135,15 +135,15 @@ if [[ "${WAIT_IDLE}" -eq 1 ]]; then
   wait_lab_idle
 fi
 
-if pgrep -af 'Habench --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' \
+if pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' \
   | grep -v pgrep | grep -v "run-formal-missing-backfill" >/dev/null; then
   log "ERROR: lab busy — re-run with --wait-idle"
-  pgrep -af 'Habench --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' | grep -v pgrep || true
+  pgrep -af 'DbenchHarness --experiment|run-a1-a8-formal|run-formal-gap-rerun|run-tidb-formal|run-a-suite.sh' | grep -v pgrep || true
   exit 1
 fi
 
-hab_lab_lock_acquire "formal-missing-backfill:$$" || exit 1
-trap 'hab_lab_lock_release' EXIT
+dbench_lab_lock_acquire "formal-missing-backfill:$$" || exit 1
+trap 'dbench_lab_lock_release' EXIT
 
 log "formal missing backfill start default_profile=${DEFAULT_PROFILE} tidb_wh100_profile=${TIDB_WH100_PROFILE} out=${OUT}"
 log "order: tidb-wh100@48G → a2-miss → a4-miss → a5-miss → a8-kaiwu-retry"
@@ -164,7 +164,7 @@ for entry in "${JOBS[@]}"; do
   started=1
 
   yaml="${ROOT}/generated/compare/${rel}/${name}.yaml"
-  export HAB_CGROUP_PROFILE="${profile}"
+  export DBENCH_CGROUP_PROFILE="${profile}"
   log "======== ${group}/${class} ${label} (${name}) db=${dbid} profile=${profile} ========"
   if [[ ! -f "${yaml}" ]]; then
     log "ERROR: missing ${yaml}"
@@ -192,7 +192,7 @@ for entry in "${JOBS[@]}"; do
   # Confirm cgroup memory.max matches profile (especially 48G for TiDB wh100).
   if [[ "${dbid}" == "tidb" ]]; then
     set +e
-    mem_max="$(cat /sys/fs/cgroup/habench/tidb/memory.max 2>/dev/null || echo '?')"
+    mem_max="$(cat /sys/fs/cgroup/dbench/tidb/memory.max 2>/dev/null || echo '?')"
     set -e
     log "tidb cgroup memory.max=${mem_max} (want profile=${profile})"
   fi
@@ -202,7 +202,7 @@ for entry in "${JOBS[@]}"; do
   case "${dbid}" in
     postgresql|mysql|tidb|kaiwudb|oceanbase|cockroachdb|yugabyte) pf_args+=(--base) ;;
   esac
-  hab_bench_preflight "${pf_args[@]}" 2>&1 | tee -a "${LOG}"
+  dbench_bench_preflight "${pf_args[@]}" 2>&1 | tee -a "${LOG}"
   pf_rc=${PIPESTATUS[0]}
   set -e
   if [[ "${pf_rc}" -ne 0 ]]; then
@@ -240,7 +240,7 @@ for entry in "${JOBS[@]}"; do
 
   if [[ -n "${report}" ]]; then
     set +e
-    hab_report_l2_lite "${report}" "${name}" 1
+    dbench_report_l2_lite "${report}" "${name}" 1
     gate_rc=$?
     set -e
     if [[ "${gate_rc}" -ne 0 ]]; then

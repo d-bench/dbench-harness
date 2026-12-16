@@ -90,13 +90,13 @@ def main() -> int:
     )
     args = ap.parse_args()
     load_lab_env()
-    ob = (os.environ.get("HAB_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
+    ob = (os.environ.get("DBENCH_OB_PASSWORD") or os.environ.get("OB_PASS") or "").strip()
     influx = (
-        os.environ.get("HAB_INFLUX_TOKEN") or os.environ.get("INFLUX_TOKEN") or ""
+        os.environ.get("DBENCH_INFLUX_TOKEN") or os.environ.get("INFLUX_TOKEN") or ""
     ).strip()
     if not ob and not influx:
         print(
-            "ERROR: no HAB_OB_PASSWORD / HAB_INFLUX_TOKEN in env or config/lab.env",
+            "ERROR: no DBENCH_OB_PASSWORD / DBENCH_INFLUX_TOKEN in env or config/lab.env",
             file=sys.stderr,
         )
         return 2

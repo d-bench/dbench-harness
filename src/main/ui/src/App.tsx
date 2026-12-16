@@ -394,10 +394,10 @@ export default function App() {
       <nav className="sidebar">
         <div className="sidebar-brand">
           <div className="sidebar-title-row">
-            <span className="sidebar-title">habench</span>
+            <span className="sidebar-title">dbench-harness</span>
             <span className="sidebar-version">{APP_VERSION}</span>
           </div>
-          <span className="sidebar-subtitle">Monitor</span>
+          <span className="sidebar-subtitle">HA experiment harness</span>
         </div>
         <div className="nav-items">
           <button

@@ -1,4 +1,7 @@
-# Releasing habench
+# Releasing dbench-harness
+
+Product name: **dbench-harness** (HA experiment harness，不是 benchmark).
+Archive site: [dbench.cn](https://dbench.cn). Release artifact: `dbench-harness.jar`.
 
 ## Version
 
@@ -14,21 +17,21 @@ Maven version is in `pom.xml` (`0.1.0-SNAPSHOT` until a cut). Tag releases as
 4. Create and push an annotated tag:
 
 ```bash
-git tag -a v0.1.0 -m "habench v0.1.0"
+git tag -a v0.1.0 -m "dbench-harness v0.1.0"
 git push <remote> v0.1.0
 ```
 
 5. GitHub Actions workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml)
-   builds the package and attaches `habench.jar` (+ `lib/` zip) to a GitHub
+   builds the package and attaches `dbench-harness.jar` (+ `lib/` zip) to a GitHub
    Release when the tag is pushed (requires a GitHub remote with Actions enabled).
 
 ## Gitee
 
 If the primary remote is Gitee only, create the release manually from the same
-tag and upload `target/habench.jar` plus `target/lib/` after `./scripts/build.sh`.
+tag and upload `target/dbench-harness.jar` plus `target/lib/` after `./scripts/build.sh`.
 
 ## Stars / discoverability
 
 Repository popularity (★) is not controlled by release artifacts. Prefer a clear
-README, Topics (`jdbc`, `ha`, `benchmark`, `chaos`), and a first tagged Release
-so clones have a downloadable build.
+README, Topics (`jdbc`, `ha`, `harness`, `chaos`, `fault-injection`), and a
+first tagged Release so clones have a downloadable build.

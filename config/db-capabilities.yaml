@@ -1,4 +1,4 @@
-# habench 数据库能力注册表（硬约束单一真源）
+# dbench-harness 数据库能力注册表（硬约束单一真源）
 #
 # 新增数据库时必须补全本文件条目，并跑：
 #   python3 scripts/lib/db_capabilities.py validate

@@ -1,7 +1,8 @@
-# Building habench
+# Building dbench-harness
 
-habench is a Maven Java project with a React UI. A single Maven package
-run builds the UI (via npm) and the Java artifact.
+**dbench-harness** (Maven artifact still `dbench-harness`) is a Maven Java project with
+a React UI. A single Maven package run builds the UI (via npm) and the Java
+artifact.
 
 ## Requirements
 
@@ -84,11 +85,11 @@ Smoke tests / CI gate:
 
 | Path | Purpose |
 |------|---------|
-| `target/habench.jar` | Main application JAR |
+| `target/dbench-harness.jar` | Main application JAR |
 | `target/lib/` | Runtime dependencies |
 | `target/run/` | Scripts, SQL, profiles, UI static files |
 
-Main class: `com.github.habench.Habench`.
+Main class: `cn.dbench.harness.DbenchHarness`.
 
 ## Run after build
 
@@ -101,13 +102,13 @@ Main class: `com.github.habench.Habench`.
 
 - Default bind is `127.0.0.1` (loopback). Use `--bind 0.0.0.0 --token SECRET` to expose.
 - Non-loopback bind **requires** a token; write APIs (`/api/experiments/start*`) need
-  `Authorization: Bearer …` or `X-Habench-Token`.
-- `start-yaml` only reads YAML under the experiment sandbox (`habench.run.dir`
-  / `HABENCH_EXPERIMENT_ROOT`).
+  `Authorization: Bearer …` or `X-DbenchHarness-Token`.
+- `start-yaml` only reads YAML under the experiment sandbox (`dbench.run.dir`
+  / `DBENCH_EXPERIMENT_ROOT`).
 - Realtime UI metrics: start the UI first, then `runExperiment.sh` runs a
   **standalone JVM** and ingests series/state into the UI
   (`/api/metrics/ingest`, `/api/experiments/ingest`). Optional
-  `HABENCH_EXPERIMENT_IN_UI=1` keeps the old same-process path.
+  `DBENCH_EXPERIMENT_IN_UI=1` keeps the old same-process path.
 
 **Always restart** `runUIServer.sh` after `mvn package`.
 

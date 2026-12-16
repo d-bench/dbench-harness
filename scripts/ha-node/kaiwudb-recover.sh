@@ -3,64 +3,64 @@
 # Must return promptly and fully detach from SSH (no leftover start helper).
 #
 # Required node.env:
-#   HAB_HOST HAB_SQL_PORT HAB_HTTP_PORT HAB_BRPC_PORT
-#   HAB_KWBASE_HOME HAB_STORE HAB_LOCALITY HAB_JOIN
-# Optional: HAB_RECOVER_WAIT_SEC (default 90)
-# Optional: HAB_KW_START — override lab-start script path
+#   DBENCH_HOST DBENCH_SQL_PORT DBENCH_HTTP_PORT DBENCH_BRPC_PORT
+#   DBENCH_KWBASE_HOME DBENCH_STORE DBENCH_LOCALITY DBENCH_JOIN
+# Optional: DBENCH_RECOVER_WAIT_SEC (default 90)
+# Optional: DBENCH_KW_START — override lab-start script path
 #
 set -euo pipefail
 # shellcheck source=_common.sh
 . "$(cd "$(dirname "$0")" && pwd)/_common.sh"
-hab_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
-hab_require HAB_HOST HAB_SQL_PORT HAB_HTTP_PORT HAB_BRPC_PORT \
-  HAB_KWBASE_HOME HAB_STORE HAB_LOCALITY HAB_JOIN
+dbench_load_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")"
+dbench_require DBENCH_HOST DBENCH_SQL_PORT DBENCH_HTTP_PORT DBENCH_BRPC_PORT \
+  DBENCH_KWBASE_HOME DBENCH_STORE DBENCH_LOCALITY DBENCH_JOIN
 
-WAIT_SEC="${HAB_RECOVER_WAIT_SEC:-90}"
+WAIT_SEC="${DBENCH_RECOVER_WAIT_SEC:-90}"
 
-cd "$HAB_KWBASE_HOME"
+cd "$DBENCH_KWBASE_HOME"
 if [[ ! -x ./kwbase ]]; then
-  echo "recover_failed: missing executable ${HAB_KWBASE_HOME}/kwbase" >&2
+  echo "recover_failed: missing executable ${DBENCH_KWBASE_HOME}/kwbase" >&2
   exit 1
 fi
 
 already_up() {
   (pidof kwbase >/dev/null 2>&1 || pgrep -x kwbase >/dev/null 2>&1) \
-    && hab_port_listening "$HAB_SQL_PORT"
+    && dbench_port_listening "$DBENCH_SQL_PORT"
 }
 
 if already_up; then
-  hab_cgroup_reattach kaiwudb
-  echo "recover_ok: kwbase already running on ${HAB_HOST}:${HAB_SQL_PORT}"
+  dbench_cgroup_reattach kaiwudb
+  echo "recover_ok: kwbase already running on ${DBENCH_HOST}:${DBENCH_SQL_PORT}"
   exit 0
 fi
 
-LOG="${HAB_KWBASE_HOME}/kwbase-recover-${HAB_SQL_PORT}.log"
+LOG="${DBENCH_KWBASE_HOME}/kwbase-recover-${DBENCH_SQL_PORT}.log"
 START=""
-START="$(hab_lab_start_script kaiwudb)" || true
+START="$(dbench_lab_start_script kaiwudb)" || true
 
 if [[ -n "$START" ]]; then
-  export HAB_NODE_ENV="${HAB_NODE_ENV:-$(hab_resolve_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")")}"
+  export DBENCH_NODE_ENV="${DBENCH_NODE_ENV:-$(dbench_resolve_node_env "$(cd "$(dirname "$0")" && pwd)" "$(basename "$0")")}"
   setsid bash "$START" >>"$LOG" 2>&1 </dev/null &
 else
-  CG="$(hab_cgroup_dir)" || true
+  CG="$(dbench_cgroup_dir)" || true
   if [[ -n "${CG:-}" && -x "$CG/db-start.sh" ]]; then
     setsid "$CG/db-start.sh" kaiwudb -- ./kwbase start --insecure \
-      --listen-addr="${HAB_HOST}:${HAB_SQL_PORT}" \
-      --http-addr="${HAB_HOST}:${HAB_HTTP_PORT}" \
-      --store="${HAB_STORE}" \
-      --join="${HAB_JOIN}" \
-      --locality="${HAB_LOCALITY}" \
-      --brpc-addr="${HAB_HOST}:${HAB_BRPC_PORT}" \
+      --listen-addr="${DBENCH_HOST}:${DBENCH_SQL_PORT}" \
+      --http-addr="${DBENCH_HOST}:${DBENCH_HTTP_PORT}" \
+      --store="${DBENCH_STORE}" \
+      --join="${DBENCH_JOIN}" \
+      --locality="${DBENCH_LOCALITY}" \
+      --brpc-addr="${DBENCH_HOST}:${DBENCH_BRPC_PORT}" \
       --background \
       >>"$LOG" 2>&1 </dev/null &
   else
     setsid ./kwbase start --insecure \
-      --listen-addr="${HAB_HOST}:${HAB_SQL_PORT}" \
-      --http-addr="${HAB_HOST}:${HAB_HTTP_PORT}" \
-      --store="${HAB_STORE}" \
-      --join="${HAB_JOIN}" \
-      --locality="${HAB_LOCALITY}" \
-      --brpc-addr="${HAB_HOST}:${HAB_BRPC_PORT}" \
+      --listen-addr="${DBENCH_HOST}:${DBENCH_SQL_PORT}" \
+      --http-addr="${DBENCH_HOST}:${DBENCH_HTTP_PORT}" \
+      --store="${DBENCH_STORE}" \
+      --join="${DBENCH_JOIN}" \
+      --locality="${DBENCH_LOCALITY}" \
+      --brpc-addr="${DBENCH_HOST}:${DBENCH_BRPC_PORT}" \
       --background \
       >>"$LOG" 2>&1 </dev/null &
   fi
@@ -68,8 +68,8 @@ fi
 
 for _ in $(seq 1 "$WAIT_SEC"); do
   if already_up; then
-    hab_cgroup_reattach kaiwudb
-    echo "recover_ok: kwbase up on ${HAB_HOST}:${HAB_SQL_PORT}"
+    dbench_cgroup_reattach kaiwudb
+    echo "recover_ok: kwbase up on ${DBENCH_HOST}:${DBENCH_SQL_PORT}"
     exit 0
   fi
   sleep 1

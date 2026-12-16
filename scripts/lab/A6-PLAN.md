@@ -107,7 +107,7 @@ nohup ./scripts/lab/run-a-suite.sh --suite a6 \
 
 ### 5.3 资源提示（DB 节点）
 
-与 A5 同档：`HAB_CGROUP_PROFILE=medium-8c32g`  
+与 A5 同档：`DBENCH_CGROUP_PROFILE=medium-8c32g`  
 OceanBase：A4 暴露过 **租户内存 2GB + 高并发** 问题；A6 开跑前确认单元内存 ≥ 8–16GB，或该库 `threads: 32`。
 
 ## 6. 验收标准（稳定性）
@@ -132,7 +132,7 @@ OceanBase：A4 暴露过 **租户内存 2GB + 高并发** 问题；A6 开跑前�
 - [ ] 75/76/77：7 库 TCP/SQL 健康（`check-7db-lab.sh`）
 - [ ] 磁盘：各库 data 目录剩余 ≥ 预估增长的 2×（8h 写放大）
 - [ ] OceanBase：租户/unit 内存与 `ob_query_timeout` 已按长 DDL/大事务调过（本场景以 DML 为主，仍建议内存充足）
-- [ ] UI `:8080` 可用；`habench.jar` 为含 DDL timeout 修复的版本
+- [ ] UI `:8080` 可用；`dbench-harness.jar` 为含 DDL timeout 修复的版本
 - [ ] A5 若仍在跑：等 A5 结束后再启 A6（同机串行）
 
 ## 8. 风险与对策

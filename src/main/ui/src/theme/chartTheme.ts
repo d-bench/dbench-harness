@@ -1,5 +1,5 @@
 /**
- * Shared UI / chart design tokens for habench.
+ * Shared UI / chart design tokens for dbench-harness.
  */
 export const UI_COLORS = {
   background: "#F5F7FA",

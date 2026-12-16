@@ -1,5 +1,5 @@
 # Lab InfluxDB 3.x — 10.110.105.75:8181
-# password = admin API token — set via config/lab.env (HAB_INFLUX_TOKEN / INFLUX_TOKEN)
+# password = admin API token — set via config/lab.env (DBENCH_INFLUX_TOKEN / INFLUX_TOKEN)
 # or INFLUX_TOKEN_FILE (e.g. /data/fyx/ssd/influxdb-data/admin-token.txt). Never commit tokens.
 
 db=benchmark

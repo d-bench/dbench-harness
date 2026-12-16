@@ -56,12 +56,13 @@ Fault type for A8 HA jobs: **`node-process`** (inject kill DB processes + recove
 - **Jobs**: `tpcc-tidb-wh100-stress-1h` ×2 (backfill + gap re-run 2026-12-14 both FAIL)
 - **Fail phase**: PREPARING / LoadData (~2–5 min into warehouses=100; 24 load workers)
 - **Client errors**: `Communications link failure` → `No operations allowed after statement closed` (JDBC after server death)
-- **Root cause (kernel/host resource)**: `/habench/tidb` **memory.max=32G** (`medium-8c32g`); PD+TiKV+tidb-server share one cgroup. During LoadData, **tidb-server anon-rss ≈31GB** → **Memory cgroup OOM kill tidb-server**.
-  - Evidence `dmesg` (75): `2026-12-12 17:10/17:17` (backfill) and `2026-12-14 01:19:54` / `01:25:04` (gap re-run a3/a4) — `oom-kill ... task=tidb-server` under `oom_memcg=/habench/tidb`.
+- **Root cause (kernel/host resource)**: `/dbench/tidb` **memory.max=32G** (`medium-8c32g`); PD+TiKV+tidb-server share one cgroup. During LoadData, **tidb-server anon-rss ≈31GB** → **Memory cgroup OOM kill tidb-server**.
+  - Evidence `dmesg` (75): `2026-12-12 17:10/17:17` (backfill) and `2026-12-14 01:19:54` / `01:25:04` (gap re-run a3/a4) — `oom-kill ... task=tidb-server` under `oom_memcg=/dbench/tidb`.
   - `memory.events`: `oom_kill` incremented.
 - **Why wh10/wh50 OK**: lower load footprint stays under 32G; wh100 LoadData peaks over the cap.
 - **Not**: PD 2/3, auth, or JDBC socketTimeout=300s (fail at ~4 min, well under timeout).
-- **Mitigation**: profile **`medium-8c48g`** (8c/48G) via `run-formal-missing-backfill.sh` / `TIDB_WH100_PROFILE` (retest queued after gap A8).
+- **Mitigation**: profile **`medium-8c48g`** via `run-formal-missing-backfill.sh` / `TIDB_WH100_PROFILE`.
+- **Retest 2026-12-14/15**: A3+A4 wh100 @48G **OK**（peak mem 曾顶满 48G，未 OOM）。详见 [FORMAL-MISSING-BACKFILL-FAILURE-ANALYSIS-20261214.md](FORMAL-MISSING-BACKFILL-FAILURE-ANALYSIS-20261214.md)。
 
 ---
 
@@ -71,7 +72,7 @@ Fault type for A8 HA jobs: **`node-process`** (inject kill DB processes + recove
 
 - Wipe rotates `/data/fyx/ssd/influxdb-data/admin-token.txt`.
 - Smoke calls `fill_influx_token`; formal `run-a-suite` did not → YAML `password: ""` → Java preflight 401.
-- **Fix**: `hab_fill_influx_yaml_token` after isolate in `run-a-suite` (shared in `bench-flow-common.sh`).
+- **Fix**: `dbench_fill_influx_yaml_token` after isolate in `run-a-suite` (shared in `bench-flow-common.sh`).
 
 ### Early A2–A5 TiDB — PD Up=2/3
 
@@ -89,7 +90,7 @@ Order (cheapest validation first, then kernel confirms):
 3. **A8 TSBS-HA ×3** (IoTDB → TDengine → Kaiwu) — kernel confirm under `node-process`.
 
 Runner: `scripts/lab/run-formal-gap-rerun.sh`  
-Env: `HAB_CGROUP_PROFILE_FORCE=medium-8c32g`, `HAB_REINSTALL_DB=1`, `HAB_ISOLATE_DB=1`, per-job preflight, report gate.
+Env: `DBENCH_CGROUP_PROFILE_FORCE=medium-8c32g`, `DBENCH_REINSTALL_DB=1`, `DBENCH_ISOLATE_DB=1`, per-job preflight, report gate.
 
 Evidence pointers:
 

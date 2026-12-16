@@ -33,10 +33,10 @@ fi
 
 SSH_USER="${SSH_USER:-root}"
 SSH_PORT="${SSH_PORT:-2233}"
-YB_HOME="${HAB_YB_HOME:-/data/fyx/yugabyte/yugabyte-2026.1.0.0}"
-YB_USER="${HAB_YB_USER:-fengyouxu}"
+YB_HOME="${DBENCH_YB_HOME:-/data/fyx/yugabyte/yugabyte-2026.1.0.0}"
+YB_USER="${DBENCH_YB_USER:-fengyouxu}"
 YB_PASSWORD="${YB_PASSWORD:-yugabyte}"
-SQL_PORT="${HAB_SQL_PORT:-5433}"
+SQL_PORT="${DBENCH_SQL_PORT:-5433}"
 CONNECT_TIMEOUT="${CONNECT_TIMEOUT:-4}"
 MASTER_PORT="${YB_MASTER_PORT:-7100}"
 SKIP_DDL=0
@@ -187,7 +187,7 @@ if require_psql; then
   fi
 
   if [[ "$SKIP_DDL" -eq 0 ]]; then
-    tbl="hab_yb_check_$(date +%s)"
+    tbl="dbench_yb_check_$(date +%s)"
     if psql_local "$jdbc_url" -c "CREATE TABLE ${tbl}(id int primary key); INSERT INTO ${tbl} VALUES (1); DROP TABLE ${tbl};" \
       >/dev/null 2>&1; then
       ok "DDL smoke CREATE/INSERT/DROP"

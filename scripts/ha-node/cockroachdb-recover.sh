@@ -2,27 +2,27 @@
 # Restart CockroachDB for HA recover. Must return promptly (do not hang SSH).
 #
 # Required/optional node.env:
-#   HAB_CRDB_START   default /data/fyx/cockroachdb/start.sh
-#   HAB_SQL_PORT     optional; if set, wait until this port listens
-#   HAB_RECOVER_WAIT_SEC  default 60
+#   DBENCH_CRDB_START   default /data/fyx/cockroachdb/start.sh
+#   DBENCH_SQL_PORT     optional; if set, wait until this port listens
+#   DBENCH_RECOVER_WAIT_SEC  default 60
 #
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=_common.sh
 . "$ROOT/_common.sh"
-hab_load_node_env "$ROOT" "$(basename "$0")"
+dbench_load_node_env "$ROOT" "$(basename "$0")"
 
-START="${HAB_CRDB_START:-}"
+START="${DBENCH_CRDB_START:-}"
 if [[ -z "$START" ]]; then
-  START="$(hab_lab_start_script cockroachdb)" || START="/data/fyx/cockroachdb/start.sh"
+  START="$(dbench_lab_start_script cockroachdb)" || START="/data/fyx/cockroachdb/start.sh"
 fi
-WAIT_SEC="${HAB_RECOVER_WAIT_SEC:-60}"
+WAIT_SEC="${DBENCH_RECOVER_WAIT_SEC:-60}"
 
 # Already up → success (idempotent; avoids "temp dir still in use" hang/fail).
 if pgrep -x cockroach >/dev/null 2>&1; then
-  if [[ -n "${HAB_SQL_PORT:-}" ]]; then
-    if ss -lntp 2>/dev/null | grep -q ":${HAB_SQL_PORT}"; then
-      echo "cockroach already running (port ${HAB_SQL_PORT})"
+  if [[ -n "${DBENCH_SQL_PORT:-}" ]]; then
+    if ss -lntp 2>/dev/null | grep -q ":${DBENCH_SQL_PORT}"; then
+      echo "cockroach already running (port ${DBENCH_SQL_PORT})"
       exit 0
     fi
   else
@@ -44,10 +44,10 @@ start_pid=$!
 deadline=$((SECONDS + WAIT_SEC))
 while (( SECONDS < deadline )); do
   if pgrep -x cockroach >/dev/null 2>&1; then
-    if [[ -z "${HAB_SQL_PORT:-}" ]] || ss -lntp 2>/dev/null | grep -q ":${HAB_SQL_PORT}"; then
+    if [[ -z "${DBENCH_SQL_PORT:-}" ]] || ss -lntp 2>/dev/null | grep -q ":${DBENCH_SQL_PORT}"; then
       # Reap starter if it already exited; otherwise leave it (timeout will reap).
       wait "$start_pid" 2>/dev/null || true
-      hab_cgroup_reattach cockroachdb
+      dbench_cgroup_reattach cockroachdb
       echo "cockroach recover ok"
       exit 0
     fi
