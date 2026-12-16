@@ -1,6 +1,6 @@
 # dbench-harness
 
-**HA experiment harness，不是 benchmark。**
+**HA experiment harness**
 
 用 YAML 编排标准/类标准负载（TPC-C、Sysbench 类 OLTP、TSBS）与可选故障注入，
 从压力端采集吞吐 / 错误 / RTO / RPO，并通过嵌入式 UI 与结果落盘做报告。
