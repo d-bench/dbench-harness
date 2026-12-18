@@ -2659,25 +2659,37 @@ def fetch_driver_sql_bundle(
         name_to_key[n]: pts for n, pts in raw.items() if n in name_to_key
     }
 
+    sidecar_stats: Dict[str, Dict[str, float]] = {}
     # Offline repair from driver_sql.json sidecar (clip to this experiment).
-    if not any(by_key.values()) and sidecar and sidecar.is_file():
+    if sidecar and sidecar.is_file():
         try:
             data = json.loads(sidecar.read_text(encoding="utf-8"))
-            s_start, s_end = experiment_stats_window_ms(exp)
-            series_raw = data.get("series") if isinstance(data, dict) else {}
-            if isinstance(series_raw, dict):
-                for key, pts in series_raw.items():
-                    if not isinstance(pts, list):
-                        continue
-                    parsed: List[Tuple[float, float]] = []
-                    for row in pts:
-                        if isinstance(row, (list, tuple)) and len(row) >= 2:
-                            parsed.append((float(row[0]), float(row[1])))
-                    by_key[str(key)] = clip_series(parsed, s_start, s_end)
-                print(
-                    f"sql: loaded sidecar series keys={sorted(by_key)}",
-                    file=sys.stderr,
-                )
+            if isinstance(data, dict) and isinstance(data.get("stats"), dict):
+                # Keep precomputed stats as fallback when clip empties series
+                # (rewritten timelines / timezone skew vs series ms).
+                sidecar_stats = {
+                    str(k): v
+                    for k, v in data["stats"].items()
+                    if isinstance(v, dict)
+                }
+            if not any(by_key.values()):
+                s_start, s_end = experiment_stats_window_ms(exp)
+                series_raw = data.get("series") if isinstance(data, dict) else {}
+                if isinstance(series_raw, dict):
+                    for key, pts in series_raw.items():
+                        if not isinstance(pts, list):
+                            continue
+                        parsed: List[Tuple[float, float]] = []
+                        for row in pts:
+                            if isinstance(row, (list, tuple)) and len(row) >= 2:
+                                parsed.append((float(row[0]), float(row[1])))
+                        clipped = clip_series(parsed, s_start, s_end)
+                        # If window mismatch wipes the series, keep unclipped.
+                        by_key[str(key)] = clipped if clipped else parsed
+                    print(
+                        f"sql: loaded sidecar series keys={sorted(by_key)}",
+                        file=sys.stderr,
+                    )
         except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
             print(f"warn: driver_sql sidecar: {e}", file=sys.stderr)
 
@@ -2690,7 +2702,51 @@ def fetch_driver_sql_bundle(
     ops_st = _series_stats(ops_sum, drop_zero=True)
     if ops_st:
         stats["ops_total"] = ops_st
+    if not stats and sidecar_stats:
+        stats = sidecar_stats
+        print("sql: using precomputed sidecar stats (series empty after clip)", file=sys.stderr)
     return {"series": by_key, "stats": stats, "ops_sum_series": ops_sum}
+
+
+def _load_statements_sidecar(path: Path) -> List[dict]:
+    """Load statements.json; for multi-GB files sample Top-N instead of full parse."""
+    sample_py = Path(__file__).resolve().parent / "sample_statements.py"
+    max_bytes = 8 * 1024 * 1024
+    try:
+        size = path.stat().st_size
+    except OSError as e:
+        print(f"warn: statements sidecar: {e}", file=sys.stderr)
+        return []
+    # Prefer sibling sample produced by pull/lab sampler.
+    sample_path = path.with_name("statements.sample.json")
+    if sample_path.is_file() and sample_path.stat().st_size <= max_bytes:
+        path = sample_path
+        size = path.stat().st_size
+    if size > max_bytes and sample_py.is_file():
+        try:
+            import sample_statements as _ss  # type: ignore
+
+            rows = _ss.sample_top_by_latency(
+                _ss.iter_rows_streaming(path), top=_ss.DEFAULT_TOP
+            )
+            print(
+                f"sql: sampled statements sidecar ({size} B → {len(rows)} rows)",
+                file=sys.stderr,
+            )
+            return rows
+        except Exception as e:  # noqa: BLE001 — soft-fail to empty
+            print(f"warn: statements sample failed: {e}", file=sys.stderr)
+            return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"warn: statements sidecar: {e}", file=sys.stderr)
+        return []
+    if isinstance(data, list):
+        return [r for r in data if isinstance(r, dict)]
+    if isinstance(data, dict):
+        return [r for r in (data.get("rows") or []) if isinstance(r, dict)]
+    return []
 
 
 def fetch_driver_statements(
@@ -2698,14 +2754,7 @@ def fetch_driver_statements(
 ) -> List[dict]:
     rows: List[dict] = []
     if sidecar and sidecar.is_file():
-        try:
-            data = json.loads(sidecar.read_text(encoding="utf-8"))
-            if isinstance(data, list):
-                rows = [r for r in data if isinstance(r, dict)]
-            elif isinstance(data, dict):
-                rows = [r for r in (data.get("rows") or []) if isinstance(r, dict)]
-        except (OSError, json.JSONDecodeError) as e:
-            print(f"warn: statements sidecar: {e}", file=sys.stderr)
+        rows = _load_statements_sidecar(sidecar)
     if rows:
         return rows
     if not base:
@@ -4801,6 +4850,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     token = args.token or None
     base = ""
+    _default_ui = "http://127.0.0.1:8080/#/experiment"
     if args.from_json:
         raw_path = Path(args.from_json)
         if not raw_path.is_file():
@@ -4809,12 +4859,28 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not isinstance(exp, dict) or not exp.get("experiment_id"):
             raise SystemExit(f"--from-json missing experiment_id: {raw_path}")
         print(f"offline: loaded experiment from {raw_path}", file=sys.stderr)
-        # Still allow live metrics/charts when --ui-url is given.
-        if args.ui_url:
+        # Offline default: do not hit a live Console (empty/wrong ingest would
+        # override sidecars). Pass an explicit non-local --ui-url to merge live metrics.
+        ui = (args.ui_url or "").strip().rstrip("/")
+        local_defaults = {
+            _default_ui,
+            "http://127.0.0.1:8080",
+            "http://127.0.0.1:8080/#/experiment",
+            "http://localhost:8080",
+            "http://localhost:8080/#/experiment",
+        }
+        if ui and ui not in local_defaults and not ui.startswith("http://127.0.0.1:8080"):
             try:
-                base = normalize_base(args.ui_url)
+                base = normalize_base(ui)
             except SystemExit:
                 base = ""
+        else:
+            base = ""
+            print(
+                "offline: skipping live Console (sidecars only); "
+                "pass a non-local --ui-url to enable API merge",
+                file=sys.stderr,
+            )
     else:
         base = normalize_base(args.ui_url)
         exp = http_get_json(f"{base}/api/experiments/current", token=token)
@@ -5063,13 +5129,35 @@ def main(argv: Optional[List[str]] = None) -> int:
             out = asset_dir / "report.md"
 
     report_dir = out.parent if args.out else asset_dir
-    statements = fetch_driver_statements(
-        base, token, sidecar=report_dir / "statements.json"
-    )
+    # Prefer report_dir, then --from-json sidecar_dir (offline regen).
+    stmt_sidecar: Optional[Path] = None
+    for cand in (
+        report_dir / "statements.json",
+        report_dir / "statements.sample.json",
+        (sidecar_dir / "statements.json") if sidecar_dir else None,
+        (sidecar_dir / "statements.sample.json") if sidecar_dir else None,
+    ):
+        if cand is not None and cand.is_file():
+            stmt_sidecar = cand
+            break
+    statements = fetch_driver_statements(base, token, sidecar=stmt_sidecar)
     if statements:
         try:
+            # Always write a small sample-sized sidecar into the report dir
+            # (never re-emit multi-GB literal dumps).
+            sample_py = Path(__file__).resolve().parent / "sample_statements.py"
+            rows_out = statements
+            if len(json.dumps(statements, ensure_ascii=False)) > 8 * 1024 * 1024 and sample_py.is_file():
+                try:
+                    import sample_statements as _ss  # type: ignore
+
+                    rows_out = _ss.sample_top_by_latency(
+                        iter(statements), top=_ss.DEFAULT_TOP
+                    )
+                except Exception as e:  # noqa: BLE001
+                    print(f"warn: statements sample-on-write failed: {e}", file=sys.stderr)
             (report_dir / "statements.json").write_text(
-                json.dumps({"rows": statements}, indent=2, ensure_ascii=False) + "\n",
+                json.dumps({"rows": rows_out}, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
         except OSError as e:

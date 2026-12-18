@@ -11,6 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "generated" / "compare" / "a8-ha-1h"
 REMOTE = "/data/fyx/dbench-harness"
+# Inject/recover live under scripts/ha-node/ (not repo root). Point YAML there;
+# lab hosts may also keep root-level symlinks for older profiles.
+HA_NODE = f"{REMOTE}/scripts/ha-node"
 
 
 def _load_lab_env_file() -> None:
@@ -78,8 +81,8 @@ def blade_targets(
             f"""      - bladeTarget: remote
         targetHost: {host}{name_line}
         sqlPort: {p}{cmd_line}
-        injectCommand: "bash {REMOTE}/{script}-inject.sh"
-        recoverCommand: "bash {REMOTE}/{script}-recover.sh\""""
+        injectCommand: "bash {HA_NODE}/{script}-inject.sh"
+        recoverCommand: "bash {HA_NODE}/{script}-recover.sh\""""
         )
     return "\n".join(lines)
 

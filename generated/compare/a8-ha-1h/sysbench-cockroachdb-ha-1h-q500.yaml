@@ -64,20 +64,20 @@ experiment:
         targetHost: 10.110.105.75
         processName: cockroach
         sqlPort: 26367
-        injectCommand: "bash /data/fyx/habenchmark/cockroachdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         processName: cockroach
         sqlPort: 26368
-        injectCommand: "bash /data/fyx/habenchmark/cockroachdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         processName: cockroach
         sqlPort: 26369
-        injectCommand: "bash /data/fyx/habenchmark/cockroachdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/cockroachdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/cockroachdb-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -102,9 +102,9 @@ experiment:
   connectionRetryDelayMs: 2000
   connections:
     - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.77:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=300
+      url: jdbc:postgresql://10.110.105.75:26367,10.110.105.76:26368,10.110.105.67:26369/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=300
       driver: org.postgresql.Driver
-      user: habench
+      user: dbench-harness
       password: ""
       role: primary
       failover: on-error

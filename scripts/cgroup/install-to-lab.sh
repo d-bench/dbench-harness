@@ -13,7 +13,7 @@ REPO="$(cd "$ROOT/../.." && pwd)"
 REMOTE_DIR="${DBENCH_CGROUP_REMOTE_DIR:-/data/fyx/dbench-harness/cgroup}"
 SSH_USER="${DBENCH_SSH_USER:-root}"
 SSH_PORT="${DBENCH_SSH_PORT:-2233}"
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.77)
+HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
 DRY_RUN=0
 
 # shellcheck source=lab-host-exec.sh

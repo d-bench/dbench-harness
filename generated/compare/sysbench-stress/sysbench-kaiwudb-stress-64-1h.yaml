@@ -2,7 +2,7 @@
 # db=kaiwudb protocol=auto scene=sysbench ha=False duration=3600s
 # rate=unlimited (governor.enabled: false)
 # test_kind=stress  # steady=限速稳态; stress=不限速压力
-# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269
+# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269
 #
 # Run (from target/run after mvn package):
 #   ./runExperiment.sh generated/compare/sysbench-stress/sysbench-kaiwudb-stress-64-1h.yaml
@@ -60,7 +60,7 @@ experiment:
   connectionRetryDelayMs: 2000
   connections:
     - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=30
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=30&loginTimeout=30&socketTimeout=30
       driver: org.postgresql.Driver
       user: root
       password: ""

@@ -2,11 +2,12 @@
 # Matrix A8: HA consistency 1h · distributed only · fault + RTO + accounting RPO.
 # Plan: scripts/lab/A7-A9-PLAN.md
 #
-# Prerequisite: IoTDB/TDengine inject-recover on /data/fyx/dbench-harness
-#   python3 scripts/ha-node/install_bundle.py \
-#     --bundle generated/ha-node-bundle/iotdb --remote-dir /data/fyx/dbench-harness --ssh-port 2233
-#   python3 scripts/ha-node/install_bundle.py \
-#     --bundle generated/ha-node-bundle/tdengine --remote-dir /data/fyx/dbench-harness --ssh-port 2233
+# Prerequisite: inject/recover under /data/fyx/dbench-harness/scripts/ha-node/
+# (generate_a8_ha_1h.py writes those paths). Optional root-level symlinks:
+#   for db in iotdb tdengine kaiwudb oceanbase tidb cockroachdb yugabyte; do
+#     ln -sfn scripts/ha-node/${db}-inject.sh ${db}-inject.sh
+#     ln -sfn scripts/ha-node/${db}-recover.sh ${db}-recover.sh
+#   done
 #
 #   ./scripts/lab/run-a8.sh --dry-run
 #   ./scripts/lab/run-a8.sh

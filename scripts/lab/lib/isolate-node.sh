@@ -386,13 +386,26 @@ find_recover_script() {
 ensure_node_env_links() {
   local db="$1" src dest
   src="/data/fyx/dbench-harness/node.env.${db}"
-  [[ -f "$src" ]] || return 0
+  # Broken self-symlink (e.g. after habench→dbench-harness rename) looks like
+  # "exists" as a link but [[ -f ]] is false — surface it; do not silently skip.
+  if [[ -L "$src" && ! -e "$src" ]]; then
+    log "ensure-up: ERROR broken node.env symlink ${src} -> $(readlink "$src" 2>/dev/null || echo '?')"
+    log "ensure-up: restore a real file with DBENCH_* keys (see scripts/lab/check-bench-preflight.sh node.env)"
+    return 1
+  fi
+  if [[ ! -f "$src" ]]; then
+    log "ensure-up: WARN missing ${src} (recover/lab-start may fail for ${db})"
+    return 0
+  fi
   for dest in \
-    "/data/fyx/dbench-harness/node.env.${db}" \
     "/data/fyx/dbench-harness/scripts/ha-node/node.env.${db}" \
     "/data/fyx/dbench-harness/scripts/lab-start/node.env.${db}"
   do
     mkdir -p "$(dirname "$dest")" 2>/dev/null || true
+    # Replace broken dest links; keep a good existing file.
+    if [[ -L "$dest" && ! -e "$dest" ]]; then
+      rm -f "$dest" 2>/dev/null || true
+    fi
     if [[ ! -e "$dest" ]]; then
       ln -sfn "$src" "$dest" 2>/dev/null || cp -n "$src" "$dest" 2>/dev/null || true
     fi
@@ -402,7 +415,10 @@ ensure_node_env_links() {
 ensure_up() {
   local db="$1"
   local lab="" rec=""
-  ensure_node_env_links "$db"
+  if ! ensure_node_env_links "$db"; then
+    log "ensure-up: refusing ${db} — fix node.env.${db} first"
+    return 1
+  fi
   lab="$(find_start_script "$db" || true)"
   rec="$(find_recover_script "$db" || true)"
   if db_ready "$db"; then

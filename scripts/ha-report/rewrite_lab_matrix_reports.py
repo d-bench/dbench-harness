@@ -367,13 +367,13 @@ def rewrite_one(run_id: str) -> Path:
     except Exception:
         meta_path.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
 
+    # Offline rewrite: omit --ui-url so generate_ha_report uses sidecars only
+    # (a live empty Console would wipe SQL sections).
     cmd = [
         sys.executable,
         str(GEN),
         "--from-json",
         str(cur_path),
-        "--ui-url",
-        "http://127.0.0.1:8080",
         "--meta",
         str(meta_path),
         "-o",

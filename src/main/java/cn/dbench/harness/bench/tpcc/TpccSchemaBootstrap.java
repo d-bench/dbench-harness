@@ -29,6 +29,7 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 import org.apache.logging.log4j.LogManager;
@@ -340,25 +341,62 @@ public final class TpccSchemaBootstrap {
         if (statement.isEmpty()) {
           continue;
         }
-        try {
-          stmt.execute(statement);
-        } catch (Exception e) {
-          String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
-          // Idempotent DDL: re-prepare / ensureIndexes after partial indexCreates.
-          if (msg.contains("already exists")
-              || msg.contains("duplicate")
-              || msg.contains("multiple primary key")
-              || msg.contains("doesn't exist")
-              || msg.contains("does not exist")
-              || msg.contains("check that column/key exists")
-              || msg.contains("unknown key")
-              || (msg.contains("constraint") && msg.contains("exist"))) {
-            log.info("TPC-C SQL skip (already present): {}", statement.split("\n")[0]);
-            continue;
-          }
-          throw e;
-        }
+        executeDdlWithRetry(stmt, statement);
       }
+    }
+  }
+
+  /**
+   * Idempotent DDL with retries for Yugabyte catalog catch-up timeouts after bulk load.
+   */
+  private static void executeDdlWithRetry(Statement stmt, String statement) throws Exception {
+    final int maxAttempts = 8;
+    Exception last = null;
+    for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        stmt.execute(statement);
+        return;
+      } catch (Exception e) {
+        last = e;
+        String msg = e.getMessage() != null ? e.getMessage().toLowerCase(Locale.ROOT) : "";
+        // Idempotent DDL: re-prepare / ensureIndexes after partial indexCreates.
+        if (msg.contains("already exists")
+            || msg.contains("duplicate")
+            || msg.contains("multiple primary key")
+            // Yugabyte/Postgres zh_CN: 对表 "…" 指定多个主键是不允许的
+            || msg.contains("多个主键")
+            || msg.contains("已经存在")
+            || msg.contains("doesn't exist")
+            || msg.contains("does not exist")
+            || msg.contains("check that column/key exists")
+            || msg.contains("unknown key")
+            || (msg.contains("constraint") && msg.contains("exist"))) {
+          log.info("TPC-C SQL skip (already present): {}", statement.split("\n")[0]);
+          return;
+        }
+        // Yugabyte: "timed out waiting for postgres backends to catch up" — wait & retry.
+        boolean catchUp = msg.contains("catch up") || msg.contains("backends to catch");
+        if (catchUp && attempt < maxAttempts) {
+          long sleepMs = Math.min(60_000L, 2_000L * attempt);
+          log.warn(
+              "TPC-C DDL catch-up timeout (attempt {}/{}), sleep {}ms then retry: {}",
+              Integer.valueOf(attempt),
+              Integer.valueOf(maxAttempts),
+              Long.valueOf(sleepMs),
+              statement.split("\n")[0]);
+          try {
+            Thread.sleep(sleepMs);
+          } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+            throw e;
+          }
+          continue;
+        }
+        throw e;
+      }
+    }
+    if (last != null) {
+      throw last;
     }
   }
 

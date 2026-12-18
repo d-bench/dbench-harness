@@ -1,9 +1,6 @@
 # A8 HA consistency 1h — tsbs-iotdb-ha-1h
 # fault_type: node-process · accountingHa · rpoWindow=per-fault
 # matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
-# consistency: lab IoTDB uses IoTConsensus (eventual); RPO missing is expected —
-#   report declares non-strong-write-consistency (see generate_ha_report iotdb note).
-#   Disposition 2026-12-14: declare in report only; do not switch to Ratis for matrix.
 experiment:
   name: tsbs-iotdb-ha-1h
   databaseId: iotdb
@@ -66,20 +63,20 @@ experiment:
         targetHost: 10.110.105.75
         sqlPort: 6667
         processCmd: org.apache.iotdb.db.service.DataNode
-        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         sqlPort: 6667
         processCmd: org.apache.iotdb.db.service.DataNode
-        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         sqlPort: 6667
         processCmd: org.apache.iotdb.db.service.DataNode
-        injectCommand: "bash /data/fyx/habenchmark/iotdb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/iotdb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/iotdb-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -95,8 +92,7 @@ experiment:
     collectHw: true
     collectHostMetrics: true
     hostSampleIntervalSec: 15
-    # Generate report even when RPO verify fails so consistency disclaimer is archived.
-    onFailed: true
+    onFailed: false
   connectionStrategy: failover
   connectionRetries: 8
   connectionRetryDelayMs: 2000
@@ -116,7 +112,7 @@ experiment:
       role: standby
       failover: on-error
     - name: db-n3
-      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      url: jdbc:iotdb://10.110.105.67:6667?sql_dialect=table
       driver: org.apache.iotdb.jdbc.IoTDBDriver
       user: root
       password: root

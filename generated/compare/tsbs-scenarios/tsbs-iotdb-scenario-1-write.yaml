@@ -65,7 +65,7 @@ experiment:
       role: standby
       failover: on-error
     - name: db-n3
-      url: jdbc:iotdb://10.110.105.77:6667?sql_dialect=table
+      url: jdbc:iotdb://10.110.105.67:6667?sql_dialect=table
       driver: org.apache.iotdb.jdbc.IoTDBDriver
       user: root
       password: root

@@ -64,20 +64,20 @@ experiment:
         targetHost: 10.110.105.75
         processName: kwbase
         sqlPort: 26267
-        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         processName: kwbase
         sqlPort: 26268
-        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         processName: kwbase
         sqlPort: 26269
-        injectCommand: "bash /data/fyx/habenchmark/kaiwudb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/kaiwudb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/kaiwudb-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -102,7 +102,7 @@ experiment:
   connectionRetryDelayMs: 2000
   connections:
     - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=180
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=2&loginTimeout=2&socketTimeout=180
       driver: org.postgresql.Driver
       user: root
       password: ""

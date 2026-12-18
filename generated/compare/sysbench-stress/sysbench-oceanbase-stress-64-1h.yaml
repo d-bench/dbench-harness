@@ -2,7 +2,7 @@
 # db=oceanbase protocol=auto scene=sysbench ha=False duration=3600s
 # rate=unlimited (governor.enabled: false)
 # test_kind=stress  # steady=限速稳态; stress=不限速压力
-# endpoints=10.110.105.75:2881,10.110.105.76:2881,10.110.105.77:2881
+# endpoints=10.110.105.75:2881,10.110.105.76:2881,10.110.105.67:2881
 #
 # Run (from target/run after mvn package):
 #   ./runExperiment.sh generated/compare/sysbench-stress/sysbench-oceanbase-stress-64-1h.yaml
@@ -74,7 +74,7 @@ experiment:
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+      url: jdbc:mysql://10.110.105.67:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&cachePrepStmts=true&prepStmtCacheSize=256&prepStmtCacheSqlLimit=2048&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
       password: ""

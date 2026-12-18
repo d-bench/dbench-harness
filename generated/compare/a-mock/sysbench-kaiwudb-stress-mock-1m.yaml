@@ -5,7 +5,7 @@
 # rate=unlimited (governor.enabled: false)
 # hw_metrics=collectHw+collectHostMetrics sshPort=2233 interval=10s
 # test_kind=stress  # steady=限速稳态; stress=不限速压力
-# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269
+# endpoints=10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269
 # capabilities: topology=distributed models=relational,timeseries ha=True tsbs_formal=True
 # policy: HA=distributed-only; TSBS-formal=timeseries-only; RPO-accounting≠Jepsen
 #
@@ -68,7 +68,7 @@ experiment:
   connectionRetryDelayMs: 2000
   connections:
     - name: cluster
-      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.77:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=10&loginTimeout=10&socketTimeout=120
+      url: jdbc:postgresql://10.110.105.75:26267,10.110.105.76:26268,10.110.105.67:26269/defaultdb?sslmode=disable&loadBalanceHosts=true&targetServerType=any&connectTimeout=10&loginTimeout=10&socketTimeout=120
       driver: org.postgresql.Driver
       user: root
       password: ""

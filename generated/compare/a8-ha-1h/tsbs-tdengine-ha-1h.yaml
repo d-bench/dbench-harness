@@ -3,7 +3,7 @@
 # matrix: A8 sustained TSBS HA (loopData + governor ~10000 rows/s)
 experiment:
   name: tsbs-tdengine-ha-1h
-  databaseId: tdengine
+  databaseId: TDengine
   driver:
     type: tsbs
     propertiesFile: props.tdengine.local
@@ -62,20 +62,20 @@ experiment:
         targetHost: 10.110.105.75
         processName: taosd
         sqlPort: 6030
-        injectCommand: "bash /data/fyx/habenchmark/tdengine-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         processName: taosd
         sqlPort: 6030
-        injectCommand: "bash /data/fyx/habenchmark/tdengine-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         processName: taosd
         sqlPort: 6030
-        injectCommand: "bash /data/fyx/habenchmark/tdengine-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tdengine-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tdengine-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -111,7 +111,7 @@ experiment:
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:TAOS-RS://10.110.105.77:6042/
+      url: jdbc:TAOS-RS://10.110.105.67:6042/
       driver: com.taosdata.jdbc.rs.RestfulDriver
       user: root
       password: taosdata

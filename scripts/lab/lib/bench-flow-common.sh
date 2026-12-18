@@ -303,9 +303,9 @@ if not token:
 if not token:
     sys.exit(0)
 esc = token.replace("\\", "\\\\").replace('"', '\\"')
-text2, n = re.subn(r'(?m)^(\s+password:\s*)".*"\s*$', r'\1"' + esc + '"', text, count=8)
-if n == 0:
-    text2, n = re.subn(r'(?m)^(\s+password:\s*)""\s*$', r'\1"' + esc + '"', text, count=8)
+# Quoted (canonical) or unquoted (lab hand-edits / prior fills) — always write quoted.
+pat = re.compile(r'(?m)^(\s+password:\s*)(?:"[^"]*"|\'[^\']*\'|\S*)\s*$')
+text2, n = pat.subn(r'\1"' + esc + '"', text, count=8)
 if text2 != text:
     Path(yaml).write_text(text2, encoding="utf-8")
     print(f"influx yaml token filled ({yaml}; replacements={n})")

@@ -442,6 +442,10 @@ run_one() {
       echo "${label}|${name}|FAIL|rc=2|" >>"${BATCH_DIR}/results.tsv"
       return 2
     fi
+    # Lab hosts: 75/76/67 (no .77). Pin with DBENCH_LAB_HOSTS_PINNED=1.
+    if [[ "${DBENCH_LAB_HOSTS_PINNED:-0}" != "1" ]]; then
+      export DBENCH_LAB_HOSTS="10.110.105.75 10.110.105.76 10.110.105.67"
+    fi
     if [[ "${REINSTALL_DB}" == "1" ]]; then
       iso_args+=(--reinstall)
       export DBENCH_REINSTALL_DB=1
@@ -449,7 +453,7 @@ run_one() {
       iso_args+=(--no-reinstall)
       export DBENCH_REINSTALL_DB=0
     fi
-    log "isolate round db=${dbid} reinstall=${REINSTALL_DB} (stop others; wipe datadir when reinstall=1)"
+    log "isolate round db=${dbid} reinstall=${REINSTALL_DB} hosts=${DBENCH_LAB_HOSTS} (stop others; wipe datadir when reinstall=1)"
     if [[ "${DRY_RUN}" -eq 1 ]]; then
       bash "${ROOT}/scripts/lab/isolate-round-db.sh" --db "${dbid}" --dry-run "${iso_args[@]}"
     else

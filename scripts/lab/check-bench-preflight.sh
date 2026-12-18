@@ -8,6 +8,7 @@
 #   - version probe, max_connections / OB memory hints
 #   - disk free headroom, local Java 17 tip
 #   - CRDB organization/license probe (best-effort)
+#   - node.env.<db> readable (not broken self-symlink) + DBENCH_* keys for isolate/recover
 #
 # Usage:
 #   ./scripts/lab/check-bench-preflight.sh
@@ -43,7 +44,12 @@ DO_BASE=0
 STRICT_CGROUP=0
 ONLY_DBS=""
 
-HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
+if [[ -n "${DBENCH_LAB_HOSTS:-}" ]]; then
+  # shellcheck disable=SC2206
+  HOSTS=(${DBENCH_LAB_HOSTS})
+else
+  HOSTS=(10.110.105.75 10.110.105.76 10.110.105.67)
+fi
 H75="10.110.105.75"
 
 MYSQL_USER="${MYSQL_USER:-root}"
@@ -131,6 +137,94 @@ warn_if_sandboxed() {
       echo "WARN: not in host netns (Cursor sandbox?). Lab may be unreachable." >&2
     fi
   fi
+}
+
+# DBs whose isolate/ensure-up path prefers ha-node recover / lab-start and thus
+# needs a readable /data/fyx/dbench-harness/node.env.<db> with DBENCH_* keys.
+# (postgresql/mysql use /data/fyx/<db>/start.sh and do not need node.env.)
+NODE_ENV_DBS=(kaiwudb oceanbase cockroachdb yugabyte tidb tdengine iotdb)
+
+# Required DBENCH_* keys per db (subset that historically broke formal A5).
+node_env_required_keys() {
+  case "$1" in
+    kaiwudb) echo "DBENCH_HOST DBENCH_SQL_PORT DBENCH_STORE DBENCH_JOIN DBENCH_KWBASE_HOME" ;;
+    cockroachdb) echo "DBENCH_HOST DBENCH_SQL_PORT" ;;
+    oceanbase) echo "DBENCH_HOST DBENCH_SQL_PORT DBENCH_OB_HOME DBENCH_OB_USER DBENCH_ROOTS DBENCH_OB_OPTS" ;;
+    yugabyte) echo "DBENCH_ADVERTISE DBENCH_BASE_DIR DBENCH_YB_HOME" ;;
+    *) echo "DBENCH_HOST" ;;
+  esac
+}
+
+# FAIL on missing / broken symlink / HAB-only / missing required keys.
+check_node_env_host() {
+  local host="$1"
+  local db="$2"
+  local out rc=0
+  local remote_cmd
+  # Single remote argv — avoid function+heredoc stdin pitfalls with ssh_run.
+  remote_cmd=$(cat <<EOF
+db='${db}'
+f="/data/fyx/dbench-harness/node.env.\${db}"
+if [[ ! -e "\$f" && ! -L "\$f" && -e "/data/fyx/habench/node.env.\${db}" ]]; then
+  f="/data/fyx/habench/node.env.\${db}"
+fi
+if [[ -L "\$f" && ! -e "\$f" ]]; then
+  echo "BROKEN_SYMLINK \$(readlink "\$f" 2>/dev/null || true)"
+  exit 3
+fi
+if [[ ! -f "\$f" ]]; then
+  echo "MISSING"
+  exit 2
+fi
+if ! grep -qE '^DBENCH_[A-Z0-9_]+=' "\$f"; then
+  if grep -qE '^HAB_[A-Z0-9_]+=' "\$f"; then
+    echo "HAB_ONLY"
+    exit 4
+  fi
+  echo "NO_DBENCH_KEYS"
+  exit 5
+fi
+echo "OK \$f"
+exit 0
+EOF
+)
+  set +e
+  out=$(ssh_run "${host}" "bash -lc $(printf '%q' "${remote_cmd}")" 2>&1)
+  rc=$?
+  set -e
+  case "${rc}" in
+    0)
+      local keys key miss=0
+      # shellcheck disable=SC2207
+      keys=($(node_env_required_keys "${db}"))
+      for key in "${keys[@]}"; do
+        if ! ssh_run "${host}" "grep -qE '^${key}=' /data/fyx/dbench-harness/node.env.${db} /data/fyx/habench/node.env.${db} 2>/dev/null"; then
+          soft "node.env  ${db}@${host}  missing ${key}"
+          miss=1
+        fi
+      done
+      if [[ "${miss}" -eq 0 ]]; then
+        pass "node.env  ${db}@${host}  readable DBENCH_*"
+      fi
+      ;;
+    2) bad "node.env  ${db}@${host}  missing (isolate/recover will fail)" ;;
+    3) bad "node.env  ${db}@${host}  broken symlink (${out#BROKEN_SYMLINK }) — self-link after rename?" ;;
+    4) bad "node.env  ${db}@${host}  HAB_* only; need DBENCH_* for recover/lab-start" ;;
+    5) bad "node.env  ${db}@${host}  no DBENCH_* assignments" ;;
+    *) bad "node.env  ${db}@${host}  check failed rc=${rc} (${out})" ;;
+  esac
+}
+
+check_node_envs() {
+  local host db
+  echo "---- node.env (isolate/recover) ----"
+  for host in "${HOSTS[@]}"; do
+    for db in "${NODE_ENV_DBS[@]}"; do
+      want_db "${db}" || continue
+      check_node_env_host "${host}" "${db}" || true
+    done
+  done
+  echo
 }
 
 check_ssh_metrics() {
@@ -415,6 +509,8 @@ for h in "${HOSTS[@]}"; do
   check_disk_free "$h" || true
 done
 echo
+
+check_node_envs
 
 for spec in "${DB_SPECS[@]}"; do
   IFS='|' read -r db topology endpoint sql_kind paths <<<"${spec}"

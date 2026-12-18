@@ -56,7 +56,17 @@ public final class JdbcDdlSessionTimeouts {
       } else if (lower.startsWith("jdbc:postgresql:")) {
         execIgnore(stmt, "SET statement_timeout = 0");
         execIgnore(stmt, "SET lock_timeout = 0");
-        log.info("TPC-C DDL session timeouts applied (PostgreSQL family)");
+        // Yugabyte: catalog-version catch-up waits during CREATE INDEX / ADD PK after
+        // bulk LoadData; disable/raise related waits when the GUC exists.
+        boolean yugabyte = lower.contains(":5433/") || lower.contains(":5433?")
+            || lower.contains("yugabyte");
+        if (yugabyte) {
+          execIgnore(stmt, "SET yb_locks_max_query_ms = 0");
+          execIgnore(stmt, "SET yb_fetch_size_limit = 0");
+          log.info("TPC-C DDL session timeouts applied (Yugabyte / PostgreSQL family)");
+        } else {
+          log.info("TPC-C DDL session timeouts applied (PostgreSQL family)");
+        }
       }
     } catch (SQLException e) {
       log.warn("TPC-C DDL session timeout setup skipped: {}", e.getMessage());

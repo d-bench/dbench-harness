@@ -29,6 +29,7 @@
 | 连通/进程/集群 | `--base` → `check-7db-lab --process --cluster` | FAIL |
 | SSH 采集通道 | 三节点 `:2233` + `/tmp` 可写探针 | FAIL |
 | 磁盘余量 | `/data/fyx/ssd` avail ≥ `MIN_DISK_GB`（默认 80） | FAIL |
+| **node.env** | 各节点 `/data/fyx/dbench-harness/node.env.<db>` 可读、非坏自指软链、含 `DBENCH_*`（Kaiwu/OB/CRDB/YB 等 isolate 依赖） | FAIL |
 | data_paths | 各库 hint 路径存在且可 `du`（L2 目录增长） | FAIL if missing |
 | cgroup | leaf 存在；`procs>0`；可选 profile | 默认 WARN；`--strict-cgroup` → FAIL |
 | 版本 | SQL `version()` 可读 | WARN if empty |
@@ -36,6 +37,11 @@
 | OB 内存 | 尽力读 `memory_limit` | WARN |
 | CRDB license | 尽力读 enterprise.license | WARN if unset |
 | 驱动 JVM | 本机 Java 17 优先 | WARN |
+
+### node.env（isolate / recover）
+
+`ensure-up` 对 KaiwuDB / OceanBase / CockroachDB / Yugabyte 等会优先跑 `*-recover.sh`，必须能 `source` 带 **`DBENCH_*`** 的 `node.env.<db>`。  
+曾出现改名后 **自指坏链**（`node.env.x -> node.env.x`）或只剩旧 **`HAB_*`**，导致正式轮次 wipe 后永远起不来。开跑前看 preflight 的 `node.env` 段；修复写真实文件并链到 `scripts/ha-node/`、`scripts/lab-start/`。
 
 ## 注意事项（重跑必读 · 2026-12-07）
 

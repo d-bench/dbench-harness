@@ -64,20 +64,20 @@ experiment:
         targetHost: 10.110.105.75
         processName: tidb-server
         sqlPort: 4000
-        injectCommand: "bash /data/fyx/habenchmark/tidb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tidb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         processName: tidb-server
         sqlPort: 4000
-        injectCommand: "bash /data/fyx/habenchmark/tidb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tidb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         processName: tidb-server
         sqlPort: 4000
-        injectCommand: "bash /data/fyx/habenchmark/tidb-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/tidb-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/tidb-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -116,7 +116,7 @@ experiment:
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:mysql://10.110.105.77:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
+      url: jdbc:mysql://10.110.105.67:4000/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&tcpKeepAlive=true&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root
       password: ""

@@ -64,20 +64,20 @@ experiment:
         targetHost: 10.110.105.75
         processName: observer
         sqlPort: 2881
-        injectCommand: "bash /data/fyx/habenchmark/oceanbase-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-recover.sh"
       - bladeTarget: remote
         targetHost: 10.110.105.76
         processName: observer
         sqlPort: 2881
-        injectCommand: "bash /data/fyx/habenchmark/oceanbase-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-recover.sh"
       - bladeTarget: remote
-        targetHost: 10.110.105.77
+        targetHost: 10.110.105.67
         processName: observer
         sqlPort: 2881
-        injectCommand: "bash /data/fyx/habenchmark/oceanbase-inject.sh"
-        recoverCommand: "bash /data/fyx/habenchmark/oceanbase-recover.sh"
+        injectCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-inject.sh"
+        recoverCommand: "bash /data/fyx/dbench-harness/scripts/ha-node/oceanbase-recover.sh"
   snapshot:
     enabled: true
     tables:
@@ -116,7 +116,7 @@ experiment:
       role: replica
       failover: on-error
     - name: db-n3
-      url: jdbc:mysql://10.110.105.77:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
+      url: jdbc:mysql://10.110.105.67:2881/test?useSSL=false&allowPublicKeyRetrieval=true&useServerPrepStmts=true&rewriteBatchedStatements=true&useUnicode=true&characterEncoding=utf-8&connectTimeout=2000&socketTimeout=120000
       driver: com.mysql.cj.jdbc.Driver
       user: root@sys
       password: ""
